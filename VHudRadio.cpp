@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.1-beta: radio por RadioType directo (veh+0x458+0x9B), sin listas de modelos; el Hunter (425) ya no se bloquea.
+// 2.0.2-beta: solo RadioType -1 bloquea (la patrulla rt=3 si pone musica); sin entidad tras 120 cuadros -> sin radio (bicis).
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -953,9 +953,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.1-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.2-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.1-beta"
+#define VHUDRADIO_VERSION "2.0.2-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -5383,6 +5383,8 @@ static bool IsMapped(const void* p) {
 // coincidian entre el hook (41 de SAUserTracks) y esta funcion, y el Hunter
 // (425) estaba bloqueado en una y permitido en la otra. Fail-open: sin
 // lectura -> la rueda ABRE (g_radioTypeKnown queda en false para reintentar).
+// 2.0.2: solo -1 bloquea; 3 (patrulla) pasa porque el juego si pone musica
+// en ella si se cambia desde el menu de pausa (prueba de Daniel 2026-11-29).
 static bool VehicleHasRadio(void* veh) {
     if (!veh || !IsMapped(veh)) { Log("  radio: sin vehiculo, asumo radio"); g_radioTypeKnown = false; return true; }
     if (!IsMapped((char*)veh + 0x458)) { Log("  radio: entidad de audio no mapeada, asumo radio"); g_radioTypeKnown = false; return true; }
@@ -5393,8 +5395,9 @@ static bool VehicleHasRadio(void* veh) {
     int rt = (int)*(const signed char*)((char*)audio + 0x9B);
     uint16_t modelId = IsMapped((char*)veh + 0x32) ? *(uint16_t*)((char*)veh + 0x32) : 0;
     g_radioTypeKnown = true;
-    Log("  vehiculo: modelo=%u radioType=%d tieneRadio=%d", (unsigned)modelId, rt, rt == 0 ? 1 : 0);
-    return rt == 0;
+    bool hasRadio = (rt != -1);  // 2.0.2: solo -1 es sin radio (la patrulla rt=3 si pone musica)
+    Log("  vehiculo: modelo=%u radioType=%d tieneRadio=%d", (unsigned)modelId, rt, hasRadio ? 1 : 0);
+    return hasRadio;
 }
 // v2.51: HexDump eliminado (solo lo usaban el volcado del vehiculo y el escaneo ptrCand).
 // v1.9.73: aviso de emisora en el cuadro ImGui (rueda/panel/lista abiertos).
@@ -5464,7 +5467,8 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
     // parpadea como el rid en la v2.11). Fail-open dentro de VehicleHasRadio.
     // 2.0.1: la entidad de audio puede no estar puesta en el primer frame al
     // entrar (v2.10): si la lectura fue fail-open se reintenta hasta 120
-    // cuadros, y despues se queda con radio (fail-open).
+    // cuadros, y despues se toma como sin radio (2.0.2: vehiculo sin entidad,
+    // como la bici).
     {
         static void* lastVehRadio = nullptr;
         static int radioWaitFrames = 0;
@@ -5478,6 +5482,15 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
             radioWaitFrames++;
             g_hasRadio = VehicleHasRadio(veh);
             if (!g_hasRadio) g_open = false;
+            if (radioWaitFrames >= 120 && !g_radioTypeKnown) {
+                // 2.0.2: sin entidad de audio tras 120 cuadros (bici, tren,
+                // tractor): el vehiculo no tiene entidad -> sin radio. Antes
+                // quedaba fail-open y el boton salia en las bicis (log 2.0.1:
+                // 242 lecturas sin entidad, 2 vehiculos sin leer nunca).
+                g_hasRadio = false;
+                g_open = false;
+                Log("  radio: sin entidad de audio tras 120 cuadros, sin radio");
+            }
         }
     }
     // v2.51: el escaneo ptrCand y el volcado hex del vehiculo ya cumplieron
