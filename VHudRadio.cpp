@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.4-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; instantaneo al entrar.
+// 2.0.5-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO (la 2.0.4 la cacheaba por puntero y al reanudar en una patrulla se quedaba en falso para los demas autos).
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.4-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.5-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.4-beta"
+#define VHUDRADIO_VERSION "2.0.5-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -5390,7 +5390,13 @@ static bool VehicleHasRadio(void* veh) {
     uint16_t modelId = *(uint16_t*)((char*)veh + 0x32);
     int rn = UT_VehicleRadioNum();
     bool has = (rn == -2) ? true : (rn >= 0 && rn <= 11);
-    Log("  vehiculo: modelo=%u radioNum=%d tieneRadio=%d", (unsigned)modelId, rn, has ? 1 : 0);
+    // v2.0.5: se llama cada cuadro: el log solo cuando cambia el modelo
+    // o su radioNum, para no inundar el log (antes se logueaba siempre).
+    { static uint16_t lm = 0; static int lrn = -99; static int lh = -1;
+      if (modelId != lm || rn != lrn || (has ? 1 : 0) != lh) {
+          lm = modelId; lrn = rn; lh = has ? 1 : 0;
+          Log("  vehiculo: modelo=%u radioNum=%d tieneRadio=%d", (unsigned)modelId, rn, has ? 1 : 0);
+      } }
     return has;
 }
 // v2.51: HexDump eliminado (solo lo usaban el volcado del vehiculo y el escaneo ptrCand).
@@ -5457,18 +5463,19 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
     void* veh = FindPlayerVehicle ? FindPlayerVehicle(-1, false) : nullptr;
     bool wasInVehicle = g_inVehicle;
     g_inVehicle = veh != nullptr;
-    // v2.14: radio por la TABLA del juego, UNA VEZ por vehiculo.
-    // 2.0.4: la tabla se lee por modelo al entrar: instantanea, sin
-    // entidad de audio ni reintentos (la 2.0.3 esperaba a la entidad y
-    // el boton/rueda tardaban). Sin lectura -> se asume radio.
-    {
-        static void* lastVehRadio = nullptr;
-        if (!g_inVehicle) { lastVehRadio = nullptr; g_hasRadio = true; }
-        else if (veh != lastVehRadio) {
-            lastVehRadio = veh;
-            g_hasRadio = VehicleHasRadio(veh);
-            if (!g_hasRadio) g_open = false;  // rueda cerrada si no tiene radio
-        }
+    // v2.14: radio por la TABLA del juego, recalculada CADA CUADRO.
+    // 2.0.5: la 2.0.4 la cacheaba UNA VEZ por puntero de vehiculo
+    // (lastVehRadio). Al reanudar una partida guardada en una patrulla,
+    // el juego reusa la misma direccion de la piscina de vehiculos para
+    // el siguiente auto: el puntero no cambiaba, g_hasRadio se quedaba
+    // en falso (de la patrulla) y el boton no salia en ningun auto
+    // (Daniel, 2026-11-29). La lectura de la tabla es un mincore + un
+    // byte por cuadro: barata, y ya no hay estado que se quede viejo
+    // al cargar o reanudar. Sin lectura -> se asume radio.
+    if (!g_inVehicle) { g_hasRadio = true; }
+    else {
+        g_hasRadio = VehicleHasRadio(veh);
+        if (!g_hasRadio) g_open = false;  // rueda cerrada si no tiene radio
     }
     // v2.51: el escaneo ptrCand y el volcado hex del vehiculo ya cumplieron
     // su funcion (encontraron la entidad de audio y m_nModelIndex en 0x32);
