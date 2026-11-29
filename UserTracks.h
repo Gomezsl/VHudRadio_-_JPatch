@@ -65,40 +65,89 @@ static void UT_BuildMusicDirs() {
 // una vez por sesion; si ya existe alguna, no hace nada.
 
 
-// ---- radio por RadioType (2.0.1, Daniel) ----
-// El juego decide si un vehiculo tiene radio por el RadioType de su
-// entidad de audio: veh+0x458 -> entidad, +0x9B = RadioType
-// (0 = radio civil, 1 = especial, 3 = escaner policial, -1 = sin radio).
+// ---- radio por la TABLA del juego (2.0.4, Daniel) ----
+// El juego decide si un vehiculo tiene radio por su tabla
+// gVehicleAudioSettings (CAEVehicleAudioEntity::GetVehicleAudioSettings,
+// libGTASA 2.10, 0x4895a4: entrada 0x24 bytes, RadioNum en +0x1A,
+// RadioType en +0x1B). La tabla esta en .rodata, base del modelo 400 en
+// libGTASA+0x74C928 (decodificado del ADRP de la funcion; verificado
+// contra el lib 2.10 local: patrulla 596 -> 13/3, bici 509 -> 13/1,
+// Hunter 425 -> 0/0, Admiral 445 -> 2/0; 165 modelos con emisora 1-11,
+// 47 con RadioNum 13). La regla es RadioNum: 0..11 tiene radio, 13 no
+// (eso es lo que el juego pone al entrar). La 2.0.1-2.0.3 leian un byte
+// en veh+0x458+0x9B que vale 0 en TODOS los vehiculos (log 2.0.3: bici
+// 509, Admiral 445 y patrulla 596 leyeron 0): esa no era la RadioType.
 // GetVehicleAudioSettings NO se llama (SIGILL en este telefono); se lee
-// el byte directo, validando con mincore antes (leccion v2.9). Las dos
-// listas de modelos (41 de SAUserTracks aqui, y la del boton en
-// VHudRadio.cpp) no coincidian: el Hunter (425) estaba bloqueado en una
-// y permitido en la otra. Fail-open: sin vehiculo, sin entidad o sin
-// lectura -> SE ASUME radio.
+// la tabla directo, validando con mincore. Sin tabla valida -> fail-open.
 static bool UT_IsMapped(const void* p) {
     uintptr_t a = ((uintptr_t)p & 0x00FFFFFFFFFFFFFFULL) & ~0xFFFULL;
     unsigned char vec = 0;
     return mincore((void*)a, 0x1000, &vec) == 0;
 }
-// RadioType del vehiculo del jugador: -2 = no se pudo leer (fail-open).
+static uintptr_t UT_GameLibBase() {
+    static uintptr_t base = 0;
+    if (base) return base;
+    struct Ctx { uintptr_t base; } c = {0};
+    dl_iterate_phdr([](struct dl_phdr_info* i, size_t, void* d) -> int {
+        Ctx* x = (Ctx*)d;
+        if (i->dlpi_name && strstr(i->dlpi_name, "libGTASA.so")) { x->base = i->dlpi_addr; return 1; }
+        return 0; }, &c);
+    base = c.base;
+    return base;
+}
+// Valida la tabla una vez: el modelo 400 (Landstalker) debe tener
+// RadioNum 1..11 y el 596 (patrulla) RadioNum 13. Si no coincide, la
+// tabla no es la de este lib y no se usa (fail-open).
+static bool UT_AudioTableOK() {
+    static int ok = -1;
+    if (ok >= 0) return ok == 1;
+    ok = 0;
+    uintptr_t b = UT_GameLibBase();
+    int rn400 = -2, rn596 = -2;
+    if (b) {
+        const char* e400 = (const char*)(b + 0x74C928 + 0x1A);
+        const char* e596 = (const char*)(b + 0x74C928 + (596 - 400) * 0x24 + 0x1A);
+        if (UT_IsMapped(e400)) rn400 = (int)*(const signed char*)e400;
+        if (UT_IsMapped(e596)) rn596 = (int)*(const signed char*)e596;
+    }
+    ok = (rn400 >= 1 && rn400 <= 11 && rn596 == 13) ? 1 : 0;
+    if (!ok) Log("  radio: tabla de audio no coincide (400=%d 596=%d), se asume radio", rn400, rn596);
+    return ok == 1;
+}
+// Byte de la tabla de audio de un modelo (+0x1A RadioNum, +0x1B
+// RadioType); -2 = sin lectura (modelo fuera de rango, tabla no valida
+// o no mapeada).
+static int UT_AudioTableByte(int model, int off) {
+    if (model < 400 || model > 611) return -2;
+    if (!UT_AudioTableOK()) return -2;
+    uintptr_t b = UT_GameLibBase();
+    if (!b) return -2;
+    const char* e = (const char*)(b + 0x74C928 + (model - 400) * 0x24 + off);
+    if (!UT_IsMapped(e)) return -2;
+    return (int)*(const signed char*)e;
+}
+// RadioNum del vehiculo del jugador (0..11 = emisora, 13 = apagada, -2 = sin lectura).
+static int UT_VehicleRadioNum() {
+    if (!FindPlayerVehicle) return -2;
+    void* veh = FindPlayerVehicle(-1, false);
+    if (!veh || !UT_IsMapped((const char*)veh + 0x32)) return -2;
+    int model = (int)*(const uint16_t*)((const char*)veh + 0x32);
+    return UT_AudioTableByte(model, 0x1A);
+}
+// RadioType del vehiculo del jugador (0 civil, 1 especial, 3 emergencia, -1 sin radio, -2 = sin lectura).
 static int UT_VehicleRadioType() {
     if (!FindPlayerVehicle) return -2;
     void* veh = FindPlayerVehicle(-1, false);
-    if (!veh || !UT_IsMapped(veh)) return -2;
-    if (!UT_IsMapped((const char*)veh + 0x458)) return -2;
-    void* audio = *(void**)((const char*)veh + 0x458);
-    if (!audio) return -2;
-    audio = (void*)((uintptr_t)audio & 0x00FFFFFFFFFFFFFFULL);
-    if (!UT_IsMapped((const char*)audio + 0x9B)) return -2;
-    return (int)*(const signed char*)((const char*)audio + 0x9B);
+    if (!veh || !UT_IsMapped((const char*)veh + 0x32)) return -2;
+    int model = (int)*(const uint16_t*)((const char*)veh + 0x32);
+    return UT_AudioTableByte(model, 0x1B);
 }
+// El vehiculo del jugador tiene radio? Por la tabla: RadioNum 0..11.
+// -2 (sin lectura) -> fail-open (no bloqueado).
 static bool UT_VehicleBlocked() {
-    // 2.0.3: vuelve a la regla del juego: solo RadioType 0 tiene radio. La
-    // 2.0.2 dejaba pasar la 3 (patrulla) por una prueba mal leida del menu de
-    // pausa; Daniel confirmo que la patrulla NO tiene radio y el juego la
-    // marca 3 = emergencia (RadioNum=13). -2 (sin lectura) sigue fail-open.
-    int rt = UT_VehicleRadioType();
-    return rt != 0 && rt != -2;
+    int rn = UT_VehicleRadioNum();
+    if (rn == -2) return false;
+    return rn < 0 || rn > 11;
 }
 // Modelo del vehiculo del jugador (-1 si no hay vehiculo). Solo para el log.
 static int UT_PlayerVehicleModel() {
@@ -289,7 +338,7 @@ static void UT_StartRadio_hook(void* trackMgr, signed char station, signed char 
     if (!ut_origStartRadio) return;
     if (station == 12) {
         if (UT_VehicleBlocked()) {
-            Log("UT: vehiculo sin radio (modelo %d, radioType %d): 12 -> Radio Off", UT_BlockedModel(), UT_VehicleRadioType());
+            Log("UT: vehiculo sin radio (modelo %d, radioNum %d radioType %d): 12 -> Radio Off", UT_BlockedModel(), UT_VehicleRadioNum(), UT_VehicleRadioType());
             g_current = 13;
             ut_origStartRadio(trackMgr, 13, a2, a3, a4);
             return;
@@ -395,7 +444,7 @@ static void UT_AudioStart_hook(void* self, signed char station, signed char a2) 
     station = UT_RedirectReapply(station);
     if (station == 12) {
         if (UT_VehicleBlocked()) {
-            Log("UT: vehiculo sin radio (modelo %d, radioType %d): 12 -> Radio Off", UT_BlockedModel(), UT_VehicleRadioType());
+            Log("UT: vehiculo sin radio (modelo %d, radioNum %d radioType %d): 12 -> Radio Off", UT_BlockedModel(), UT_VehicleRadioNum(), UT_VehicleRadioType());
             g_current = 13;
             if (ut_origStartRadio && g_trackManager) ut_origStartRadio(g_trackManager, 13, 0, 1.0f, 0);
             return;

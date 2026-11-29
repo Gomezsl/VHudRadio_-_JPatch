@@ -1,4 +1,4 @@
-# VHud Radio Wheel 2.0.3-beta (con JPatch Mixtape)
+# VHud Radio Wheel 2.0.4-beta (con JPatch Mixtape)
 
 Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), **sin reproductor propio: la emisora 12 (User Tracks / Mixtape) la activa JPatch**.
 
@@ -11,6 +11,7 @@ Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), **sin reproducto
 - **2.0.1: vehículos sin radio por RadioType, no por lista** — el mod lee el RadioType oficial del vehículo (entidad de audio en veh+0x458, byte +0x9B: 0 = radio civil); se quitaron las dos listas de modelos, que no coincidían (el Hunter 425 estaba bloqueado en una y permitido en la otra).
 - **2.0.2: solo RadioType -1 bloquea** — la patrulla (3, emergencia) sí pone música si se cambia desde el menú de pausa (prueba de Daniel), así que la rueda ya abre en ella; y si un vehículo no tiene entidad de audio tras 120 cuadros (bicis), se toma como sin radio y no sale el botón.
 - **2.0.3: sin lectura no hay radio** — la 2.0.2 asumía que sí había radio mientras no se leía el RadioType y la rueda se abría en vehículos sin radio (log 2.0.2 línea 322). Ahora sin lectura no hay radio y se reintenta cada cuadro; solo RadioType 0 abre la rueda (la patrulla vuelve a estar bloqueada, como lee el juego).
+- **2.0.4: radio por la tabla del juego, no por la entidad** — la 2.0.1-2.0.3 leían un byte en veh+0x458+0x9B que vale 0 en todos los vehículos (el log 2.0.3 lo prueba: bici 509, Admiral 445 y patrulla 596 leyeron 0). Ahora se lee gVehicleAudioSettings (libGTASA+0x74C928, RadioNum en +0x1A): 0-11 tiene radio, 13 no. Es instantáneo al entrar (sin esperar a la entidad) y la tabla se valida al arrancar.
 
 Esta es la línea v1: **con TODAS las funciones que llevaba la 2.59** (interruptores, blur, bloquear juego, modoCambio), ahora con la 12 nativa. La línea 2.x (rueda sola, con SAUserTracks externo) llegó a la 2.59.0-beta.
 
