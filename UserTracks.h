@@ -93,11 +93,12 @@ static int UT_VehicleRadioType() {
     return (int)*(const signed char*)((const char*)audio + 0x9B);
 }
 static bool UT_VehicleBlocked() {
-    // 2.0.2: solo bloquea -1 (sin radio). 0, 1 y 3 pasan: la patrulla (3) SI
-    // pone musica si se cambia desde el menu de pausa (prueba de Daniel
-    // 2026-11-29). -2 (sin lectura) sigue fail-open.
+    // 2.0.3: vuelve a la regla del juego: solo RadioType 0 tiene radio. La
+    // 2.0.2 dejaba pasar la 3 (patrulla) por una prueba mal leida del menu de
+    // pausa; Daniel confirmo que la patrulla NO tiene radio y el juego la
+    // marca 3 = emergencia (RadioNum=13). -2 (sin lectura) sigue fail-open.
     int rt = UT_VehicleRadioType();
-    return rt == -1;
+    return rt != 0 && rt != -2;
 }
 // Modelo del vehiculo del jugador (-1 si no hay vehiculo). Solo para el log.
 static int UT_PlayerVehicleModel() {
