@@ -65,27 +65,43 @@ static void UT_BuildMusicDirs() {
 // una vez por sesion; si ya existe alguna, no hace nada.
 
 
-// ---- blocklist de vehiculos sin radio (41 modelos, veh+0x32; misma que SAUserTracks) ----
-static const int UT_BLOCKED_MODELS[41] = {
-    407, 416, 425, 427, 430, 432, 433, 435, 449, 450, 472, 481, 486, 490, 497, 509, 510,
-    523, 528, 530, 531, 532, 537, 538, 544, 565, 569, 570, 584, 590, 591, 596, 597, 598,
-    599, 601, 606, 607, 608, 610, 611
-};
-static bool UT_ModelBlocked(int model) {
-    for (int i = 0; i < 41; i++) if (UT_BLOCKED_MODELS[i] == model) return true;
-    return false;
+// ---- radio por RadioType (2.0.1, Daniel) ----
+// El juego decide si un vehiculo tiene radio por el RadioType de su
+// entidad de audio: veh+0x458 -> entidad, +0x9B = RadioType
+// (0 = radio civil, 1 = especial, 3 = escaner policial, -1 = sin radio).
+// GetVehicleAudioSettings NO se llama (SIGILL en este telefono); se lee
+// el byte directo, validando con mincore antes (leccion v2.9). Las dos
+// listas de modelos (41 de SAUserTracks aqui, y la del boton en
+// VHudRadio.cpp) no coincidian: el Hunter (425) estaba bloqueado en una
+// y permitido en la otra. Fail-open: sin vehiculo, sin entidad o sin
+// lectura -> SE ASUME radio.
+static bool UT_IsMapped(const void* p) {
+    uintptr_t a = ((uintptr_t)p & 0x00FFFFFFFFFFFFFFULL) & ~0xFFFULL;
+    unsigned char vec = 0;
+    return mincore((void*)a, 0x1000, &vec) == 0;
 }
-// Modelo del vehiculo del jugador (-1 si no hay vehiculo). Lo usa la rueda
-// (ApplyStation) y el hook de StartRadio.
+// RadioType del vehiculo del jugador: -2 = no se pudo leer (fail-open).
+static int UT_VehicleRadioType() {
+    if (!FindPlayerVehicle) return -2;
+    void* veh = FindPlayerVehicle(-1, false);
+    if (!veh || !UT_IsMapped(veh)) return -2;
+    if (!UT_IsMapped((const char*)veh + 0x458)) return -2;
+    void* audio = *(void**)((const char*)veh + 0x458);
+    if (!audio) return -2;
+    audio = (void*)((uintptr_t)audio & 0x00FFFFFFFFFFFFFFULL);
+    if (!UT_IsMapped((const char*)audio + 0x9B)) return -2;
+    return (int)*(const signed char*)((const char*)audio + 0x9B);
+}
+static bool UT_VehicleBlocked() {
+    int rt = UT_VehicleRadioType();
+    return rt != 0 && rt != -2;
+}
+// Modelo del vehiculo del jugador (-1 si no hay vehiculo). Solo para el log.
 static int UT_PlayerVehicleModel() {
     if (!FindPlayerVehicle) return -1;
     void* veh = FindPlayerVehicle(-1, false);
     if (!veh) return -1;
     return (int)*(const uint16_t*)((const char*)veh + 0x32);
-}
-static bool UT_VehicleBlocked() {
-    int m = UT_PlayerVehicleModel();
-    return m >= 0 && UT_ModelBlocked(m);
 }
 static int UT_BlockedModel() { return UT_PlayerVehicleModel(); }
 
@@ -269,7 +285,7 @@ static void UT_StartRadio_hook(void* trackMgr, signed char station, signed char 
     if (!ut_origStartRadio) return;
     if (station == 12) {
         if (UT_VehicleBlocked()) {
-            Log("UT: vehiculo sin radio (modelo %d): 12 -> Radio Off", UT_BlockedModel());
+            Log("UT: vehiculo sin radio (modelo %d, radioType %d): 12 -> Radio Off", UT_BlockedModel(), UT_VehicleRadioType());
             g_current = 13;
             ut_origStartRadio(trackMgr, 13, a2, a3, a4);
             return;
@@ -375,7 +391,7 @@ static void UT_AudioStart_hook(void* self, signed char station, signed char a2) 
     station = UT_RedirectReapply(station);
     if (station == 12) {
         if (UT_VehicleBlocked()) {
-            Log("UT: vehiculo sin radio (modelo %d): 12 -> Radio Off", UT_BlockedModel());
+            Log("UT: vehiculo sin radio (modelo %d, radioType %d): 12 -> Radio Off", UT_BlockedModel(), UT_VehicleRadioType());
             g_current = 13;
             if (ut_origStartRadio && g_trackManager) ut_origStartRadio(g_trackManager, 13, 0, 1.0f, 0);
             return;

@@ -1,4 +1,4 @@
-# VHud Radio Wheel 2.0-beta (con JPatch Mixtape)
+# VHud Radio Wheel 2.0.1-beta (con JPatch Mixtape)
 
 Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), **sin reproductor propio: la emisora 12 (User Tracks / Mixtape) la activa JPatch**.
 
@@ -8,6 +8,7 @@ Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), **sin reproducto
 - La rueda sigue cambiando de emisora como siempre (1-11, 12, 13), y el dial de opciones de sonido sigue sincronizado (EMISORA).
 - **Lo que ya no hay en la 12:** nombre de la canción en el centro de la rueda y en el botón flotante, flechas de siguiente/anterior canción, lista de canciones, volumen propio `volUT` (manda el slider RADIO del juego) y pausa en busted/wasted (manda el juego, como en las demás emisoras).
 - La carpeta `GTAVRadioMusic` ya no se usa para música. Solo sigue valiendo `GTAVRadioMusic/boton/` para el icono propio del botón de la rueda.
+- **2.0.1: vehículos sin radio por RadioType, no por lista** — el mod lee el RadioType oficial del vehículo (entidad de audio en veh+0x458, byte +0x9B: 0 = radio civil); se quitaron las dos listas de modelos, que no coincidían (el Hunter 425 estaba bloqueado en una y permitido en la otra).
 
 Esta es la línea v1: **con TODAS las funciones que llevaba la 2.59** (interruptores, blur, bloquear juego, modoCambio), ahora con la 12 nativa. La línea 2.x (rueda sola, con SAUserTracks externo) llegó a la 2.59.0-beta.
 
