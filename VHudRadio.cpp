@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.6-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo: la rueda siempre tiene que poderse abrir.
+// 2.0.7-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora: si el motor de audio sigue en la anterior ~1.5 s despues del cambio, se reintenta por CAudioEngine::RetuneRadio (la via que usa el juego).
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.6-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.7-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.6-beta"
+#define VHUDRADIO_VERSION "2.0.7-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -2712,6 +2712,18 @@ static bool PopupGeom(float W, float H, float ns, float textW, ImVec2& i0, ImVec
 static int g_pendingStation = 0;   // 0 = no hay cambio pendiente
 static int g_pendingFrames = 0;    // cuadros que faltan para el cambio
 
+// v2.0.7: verificacion diferida del cambio de emisora (Rehan: la rueda
+// muestra la nueva pero la radio no suena al cambiar). La lectura inmediata
+// tras StartRadio siempre va por detras ("NO COINCIDE"), asi que se verifica
+// ~1.5 s despues (2.5 s en la 12, JPatch tarda mas en arrancar el archivo):
+// si el motor de audio sigue en la anterior, el cambio no se aplico y se
+// reintenta UNA vez por CAudioEngine::RetuneRadio (la via que usa el juego
+// para cambiar de emisora). El reintento se vuelve a verificar (solo
+// diagnostico, sin otro reintento).
+static int g_stationCheckId = 0;      // emisora a verificar (0 = sin verificacion pendiente)
+static int g_stationCheckFrames = 0;  // cuadros que faltan para verificar
+static bool g_stationRetried = false; // ya se reintento este cambio
+
 // v2.59: el cambio real (llamada al juego + lectura). Lo hace ApplyStation
 // directo (modo 0 y 2) o 3 cuadros despues de cerrar la rueda (modo 1).
 static void DoStartRadio(int id) {
@@ -2748,6 +2760,10 @@ static void DoStartRadio(int id) {
     // CAudioEngine::StartRadio; si esa via no pasa por el hook del
     // reproductor, la 12 no sonara: usar modo 0 o 1.)
     if (g_getStationAudio && g_audioEngine) { int v = (int)g_getStationAudio(g_audioEngine); int expect = id; Log("  estacion leida tras cambio: %d (%s)%s", v, (v >= 1 && v <= 13) ? kStationName[v] : "?", v == expect ? "" : "  <-- NO COINCIDE"); }  // v1.9.7: nativa a 12 (Mixtape), no a 13
+    // v2.0.7: armar la verificacion diferida del cambio (ver g_stationCheckId).
+    g_stationCheckId = id;
+    g_stationCheckFrames = (id == 12) ? 150 : 90;
+    g_stationRetried = false;
     // v1.9.23: sincronizar EMISORA al cambiar con la rueda (no solo al
     // abrir el dial): AudioEngine+0x149 es la emisora que muestra EMISORA
     // y la rueda usa TrackManager::StartRadio, que no la actualiza.
@@ -5453,6 +5469,30 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
         int pid = g_pendingStation;
         g_pendingStation = 0; g_pendingFrames = 0;
         DoStartRadio(pid);
+    }
+    // v2.0.7: verificacion diferida del cambio de emisora (ver g_stationCheckId).
+    // Si el motor de audio sigue en la anterior, el cambio no se aplico
+    // (la rueda muestra la nueva pero no suena) y se reintenta UNA vez por
+    // CAudioEngine::RetuneRadio; tras el reintento solo se diagnostica.
+    if (g_stationCheckId != 0 && --g_stationCheckFrames <= 0) {
+        int want = g_stationCheckId;
+        g_stationCheckId = 0; g_stationCheckFrames = 0;
+        if (g_inVehicle && g_hasRadio && !g_paused && g_getStationAudio && g_audioEngine) {
+            int cur = (int)g_getStationAudio(g_audioEngine);
+            if (cur != want) {
+                if (!g_stationRetried) {
+                    g_stationRetried = true;
+                    Log("  cambio a %d (%s) NO se aplico (audio sigue en %d %s): reintentando por CAudioEngine::RetuneRadio", want, kStationName[want], cur, (cur >= 1 && cur <= 13) ? kStationName[cur] : "?");
+                    if (g_retuneAudio) { ut_userStationCmd = true; g_retuneAudio(g_audioEngine, (signed char)want); ut_userStationCmd = false; }
+                    else if (g_retuneTrack && g_trackManager) { ut_userStationCmd = true; g_retuneTrack(g_trackManager, (signed char)want); ut_userStationCmd = false; }
+                    g_stationCheckId = want; g_stationCheckFrames = 90;
+                } else {
+                    Log("  cambio a %d (%s) sigue sin aplicarse tras el reintento (audio en %d %s)", want, kStationName[want], cur, (cur >= 1 && cur <= 13) ? kStationName[cur] : "?");
+                }
+            } else if (g_stationRetried) {
+                Log("  cambio a %d (%s) aplicado tras el reintento (audio en %d)", want, kStationName[want], cur);
+            }
+        }
     }
     // v2.51: el tamano de pantalla se consulta una vez y cada 120 cuadros
     // (antes 2 eglQuerySurface en cada cuadro)
