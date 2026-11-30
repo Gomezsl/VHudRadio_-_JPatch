@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.5-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO (la 2.0.4 la cacheaba por puntero y al reanudar en una patrulla se quedaba en falso para los demas autos).
+// 2.0.6-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo: la rueda siempre tiene que poderse abrir.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.5-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.6-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.5-beta"
+#define VHUDRADIO_VERSION "2.0.6-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -5818,7 +5818,7 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
     DBG_STEP(3);
     NativeWheelUpdate((float)w, (float)h);
     DBG_STEP(4);
-    bool onlyButton = g_inVehicle && !g_paused && !g_open && !g_preview && !g_settings && !g_trackList && !g_wheelClosing && g_hasRadio && g_cfg.botonVisible;
+    bool onlyButton = g_inVehicle && !g_paused && !g_open && !g_preview && !g_settings && !g_trackList && !g_wheelClosing && g_hasRadio && (g_cfg.botonVisible || !NativeWheelActive());  // v2.0.6: si no hay boton nativo (sin SAUtils, sin slot libre, fallo el icono o el juego borro el widget), el boton GL se dibuja aunque botonVisible=0: la rueda siempre tiene que poderse abrir; si no, "a veces la radio no funciona" (Rehan, 2.0.4). Con el nativo activo no cambia nada.
     if (onlyButton && g_inited) {
         // v2.33: solo el boton -> OpenGL directo, sin cuadro ImGui.
         DBG_STEP(5);
