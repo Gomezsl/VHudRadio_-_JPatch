@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.8-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%).
+// 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.8-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.9-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.8-beta"
+#define VHUDRADIO_VERSION "2.0.9-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1075,14 +1075,14 @@ static const char* kStationProgram[14] = { "", "Forth Right MC", "Mary-Beth Mayb
 enum LangId { L_ES = 0, L_EN, L_ID, L_PT, L_FR, L_DE, L_COUNT };
 static const char* kLangNames[L_COUNT] = { "Español", "English", "Bahasa Indonesia", "Portugues (BR)", "Francais", "Deutsch" };
 static const char* kLangCodes[L_COUNT] = { "es", "en", "id", "pt", "fr", "de" };
-enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_COUNT };  // v1.6: lista de canciones traducida  // v2.50: titulos de seccion del panel; v2.53: funciones de Discord; v2.55: sin iconos propios; v2.56: blur de fondo; v2.57: bloquear juego // v1.9.68: interruptor nativo eliminado, el nativo es el unico boton // v1.9.73: aviso de emisora (icono/texto) // v1.9.74: tamano del aviso // v1.9.81: visibilidad propia del boton de la rueda // v1.9.86: volumen de User Tracks
+enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_COUNT };  // v1.6: lista de canciones traducida  // v2.50: titulos de seccion del panel; v2.53: funciones de Discord; v2.55: sin iconos propios; v2.56: blur de fondo; v2.57: bloquear juego // v1.9.68: interruptor nativo eliminado, el nativo es el unico boton // v1.9.73: aviso de emisora (icono/texto) // v1.9.74: tamano del aviso // v1.9.81: visibilidad propia del boton de la rueda // v1.9.86: volumen de User Tracks
 static const char* kUI[L_COUNT][STR_COUNT] = {
-    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje" },
-    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity" },
-    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks" },
-    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks" },
-    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks" },
-    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke" },
+    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje" },
+    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity" },
+    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks" },
+    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks" },
+    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks" },
+    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke" },
 };
 // v2.0: genero de cada estacion, para el centro de la rueda estilo GTA V
 static const char* kGenre[L_COUNT][14] = {
@@ -1109,6 +1109,13 @@ typedef void (*StartRadioAudioFn)(void*, signed char, signed char);
 static StartRadioAudioFn g_startAudio = nullptr;
 typedef void (*StartRadioTrackFn)(void*, signed char, signed char, float, unsigned char);
 static StartRadioTrackFn g_startTrack = nullptr;  // el que usa el mod GTA6Radio 4.0 en 2.10 (verificado por Probe: ok)
+// 2.0.9: siguiente pista de User Tracks (Pocket Radio, cheeseburger):
+// CAEAudioHardware::StopTrack para la pista actual y el juego avanza
+// solo a la siguiente de su cola (sin reproductor propio ni API de JPatch).
+// StopTrack es un metodo: 'this' es el singleton AEAudioHardware.
+static void* g_audioHardware = nullptr;  // global CAEAudioHardware
+typedef void (*StopTrackFn)(void*);
+static StopTrackFn g_stopTrack = nullptr;
 
 // ---- funciones RW para crear la textura del boton nativo (v1.9.66) ----
 // El cargador de PNG de SAUtils (LoadRwTextureFromPNG) devuelve NULL con
@@ -1554,6 +1561,97 @@ static void DbgSwapThread() {
 }
 
 #include "UserTracks.h"
+// ---- lista informativa de Mixtape + siguiente pista (2.0.9, Daniel) ----
+// La 12 es nativa (JPatch): las canciones viven en las carpetas Mixtape
+// del juego (Android/media/com.rockstargames.gtasa/Mixtape, Media/Mixtape
+// o Music/Mixtape). La lista SOLO muestra los nombres (informativa):
+// tocar una cancion NO salta a ella (el juego no tiene play-track-N).
+// El boton siguiente (>) usa el mecanismo de Pocket Radio (cheeseburger):
+// CAEAudioHardware::StopTrack para la pista actual y el manager del juego
+// avanza solo a la siguiente de su cola. Sin reproductor propio ni API
+// de JPatch. La anterior sigue sin poderse (la cola solo avanza).
+static std::vector<std::string> g_mixTracks;  // nombres de archivo, por carpeta y alfabetico
+static bool g_mixScanned = false;
+static const char* kMixDirs[3] = {
+    "/storage/emulated/0/Android/media/com.rockstargames.gtasa/Mixtape",
+    "/storage/emulated/0/Media/Mixtape",
+    "/storage/emulated/0/Music/Mixtape",
+};
+static bool MixIsAudio(const std::string& n) {
+    size_t p = n.rfind('.');
+    if (p == std::string::npos || p + 1 >= n.size()) return false;
+    std::string e = n.substr(p + 1);
+    for (size_t i = 0; i < e.size(); i++) { char c = e[i]; if (c >= 'A' && c <= 'Z') e[i] = (char)(c + 32); }
+    return e == "mp3" || e == "ogg" || e == "wav" || e == "flac" || e == "m4a";
+}
+static void MixScan(bool force = false) {
+    if (g_mixScanned && !force) return;
+    g_mixScanned = true;
+    g_mixTracks.clear();
+    for (int d = 0; d < 3; d++) {
+        DIR* dp = opendir(kMixDirs[d]);
+        if (!dp) continue;
+        std::vector<std::string> files;
+        struct dirent* ent;
+        while ((ent = readdir(dp)) != nullptr) {
+            std::string n = ent->d_name;
+            if (n == "." || n == "..") continue;
+            if (MixIsAudio(n)) files.push_back(n);
+        }
+        closedir(dp);
+        std::sort(files.begin(), files.end(), [](const std::string& a, const std::string& b) {
+            size_t i = 0;
+            while (i < a.size() && i < b.size()) {
+                char ca = a[i], cb = b[i];
+                if (ca >= 'A' && ca <= 'Z') ca = (char)(ca + 32);
+                if (cb >= 'A' && cb <= 'Z') cb = (char)(cb + 32);
+                if (ca != cb) return ca < cb;
+                i++;
+            }
+            return a.size() < b.size();
+        });
+        for (size_t i = 0; i < files.size(); i++) g_mixTracks.push_back(files[i]);
+    }
+    Log("  Mixtape: %d canciones en la lista", (int)g_mixTracks.size());
+}
+// Nombre de la pista i sin extension (para el centro y la lista).
+static std::string MixTrackBase(int i) {
+    std::string n = g_mixTracks[i];
+    size_t p = n.rfind('.');
+    if (p != std::string::npos) n = n.substr(0, p);
+    return n;
+}
+// ID de la pista actual del juego (Pocket Radio): TM+0xd8 (int) +
+// TM+0xe9 (byte con signo) * 10000. En la 12 es 0x4D5A0000+n
+// (1297612800+n). -1 si no hay pista valida.
+static int MixCurrentTrackId() {
+    if (!g_trackManager) return -1;
+    int lo = *(const int*)((const char*)g_trackManager + 0xd8);
+    if (lo < 0) return -1;
+    signed char hi = *(const signed char*)((const char*)g_trackManager + 0xe9);
+    return lo + hi * 10000;
+}
+// Indice de la pista que suena en la lista de Mixtape (-1 si no se sabe).
+// El orden de la lista es el que se supone que usa JPatch (por carpeta,
+// alfabetico); el telefono lo confirma si la resaltada es la que suena.
+static int MixCurrentIdx() {
+    if (g_current != 12) return -1;
+    int id = MixCurrentTrackId();
+    if (id < 1297612800) return -1;
+    int idx = id - 1297612800;
+    if (idx < 0 || idx >= (int)g_mixTracks.size()) return -1;
+    return idx;
+}
+// Siguiente pista (flecha > de la rueda, solo en la 12): pone el contador
+// de Pocket Radio (30 cuadros); al expirar, DrawFrame llama a StopTrack.
+static int g_skipPending = 0;  // cuadros que faltan para el skip (0 = ninguno)
+static void UT_SkipNext() {
+    if (g_current != 12) return;
+    if (!g_stopTrack || !g_audioHardware) { Log("skip: StopTrack/AEAudioHardware no resolvieron"); return; }
+    if (g_skipPending > 0) return;  // ya hay un skip en curso
+    g_skipPending = 30;
+    Log("skip: siguiente pista (pendiente 30 cuadros)");
+}
 // v1.9.96: guarda del destructor de env-map de vehiculos personalizados.
 // El juego muere al salir (RwEngineStop -> RpClumpDestroy -> RpMaterialDestroy
 // -> CCustomCarEnvMapPipeline::pluginEnvMatDestructorCB) porque esa funcion
@@ -4678,7 +4776,7 @@ static void DrawWheel(float W, float H) {
     // la carpeta este escaneada (ut_tracks), asi aparecen al abrir la rueda
     // sin esperar a que cargue la primera pista; el nombre lo da
     // UT_TrackDisplayName (la que suena, o la siguiente si aun no arranco).
-    bool showTrack = false;  // 2.0: sin reproductor propio no hay cancion en el centro de la 12
+    bool showTrack = (g_selected == 12 && !g_mixTracks.empty());  // 2.0.9: lista Mixtape escaneada (informativa)
     bool showProg = (g_selected >= 1 && g_selected <= 11 && g_cfg.mostrarGenero);
     float nameDy = 0.0f;
     if (g_cfg.mostrarGenero) nameDy -= H*0.015f;
@@ -4694,7 +4792,61 @@ static void DrawWheel(float W, float H) {
         dl->AddText(font, progSize, ImVec2(c.x - psz.x*0.5f, py), tagCol, prog);
     }
     g_trkArrows = false;
-    g_listBtn = false;  // 2.0: sin lista de canciones
+    g_listBtn = false;
+    if (showTrack) {
+        // 2.0.9: nombre de la pista actual de Mixtape (si el juego ya lo
+        // reporta) + flecha SIGUIENTE (>) a la derecha. Sin flecha anterior:
+        // la cola del juego solo avanza (Pocket Radio). El nombre se
+        // desplaza (marquesina) si no cabe entre el centro y la flecha.
+        static std::string trkName;
+        int curIdx = MixCurrentIdx();
+        trkName = (curIdx >= 0) ? MixTrackBase(curIdx) : std::string();
+        const char* trk = trkName.empty() ? nullptr : trkName.c_str();
+        float trkSize = H * 0.022f;
+        float ty = c.y + nsz.y*0.5f + H*0.005f;
+        if (g_cfg.mostrarGenero) ty += tsz.y + H*0.008f;
+        float ar = H * 0.022f;
+        float ax = H * 0.16f;  // flecha a distancia fija del centro
+        float ay = ty + trkSize * 0.5f;
+        // Solo la flecha siguiente (derecha); la anterior no existe: se
+        // deja fuera de pantalla para que TrackArrowAt nunca la devuelva.
+        g_trkPrevC = ImVec2(-1000.0f, -1000.0f);
+        g_trkNextC = ImVec2(c.x + ax, ay); g_trkArrowR = ar; g_trkArrows = true;
+        dl->AddCircleFilled(g_trkNextC, ar, IM_COL32(255,255,255,(int)(60 * anim)), 24);
+        float tr = ar * 0.55f;
+        dl->AddTriangleFilled(ImVec2(g_trkNextC.x + tr*0.4f, ay - tr), ImVec2(g_trkNextC.x + tr*0.4f, ay + tr), ImVec2(g_trkNextC.x - tr*0.6f, ay), IM_COL32(255,255,255,(int)(230 * anim)));
+        if (trk) {
+            static std::string trkMeas;
+            static ImVec2 trkSz;
+            if (trkMeas != trk) { trkMeas = trk; trkSz = font->CalcTextSizeA(trkSize, FLT_MAX, 0.0f, trk, nullptr); }
+            ImVec2 ksz = trkSz;
+            float clipL = c.x - ax;
+            float clipR = c.x + ax - ar - H*0.01f;
+            float off = MarqueeOff(trk, ksz.x, clipR - clipL);
+            dl->PushClipRect(ImVec2(clipL, ty), ImVec2(clipR, ty + ksz.y), true);
+            if (off <= 0.0f) {
+                dl->AddText(font, trkSize, ImVec2(c.x - ksz.x*0.5f, ty), tagCol, trk);
+            } else {
+                float x0 = clipL - off;
+                dl->AddText(font, trkSize, ImVec2(x0, ty), tagCol, trk);
+                dl->AddText(font, trkSize, ImVec2(x0 + ksz.x + 60.0f, ty), tagCol, trk);
+            }
+            dl->PopClipRect();
+        }
+        // v1.4: boton "Lista de canciones" debajo del nombre (abre la lista
+        // informativa de Mixtape, como la de GTA V).
+        {
+            const char* lbl = S(STR_TL_BTN);
+            float lsz = H * 0.02f;
+            ImVec2 ltsz = font->CalcTextSizeA(lsz, FLT_MAX, 0.0f, lbl, nullptr);
+            float bw = ltsz.x + H * 0.03f, bh = ltsz.y + H * 0.012f;
+            float bx = c.x - bw * 0.5f, by = ty + trkSize + H * 0.012f;
+            g_listBtn = true; g_listBtnRect = ImVec4(bx, by, bw, bh);
+            dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(255,255,255,(int)(40 * anim)), H * 0.008f);
+            dl->AddRect(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(255,255,255,(int)(150 * anim)), H * 0.008f, 0, 1.5f);
+            dl->AddText(font, lsz, ImVec2(c.x - ltsz.x * 0.5f, by + H * 0.006f), IM_COL32(255,255,255,(int)(230 * anim)), lbl);
+        }
+    }
     // v2.2: marca de vista previa
     if (g_preview) {
         const char* pv = S(STR_PREVIEW_LABEL);
@@ -4994,14 +5146,128 @@ static void SplitArtistTitle(const char* name, char* artist, size_t aCap, char* 
         snprintf(title, tCap, "%s", name);
     }
 }
-// v1.4: lista de canciones de User Tracks (como la de GTA V): se abre desde
-// la rueda y muestra todas las pistas; la que suena va marcada con PLAYING.
-// Tocar una pista la pone a sonar. La X de arriba a la derecha la cierra.
-// v1.5: UI mejorada (icono de User Track en la cabecera, fila actual con
-// fondo azul y pastilla amarilla PLAYING como en GTA V, filas mas altas).
-// v1.6: cada cancion tiene DIVISION (linea separadora), titulo + artista
-// debajo (como en la imagen), y todo traducido segun el idioma.
-// 2.0: sin lista de canciones (era del reproductor propio).
+// 2.0.9: lista informativa de Mixtape (como la de GTA V): se abre desde
+// la rueda y muestra todas las pistas de las carpetas Mixtape; la que
+// suena va marcada con SONANDO. Es SOLO informativa: tocar una pista NO
+// salta a ella (el juego no tiene play-track-N); para cambiar se usa la
+// flecha > de la rueda. La X de arriba a la derecha la cierra.
+static void DrawTrackList(float W, float H) {
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, H * 0.012f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(H * 0.016f, H * 0.014f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(H * 0.008f, H * 0.006f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.03f, 0.04f, 0.10f, 0.98f));
+    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
+    ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.10f, 0.35f, 0.75f, 0.55f));
+    ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.10f, 0.45f, 1.0f, 0.65f));
+    ImGui::PushStyleColor(ImGuiCol_HeaderActive, ImVec4(0.10f, 0.45f, 1.0f, 0.85f));
+    ImGui::PushStyleColor(ImGuiCol_Separator, ImVec4(0.10f, 0.45f, 1.0f, 0.4f));
+    if (g_fontUI) ImGui::PushFont(g_fontUI);
+    float pw = W * 0.46f, ph = H * 0.72f;
+    ImGui::SetNextWindowSize(ImVec2(pw, ph), ImGuiCond_Always);
+    ImGui::SetNextWindowPos(ImVec2((W - pw) * 0.5f, (H - ph) * 0.5f), ImGuiCond_Always);
+    bool opened = ImGui::Begin("##vhudtracklist", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
+    if (!opened) { ImGui::End(); if (g_fontUI) ImGui::PopFont(); ImGui::PopStyleColor(6); ImGui::PopStyleVar(4); return; }
+    ImVec2 wp = ImGui::GetWindowPos(); ImVec2 ws = ImGui::GetWindowSize();
+    g_trackListRectX = wp.x; g_trackListRectY = wp.y; g_trackListRectW = ws.x; g_trackListRectH = ws.y;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    float iconS = H * 0.045f;
+    GLuint it = IconTex(12);
+    if (it) {
+        ImVec2 ip0 = ImGui::GetCursorScreenPos();
+        dl->AddImageRounded((ImTextureID)(uintptr_t)it, ip0, ImVec2(ip0.x + iconS, ip0.y + iconS), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255,255,255,255), H * 0.008f);
+        ImGui::Dummy(ImVec2(iconS, iconS));
+        ImGui::SameLine();
+    }
+    ImGui::BeginGroup();
+    ImGui::Text("%s", S(STR_TL_TITLE));
+    ImGui::Text("Mixtape (JPatch)");
+    ImGui::EndGroup();
+    ImGui::SameLine(ImGui::GetWindowWidth() - H * 0.05f);
+    if (ImGui::Button("X", ImVec2(H * 0.04f, H * 0.04f))) { g_trackList = false; Log("lista de Mixtape cerrada"); }
+    ImGui::Separator();
+    ImGui::TextWrapped("%s", S(STR_TL_NOTE));
+    ImGui::Separator();
+    ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, H * 0.03f);
+    ImGui::BeginChild("##tracks", ImVec2(0, 0), false);
+    ImDrawList* dlc = ImGui::GetWindowDrawList();
+    ImGuiIO& lio = ImGui::GetIO();
+    float rowH = H * 0.085f;
+    float numW = H * 0.045f;
+    static bool listScrolling = false; static bool listScrollDecided = false;
+    static ImVec2 listScrollStart; static float listScrollStartY = 0.0f; static float listScrollVel = 0.0f;
+    static bool listOnScrollbar = false;
+    if (lio.MouseClicked[0]) {
+        listScrollStart = lio.MousePos; listScrollDecided = false; listScrolling = false; listScrollVel = 0.0f;
+        listScrollStartY = ImGui::GetScrollY();
+        ImVec2 cpos = ImGui::GetWindowPos(); ImVec2 csize = ImGui::GetWindowSize();
+        listOnScrollbar = (lio.MousePos.x >= cpos.x + csize.x - H * 0.04f);
+    }
+    if (lio.MouseDown[0] && !listScrollDecided) {
+        float ldx = lio.MousePos.x - listScrollStart.x, ldy = lio.MousePos.y - listScrollStart.y;
+        if (fabsf(ldy) > H * 0.02f && fabsf(ldy) > fabsf(ldx)) { listScrolling = true; listScrollDecided = true; }
+        else if (fabsf(ldx) > H * 0.02f) { listScrollDecided = true; }
+    }
+    if (!lio.MouseDown[0]) { listScrolling = false; listScrollDecided = false; }
+    if (listScrolling) {
+        if (listOnScrollbar) {
+            float contentH = (float)g_mixTracks.size() * (rowH + ImGui::GetStyle().ItemSpacing.y);
+            float trackH = ImGui::GetWindowHeight();
+            float factor = (trackH > 0.0f) ? contentH / trackH : 1.0f;
+            if (factor < 1.0f) factor = 1.0f;
+            ImGui::SetScrollY(listScrollStartY + (lio.MousePos.y - listScrollStart.y) * factor);
+            listScrollVel = 0.0f;
+        } else {
+            ImGui::SetScrollY(listScrollStartY - (lio.MousePos.y - listScrollStart.y));
+            listScrollVel = -lio.MouseDelta.y;
+        }
+    }
+    if (!lio.MouseDown[0] && fabsf(listScrollVel) > 0.4f) {
+        ImGui::SetScrollY(ImGui::GetScrollY() + listScrollVel);
+        listScrollVel *= 0.93f;
+    } else if (!lio.MouseDown[0]) {
+        listScrollVel = 0.0f;
+    }
+    int cur = MixCurrentIdx();
+    ImGuiListClipper clipper;
+    clipper.Begin((int)g_mixTracks.size(), rowH + ImGui::GetStyle().ItemSpacing.y);
+    while (clipper.Step()) {
+    for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) {
+        std::string base = MixTrackBase(i);
+        bool isCur = (i == cur);
+        char artist[256], title[256];
+        SplitArtistTitle(base.c_str(), artist, sizeof artist, title, sizeof title);
+        char id[32];
+        snprintf(id, sizeof id, "##trk%d", i);
+        ImGui::InvisibleButton(id, ImVec2(ImGui::GetContentRegionAvail().x, rowH));
+        ImVec2 rMin = ImGui::GetItemRectMin(), rMax = ImGui::GetItemRectMax();
+        if (isCur) dlc->AddRectFilled(rMin, rMax, IM_COL32(10, 60, 140, 255));
+        else if (ImGui::IsItemHovered()) dlc->AddRectFilled(rMin, rMax, IM_COL32(255, 255, 255, 18));
+        char num[8];
+        snprintf(num, sizeof num, "%d", i + 1);
+        float tx = rMin.x + H * 0.012f;
+        float ty = rMin.y + H * 0.010f;
+        dlc->AddText(ImVec2(tx, ty), isCur ? IM_COL32(255, 200, 40, 255) : IM_COL32(150, 150, 150, 255), num);
+        dlc->AddText(ImVec2(tx + numW, ty), IM_COL32(255, 255, 255, 255), title);
+        if (artist[0]) dlc->AddText(ImVec2(tx + numW, ty + H * 0.030f), IM_COL32(165, 165, 165, 255), artist);
+        if (isCur) {
+            const char* pill = S(STR_TL_PLAYING);
+            ImVec2 psz = ImGui::CalcTextSize(pill);
+            float pw2 = psz.x + H * 0.02f, ph2 = psz.y + H * 0.008f;
+            ImVec2 p0(rMax.x - pw2 - H * 0.008f, rMin.y + (rMax.y - rMin.y - ph2) * 0.5f);
+            dlc->AddRectFilled(p0, ImVec2(p0.x + pw2, p0.y + ph2), IM_COL32(255, 200, 40, 255), ph2 * 0.5f);
+            dlc->AddText(ImVec2(p0.x + H * 0.01f, p0.y + H * 0.004f), IM_COL32(20, 20, 20, 255), pill);
+        }
+        dlc->AddLine(ImVec2(rMin.x + H * 0.004f, rMax.y), ImVec2(rMax.x - H * 0.004f, rMax.y), IM_COL32(255, 255, 255, 35));
+    }
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::End();
+    if (g_fontUI) ImGui::PopFont();
+    ImGui::PopStyleColor(6);
+    ImGui::PopStyleVar(4);
+}
 
 
 static void DrawSettings(float W, float H) {
@@ -5499,6 +5765,17 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
             }
         }
     }
+    // 2.0.9: skip pendiente (Pocket Radio): al expirar el contador de 30
+    // cuadros, StopTrack para la pista actual y el juego avanza solo a la
+    // siguiente de su cola. Si ya no es la 12, se cancela sin hacer nada.
+    if (g_skipPending > 0 && --g_skipPending == 0) {
+        if (g_current == 12 && g_inVehicle && g_stopTrack && g_audioHardware) {
+            g_stopTrack(g_audioHardware);
+            Log("skip: StopTrack disparado (siguiente pista de Mixtape)");
+        } else {
+            Log("skip: cancelado (ya no es la 12)");
+        }
+    }
     // v2.51: el tamano de pantalla se consulta una vez y cada 120 cuadros
     // (antes 2 eglQuerySurface en cada cuadro)
     static EGLint cw = 0, ch = 0; static int qTick = 0;
@@ -5764,6 +6041,8 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
             if (g_ignoreNextUp) { g_ignoreNextUp = false; mouseDown = false; }  // v1.5: el toque que abrio la rueda no la cierra
             else if (mouseDown && g_open && !g_paused) {
                 if (g_preview) { /* v2.2: en vista previa no se aplica ni se cierra */ }
+                else if (g_trackBtn == 1) { UT_SkipNext(); Log("rueda: siguiente cancion"); g_trackBtn = 0; }  // 2.0.9: flecha > de la 12 (StopTrack); la rueda sigue abierta
+                else if (g_listBtnTap) { g_listBtnTap = false; g_open = false; if (g_mixTracks.empty()) MixScan(true); g_trackList = true; PlayClick(false); Log("lista de Mixtape abierta (%d canciones)", (int)g_mixTracks.size()); }  // 2.0.9: boton "Lista de canciones" de la rueda
                 else if (g_wheelTouch) { ApplyStation(g_selected); Log("rueda: cambio a %d (%s), sigue abierta (se cierra desde el centro)", g_selected, kStationName[g_selected]); }
                 else if (g_wheelCenterTap) { Log("rueda cerrada desde el centro"); g_open = false; }
                 else { Log("rueda: toque fuera del anillo, sigue abierta"); }
@@ -5895,6 +6174,7 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
         if (g_inVehicle && !g_paused) DrawPopup((float)w, (float)h);  // v1.9.73: aviso de emisora
         DBG_STEP(8);
         if (g_settings && !g_paused) DrawSettings((float)w, (float)h);
+        if (g_trackList && !g_paused) DrawTrackList((float)w, (float)h);  // 2.0.9: lista informativa de Mixtape
         DBG_STEP(9);
         ImGui::Render(); ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }
@@ -5991,6 +6271,8 @@ extern "C" void OnModLoad() {
     SYM(g_getStationTrack, "_ZN20CAERadioTrackManager24GetCurrentRadioStationIDEv");
     SYM(g_startAudio, "_ZN12CAudioEngine10StartRadioEaa");
     SYM(g_startTrack, "_ZN20CAERadioTrackManager10StartRadioEaafh");
+    SYM(g_audioHardware, "AEAudioHardware");  // 2.0.9: singleton CAEAudioHardware (this de StopTrack)
+    SYM(g_stopTrack, "_ZN16CAEAudioHardware9StopTrackEv");  // 2.0.9: siguiente pista (Pocket Radio)
     // v1.9.66: funciones RW para la textura del boton nativo (ver arriba).
     SYM(g_rwImageCreate, "_Z13RwImageCreateiii");
     SYM(g_rwImageAlloc, "_Z21RwImageAllocatePixelsP7RwImage");
@@ -6045,6 +6327,7 @@ extern "C" void OnModLoad() {
     #undef SYM
     Log("  globales: AudioEngine=%p AERadioTrackManager=%p", g_audioEngine, g_trackManager);
     UT_InstallHooks();  // 2.0: engancha StartRadio/Retune para la 12 nativa (Mixtape de JPatch), despues del hook de la 2.59, para que encadenen
+    MixScan();  // 2.0.9: lista de Mixtape para el centro de la rueda y la lista informativa
     if (!g_audioEngine || !g_trackManager) Log("  !! falta un objeto global de radio: no se llamara a ninguna funcion de radio");
     if (!g_retuneAudio && !g_retuneTrack && !g_startAudio && !g_startTrack)
         Log("!! ningun Retune/Start resolvio: la rueda se dibujara pero no cambiara la radio. Ver VHudRadioProbe.txt");
