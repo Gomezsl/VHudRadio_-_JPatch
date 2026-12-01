@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.22-beta: pastilla: el titulo de la cancion vuelve a deslizarse (marquesina, como antes; ya no se recorta con …), tarda 5 s en completo (antes 3 s) y el logo es grande (1.25x) en completo y normal en compacto. Glifos SVG del kit en los demas menus: lista (lupa, ecualizador, X), panel (X, vista previa, restablecer, candado, chevron de idioma) y rueda (engranaje del kit; el PNG de Daniel queda de respaldo). 2.0.21-beta: boton flotante redisenado (pastilla #080E20 con barra de acento, logo #0A0A0F borde 3 px, ocultar a los 3 s, entrada desde abajo + pulso, titulo/artista separados en la 12, boton > circular 44/40 px, compacto tras 3 s, temblor + candado al bloquear) + boton Ir a la actual arreglado (ventana propia, 44 px, solo si te alejas) y recorte con … en la lista. 2.0.20-beta: centro de la rueda centrado verticalmente (antes colgaba ~0.05-0.07H y tocaba las emisoras de abajo) + menu de lista redisenado (buscador, contador actual/total, ecualizador, boton Ir a la actual). 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.23-beta: reintento del skip (Daniel: al pasar de musica se bloqueo y no pasaba nada hasta cambiar de emisora y regresar): 2 s despues de StopTrack, si la pista sigue siendo la misma (o no se sabe cual es), StopTrack otra vez, una sola vez. Panel: opcion Tiempo en completo (1-10 s, por defecto 5) en la pestana Boton, guardada en el INI. Mas glifos del kit: punto EN VIVO (live-dot.svg, verde #2BD96A), sin-emisora en el centro al elegir Radio Off (no-station.svg), pomo del deslizador (slider-thumb.svg) e interruptores (switch-on/off.svg, el ON sigue el acento del panel). 2.0.22-beta: pastilla: el titulo de la cancion vuelve a deslizarse (marquesina, como antes; ya no se recorta con …), tarda 5 s en completo (antes 3 s) y el logo es grande (1.25x) en completo y normal en compacto. Glifos SVG del kit en los demas menus: lista (lupa, ecualizador, X), panel (X, vista previa, restablecer, candado, chevron de idioma) y rueda (engranaje del kit; el PNG de Daniel queda de respaldo). 2.0.21-beta: boton flotante redisenado (pastilla #080E20 con barra de acento, logo #0A0A0F borde 3 px, ocultar a los 3 s, entrada desde abajo + pulso, titulo/artista separados en la 12, boton > circular 44/40 px, compacto tras 3 s, temblor + candado al bloquear) + boton Ir a la actual arreglado (ventana propia, 44 px, solo si te alejas) y recorte con … en la lista. 2.0.20-beta: centro de la rueda centrado verticalmente (antes colgaba ~0.05-0.07H y tocaba las emisoras de abajo) + menu de lista redisenado (buscador, contador actual/total, ecualizador, boton Ir a la actual). 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.22-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.23-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.22-beta"
+#define VHUDRADIO_VERSION "2.0.23-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1075,14 +1075,14 @@ static const char* kStationProgram[14] = { "", "Forth Right MC", "Mary-Beth Mayb
 enum LangId { L_ES = 0, L_EN, L_ID, L_PT, L_FR, L_DE, L_COUNT };
 static const char* kLangNames[L_COUNT] = { "Español", "English", "Bahasa Indonesia", "Portugues (BR)", "Francais", "Deutsch" };
 static const char* kLangCodes[L_COUNT] = { "es", "en", "id", "pt", "fr", "de" };
-enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_TAB_RUEDA, STR_TAB_BOTON, STR_TAB_AVISO, STR_TAB_AVANZADO, STR_PANEL_TAM, STR_PANELCOLOR, STR_RESET_TAB, STR_EN_VIVO, STR_TL_SEARCH, STR_TL_GOTO, STR_COUNT };  // 2.0.12: pestanas del panel (Rueda/Boton/Aviso/Avanzado) + opacidad al tocar + duracion del aviso + restablecer de pestana
+enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_TAB_RUEDA, STR_TAB_BOTON, STR_TAB_AVISO, STR_TAB_AVANZADO, STR_PANEL_TAM, STR_PANELCOLOR, STR_RESET_TAB, STR_EN_VIVO, STR_TL_SEARCH, STR_TL_GOTO, STR_PILL_TIEMPO, STR_COUNT };  // 2.0.12: pestanas del panel (Rueda/Boton/Aviso/Avanzado) + opacidad al tocar + duracion del aviso + restablecer de pestana
 static const char* kUI[L_COUNT][STR_COUNT] = {
-    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje", "Rueda", "Botón", "Aviso", "Avanzado", "Tamaño del panel", "Color del panel", "Restablecer", "EN VIVO", "Buscar título o artista", "Ir a la actual"},
-    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity", "Wheel", "Button", "Notice", "Advanced", "Panel size", "Panel color", "Reset", "LIVE", "Search title or artist", "Go to current"},
-    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks", "Opasitas roda gigi", "Roda", "Tombol", "Pemberitahuan", "Lanjutan", "Ukuran panel", "Warna panel", "Atur ulang", "LANGSUNG", "Cari judul atau artis", "Ke lagu saat ini"},
-    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks", "Opacidade da engrenagem", "Roda", "Botão", "Aviso", "Avançado", "Tamanho do painel", "Cor do painel", "Redefinir", "AO VIVO", "Buscar título ou artista", "Ir para a atual"},
-    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks", "Opacité de l'engrenage", "Roue", "Bouton", "Avis", "Avancé", "Taille du panneau", "Couleur du panneau", "Réinitialiser", "EN DIRECT", "Rechercher titre ou artiste", "Aller à l'actuelle"},
-    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke", "Deckkraft des Zahnrads", "Rad", "Button", "Hinweis", "Erweitert", "Panelgröße", "Panel-Farbe", "Zurücksetzen", "LIVE", "Titel oder Künstler suchen", "Zur aktuellen"},
+    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje", "Rueda", "Botón", "Aviso", "Avanzado", "Tamaño del panel", "Color del panel", "Restablecer", "EN VIVO", "Buscar título o artista", "Ir a la actual", "Tiempo en completo"},
+    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity", "Wheel", "Button", "Notice", "Advanced", "Panel size", "Panel color", "Reset", "LIVE", "Search title or artist", "Go to current", "Time in full"},
+    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks", "Opasitas roda gigi", "Roda", "Tombol", "Pemberitahuan", "Lanjutan", "Ukuran panel", "Warna panel", "Atur ulang", "LANGSUNG", "Cari judul atau artis", "Ke lagu saat ini", "Waktu lengkap"},
+    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks", "Opacidade da engrenagem", "Roda", "Botão", "Aviso", "Avançado", "Tamanho do painel", "Cor do painel", "Redefinir", "AO VIVO", "Buscar título ou artista", "Ir para a atual", "Tempo em completo"},
+    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks", "Opacité de l'engrenage", "Roue", "Bouton", "Avis", "Avancé", "Taille du panneau", "Couleur du panneau", "Réinitialiser", "EN DIRECT", "Rechercher titre ou artiste", "Aller à l'actuelle", "Temps en complet"},
+    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke", "Deckkraft des Zahnrads", "Rad", "Button", "Hinweis", "Erweitert", "Panelgröße", "Panel-Farbe", "Zurücksetzen", "LIVE", "Titel oder Künstler suchen", "Zur aktuellen", "Zeit in voll"},
 };
 // v2.0: genero de cada estacion, para el centro de la rueda estilo GTA V
 static const char* kGenre[L_COUNT][14] = {
@@ -1189,7 +1189,7 @@ static void LoadHornPos() {
 //   (posicion del panel, fraccion de W/H; -1 = centrado) panelAncho=0.44
 //   (ancho del panel, fraccion de W, 0.36..0.70) (v2.17)
 // iconosColor=0 (0 = iconos normales de radio/, 1 = iconos a color de radio_color/) (v2.28)
-struct WheelCfg { int fondo = 30; int tamano = 36; int ringR = 0; int ringG = 210; int ringB = 255; int textoR = 255; int textoG = 255; int textoB = 255; int idioma = 0; float btnX = -1.0f; float btnY = -1.0f; float btnRuedaX = -1.0f; float btnRuedaY = -1.0f; int btnTam = 100; int btnOpac = 100; int btnBloq = 0; int btnRuedaTam = 100; int btnRuedaOpac = 100; int engranajeOpac = 100; int btnRuedaBloq = 0; int botonRuedaVisible = 1; int fondoR = 0; int fondoG = 0; int fondoB = 0; float panelX = -1.0f; float panelY = -1.0f; float panelAncho = 0.44f; float panelAlto = -1.0f; int iconosColor = 0; int camaraLenta = 1; int botonVisible = 1; int mostrarGenero = 1; int ocultarNombre = 0; int popupIcono = 1; int popupTexto = 1; int popupTam = 100; int fondoIcono = 0; int fondoIconoR = 20; int fondoIconoG = 40; int fondoIconoB = 80; int animacion = 1; int blur = 0; int bloquearJuego = 1; int modoCambio = 0; int panelTam = 100; int panelR = 5; int panelG = 13; int panelB = 33; };  // 2.0.13: panelTam (70..150%, ancho del panel) y panelR/G/B (color de fondo del panel, azul oscuro por defecto); btnOpacTocar y popupDur eliminados (Daniel: innecesarios)
+struct WheelCfg { int fondo = 30; int tamano = 36; int ringR = 0; int ringG = 210; int ringB = 255; int textoR = 255; int textoG = 255; int textoB = 255; int idioma = 0; float btnX = -1.0f; float btnY = -1.0f; float btnRuedaX = -1.0f; float btnRuedaY = -1.0f; int btnTam = 100; int btnOpac = 100; int btnBloq = 0; int btnRuedaTam = 100; int btnRuedaOpac = 100; int engranajeOpac = 100; int btnRuedaBloq = 0; int botonRuedaVisible = 1; int fondoR = 0; int fondoG = 0; int fondoB = 0; float panelX = -1.0f; float panelY = -1.0f; float panelAncho = 0.44f; float panelAlto = -1.0f; int iconosColor = 0; int camaraLenta = 1; int botonVisible = 1; int mostrarGenero = 1; int ocultarNombre = 0; int popupIcono = 1; int popupTexto = 1; int popupTam = 100; int fondoIcono = 0; int fondoIconoR = 20; int fondoIconoG = 40; int fondoIconoB = 80; int animacion = 1; int blur = 0; int bloquearJuego = 1; int modoCambio = 0; int panelTam = 100; int panelR = 5; int panelG = 13; int panelB = 33; int pillTiempo = 5; };  // 2.0.13: panelTam (70..150%, ancho del panel) y panelR/G/B (color de fondo del panel, azul oscuro por defecto); btnOpacTocar y popupDur eliminados (Daniel: innecesarios)
 static WheelCfg g_cfg;
 static const char* S(int id) { int l = g_cfg.idioma; if (l < 0 || l >= L_COUNT) l = 0; if (id < 0 || id >= STR_COUNT) return ""; return kUI[l][id]; }  // v2.16: texto del panel en el idioma elegido
 static const char* Genre(int id) { int l = g_cfg.idioma; if (l < 0 || l >= L_COUNT) l = 0; if (id < 1 || id > 13) return ""; return kGenre[l][id]; }  // v2.16: genero en el idioma elegido
@@ -1242,6 +1242,7 @@ static void SaveCfg() {
     fprintf(f, "botonOpac=%d\n", g_cfg.btnOpac);
     fprintf(f, "panelTam=%d\n", g_cfg.panelTam);  // 2.0.13: tamano del panel (70-150%)
     fprintf(f, "panelColor=%d,%d,%d\n", g_cfg.panelR, g_cfg.panelG, g_cfg.panelB);  // 2.0.13: color de fondo del panel
+    fprintf(f, "pillTiempo=%d\n", g_cfg.pillTiempo);  // 2.0.23: segundos en completo del boton flotante (1-10)
     fprintf(f, "botonBloq=%d\n", g_cfg.btnBloq);
     fprintf(f, "botonRuedaTam=%d\n", g_cfg.btnRuedaTam);  // v1.9.60
     fprintf(f, "botonRuedaOpac=%d\n", g_cfg.btnRuedaOpac);
@@ -1270,7 +1271,7 @@ static void SaveCfg() {
     fclose(f);
 }
 static void LoadCfg() {
-    g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255; g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100; g_cfg.engranajeOpac = 100; g_cfg.btnRuedaBloq = 0; g_cfg.botonRuedaVisible = 1; g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.panelTam = 100; g_cfg.panelR = 5; g_cfg.panelG = 13; g_cfg.panelB = 33;
+    g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255; g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100; g_cfg.engranajeOpac = 100; g_cfg.btnRuedaBloq = 0; g_cfg.botonRuedaVisible = 1; g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.panelTam = 100; g_cfg.panelR = 5; g_cfg.panelG = 13; g_cfg.panelB = 33; g_cfg.pillTiempo = 5;
     bool fromOld = false;
     FILE* f = fopen(CfgPath().c_str(), "r");
     if (!f) {
@@ -1317,6 +1318,7 @@ static void LoadCfg() {
         else if (strcmp(k, "botonTam") == 0) g_cfg.btnTam = atoi(v);
         else if (strcmp(k, "botonOpac") == 0) g_cfg.btnOpac = atoi(v);
         else if (strcmp(k, "panelTam") == 0) g_cfg.panelTam = atoi(v);  // 2.0.13
+        else if (strcmp(k, "pillTiempo") == 0) g_cfg.pillTiempo = atoi(v);  // 2.0.23
         else if (strcmp(k, "botonBloq") == 0) g_cfg.btnBloq = atoi(v);
         else if (strcmp(k, "botonRuedaTam") == 0) g_cfg.btnRuedaTam = atoi(v);  // v1.9.60
         else if (strcmp(k, "botonRuedaOpac") == 0) g_cfg.btnRuedaOpac = atoi(v);
@@ -1370,6 +1372,7 @@ static void LoadCfg() {
     if (g_cfg.btnTam < 50) g_cfg.btnTam = 50; if (g_cfg.btnTam > 150) g_cfg.btnTam = 150;
     if (g_cfg.btnOpac < 30) g_cfg.btnOpac = 30; if (g_cfg.btnOpac > 100) g_cfg.btnOpac = 100;
     if (g_cfg.panelTam < 70) g_cfg.panelTam = 70; if (g_cfg.panelTam > 150) g_cfg.panelTam = 150;  // 2.0.13
+    if (g_cfg.pillTiempo < 1) g_cfg.pillTiempo = 1; if (g_cfg.pillTiempo > 10) g_cfg.pillTiempo = 10;  // 2.0.23
     if (g_cfg.btnBloq != 0 && g_cfg.btnBloq != 1) g_cfg.btnBloq = 0;
     if (g_cfg.btnRuedaTam < 50) g_cfg.btnRuedaTam = 50; if (g_cfg.btnRuedaTam > 200) g_cfg.btnRuedaTam = 200;  // v1.9.60
     if (g_cfg.btnRuedaOpac < 10) g_cfg.btnRuedaOpac = 10; if (g_cfg.btnRuedaOpac > 100) g_cfg.btnRuedaOpac = 100;
@@ -1447,9 +1450,10 @@ static float PillAlphaF() {
     if (!g_pillAnimInit) return 1.0f;
     float dt = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_pillLastChange).count();
     float target = (g_current == 12) ? 0.5f : 0.0f;
-    if (dt < 5.0f) return 1.0f;
-    if (dt >= 5.3f) return target;
-    float t = (dt - 5.0f) / 0.3f;
+    float pt = (float)g_cfg.pillTiempo;  // 2.0.23: segundos en completo (ajuste del panel, 1-10)
+    if (dt < pt) return 1.0f;
+    if (dt >= pt + 0.3f) return target;
+    float t = (dt - pt) / 0.3f;
     return 1.0f + (target - 1.0f) * t;
 }
 // true si la pastilla de la 12 esta en compacto (mas de 5 s sin cambio).
@@ -1457,7 +1461,7 @@ static bool PillCompact() {
     if (g_current != 12) return false;
     if (!g_pillAnimInit) return false;
     float dt = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_pillLastChange).count();
-    return dt >= 5.0f;
+    return dt >= (float)g_cfg.pillTiempo;  // 2.0.23
 }
 // 0..1: progreso de la animacion de entrada de la pastilla (0.25 s).
 static float PillEnterF() {
@@ -1976,6 +1980,13 @@ static int MixCurrentIdx() {
 // Siguiente pista (flecha > de la rueda, solo en la 12): pone el contador
 // de Pocket Radio (30 cuadros); al expirar, DrawFrame llama a StopTrack.
 static int g_skipPending = 0;  // cuadros que faltan para el skip (0 = ninguno)
+// 2.0.23: reintento del skip (Daniel: al pasar de musica se bloqueo y no pasaba
+// nada hasta cambiar de emisora y regresar). Si 2 s despues de StopTrack la
+// pista sigue siendo la misma (o no se sabe cual es), se dispara StopTrack
+// otra vez, una sola vez por skip.
+static std::chrono::steady_clock::time_point g_skipFiredAt = std::chrono::steady_clock::time_point();
+static int g_skipBeforeId = -2;  // indice de la pista antes del skip (-2 = ningun skip en curso)
+static bool g_skipRetried = false;
 static void UT_SkipNext() {
     if (g_current != 12) return;
     if (!g_stopTrack || !g_audioHardware) { Log("skip: StopTrack/AEAudioHardware no resolvieron"); return; }
@@ -2464,6 +2475,11 @@ static GLuint g_texGlyphPreview = 0;    // 2.0.22: glifo vista previa (boton del
 static GLuint g_texGlyphRestore = 0;    // 2.0.22: glifo restablecer (boton del panel)
 static GLuint g_texGlyphGearKit = 0;    // 2.0.22: glifo engranaje del kit (rueda; reemplaza el PNG de Daniel)
 static GLuint g_texGlyphChevron = 0;    // 2.0.22: glifo chevron abajo (combo de idioma)
+static GLuint g_texGlyphLiveDot = 0;    // 2.0.23: glifo punto EN VIVO (rueda)
+static GLuint g_texGlyphNoStation = 0;  // 2.0.23: glifo sin emisora (rueda, estacion 13)
+static GLuint g_texGlyphSliderThumb = 0; // 2.0.23: glifo pomo del deslizador (panel)
+static GLuint g_texGlyphSwitchOn = 0;   // 2.0.23: glifo interruptor encendido (panel)
+static GLuint g_texGlyphSwitchOff = 0;  // 2.0.23: glifo interruptor apagado (panel)
 // v1.9.102: engranaje de ajustes (PNG de Daniel, 128x128 con transparencia).
 static const char kGearIconB64[] =
     "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAABgWklEQVR42u19d3wVVdr/95wzc/u9aaRREhJCCKGXANICUkRRXEuw"
@@ -3235,6 +3251,203 @@ static GLuint LoadIconFileOrEmbedded(int set, int idx, const char** srcOut) {
     }
     if (t) { if (srcOut) *srcOut = "en el .so"; return t; }
     if (srcOut) *srcOut = "-";
+
+// 2.0.23: mas glifos del kit (rueda y panel) - SVG de Daniel rasterizados a PNG.
+static const char* kGlyphLiveDotB64 =
+    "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"
+    "gg=="
+    ;
+
+static const char* kGlyphNoStationB64 =
+    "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"
+    "AAAAAElFTkSuQmCC"
+    ;
+
+static const char* kGlyphSliderThumbB64 =
+    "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"
+    ;
+
+static const char* kGlyphSwitchOnB64 =
+    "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"
+    "5UJdAAAAAElFTkSuQmCC"
+    ;
+
+static const char* kGlyphSwitchOffB64 =
+    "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"
+    "rkJggg=="
+    ;
     return 0;
 }
 // v2.55: carga un juego de iconos SOLO del .so (incrustados). La carpeta de
@@ -3384,6 +3597,18 @@ static void LoadRadioTextures() {
         raw = B64Decode(kGlyphChevronDownB64);
         if (!raw.empty()) g_texGlyphChevron = LoadPngFromMemory(raw.data(), raw.size(), false, false);
         Log("  glifos2: x=%s eq=%s lupa=%s prev=%s rest=%s engr=%s chev=%s", g_texGlyphClose ? "ok" : "FALTA", g_texGlyphEqualizer ? "ok" : "FALTA", g_texGlyphSearch ? "ok" : "FALTA", g_texGlyphPreview ? "ok" : "FALTA", g_texGlyphRestore ? "ok" : "FALTA", g_texGlyphGearKit ? "ok" : "FALTA", g_texGlyphChevron ? "ok" : "FALTA");
+        // 2.0.23: mas glifos del kit (rueda y panel).
+        raw = B64Decode(kGlyphLiveDotB64);
+        if (!raw.empty()) g_texGlyphLiveDot = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        raw = B64Decode(kGlyphNoStationB64);
+        if (!raw.empty()) g_texGlyphNoStation = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        raw = B64Decode(kGlyphSliderThumbB64);
+        if (!raw.empty()) g_texGlyphSliderThumb = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        raw = B64Decode(kGlyphSwitchOnB64);
+        if (!raw.empty()) g_texGlyphSwitchOn = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        raw = B64Decode(kGlyphSwitchOffB64);
+        if (!raw.empty()) g_texGlyphSwitchOff = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        Log("  glifos3: vivo=%s sinem=%s pomo=%s swon=%s swoff=%s", g_texGlyphLiveDot ? "ok" : "FALTA", g_texGlyphNoStation ? "ok" : "FALTA", g_texGlyphSliderThumb ? "ok" : "FALTA", g_texGlyphSwitchOn ? "ok" : "FALTA", g_texGlyphSwitchOff ? "ok" : "FALTA");
     }
 }
 // v2.55: recargar iconos (al cambiar el interruptor de fondo de color):
@@ -5759,6 +5984,11 @@ static void DrawWheel(float W, float H) {
         vShift = (blockTopY + blockBotY) * 0.5f - c.y;
         nameDy -= vShift;
     }
+    if (g_selected == 13 && g_texGlyphNoStation) {  // 2.0.23: sin emisora (no-station.svg) sobre "Radio Off"
+        float gs = H * 0.045f;
+        float nameTop = c.y - nsz.y * 0.5f + nameDy;
+        dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphNoStation, ImVec2(c.x - gs * 0.5f, nameTop - H * 0.008f - gs), ImVec2(c.x + gs * 0.5f, nameTop - H * 0.008f), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(255 * anim)));
+    }
     dl->AddText(font, nameSize, ImVec2(c.x - nsz.x*0.5f, c.y - nsz.y*0.5f + nameDy), txtCol, name);
     if (g_cfg.mostrarGenero) dl->AddText(font, tagSize, ImVec2(c.x - tsz.x*0.5f, c.y + nsz.y*0.5f + H*0.005f - vShift), tagCol, tag);
     g_trkArrows = false;
@@ -5913,8 +6143,12 @@ static void DrawWheel(float W, float H) {
         float gapDot = H * 0.008f;
         float unitW = dotR * 2.0f + gapDot + lsz.x;
         float unitX = c.x - unitW * 0.5f;
-        dl->AddCircleFilled(ImVec2(unitX + dotR, liveY + liveSize * 0.5f), dotR, IM_COL32(0, 255, 120, (int)(230 * anim)));
-        dl->AddText(font, liveSize, ImVec2(unitX + dotR * 2.0f + gapDot, liveY), IM_COL32(0, 255, 120, (int)(230 * anim)), live);
+        if (g_texGlyphLiveDot) {  // 2.0.23: punto EN VIVO del kit (live-dot.svg, #2BD96A)
+            dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphLiveDot, ImVec2(unitX, liveY + liveSize * 0.5f - dotR), ImVec2(unitX + dotR * 2.0f, liveY + liveSize * 0.5f + dotR), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(230 * anim)));
+        } else {
+            dl->AddCircleFilled(ImVec2(unitX + dotR, liveY + liveSize * 0.5f), dotR, IM_COL32(0, 255, 120, (int)(230 * anim)));
+        }
+        dl->AddText(font, liveSize, ImVec2(unitX + dotR * 2.0f + gapDot, liveY), IM_COL32(43, 217, 106, (int)(230 * anim)), live);  // 2.0.23: verde del kit #2BD96A
     }
     // v2.2: marca de vista previa
     if (g_preview) {
@@ -6181,7 +6415,12 @@ static bool PanelSlider(const char* label, int* v, int vmin, int vmax, const cha
         float f = (float)(*v - vmin) / (float)(vmax - vmin);
         if (f > 0.0f) dl->AddRectFilled(ImVec2(t0.x, cy - r), ImVec2(t0.x + trackW * f, cy + r), PanelAccent(255), r);
         float hx = t0.x + trackW * f;
-        dl->AddCircleFilled(ImVec2(hx, cy), r + H*0.006f, IM_COL32(255, 255, 255, 255), 24);
+        if (g_texGlyphSliderThumb) {  // 2.0.23: pomo del kit (slider-thumb.svg, circulo blanco)
+            float kr = r + H*0.006f;
+            dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphSliderThumb, ImVec2(hx - kr, cy - kr), ImVec2(hx + kr, cy + kr), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 255));
+        } else {
+            dl->AddCircleFilled(ImVec2(hx, cy), r + H*0.006f, IM_COL32(255, 255, 255, 255), 24);
+        }
         dl->AddCircle(ImVec2(hx, cy), r + H*0.006f, PanelAccent(255), 24, H*0.002f);
     }
     ImGui::SameLine(0, gap);
@@ -6216,8 +6455,15 @@ static bool PanelSwitch(const char* label, bool* v, float H) {
     dl->AddText(ImVec2(p0.x + H*0.004f, p0.y + (bh - ts.y) * 0.5f), IM_COL32(255, 255, 255, 255), label);
     float sw = H * 0.075f, sh = H * 0.038f;  // pastilla del interruptor
     float sx = p0.x + w - H*0.004f - sw, sy = p0.y + (bh - sh) * 0.5f;
-    dl->AddRectFilled(ImVec2(sx, sy), ImVec2(sx + sw, sy + sh), *v ? PanelAccent(255) : IM_COL32(74, 76, 88, 255), sh * 0.5f);
-    dl->AddCircleFilled(ImVec2(*v ? sx + sw - sh * 0.5f : sx + sh * 0.5f, sy + sh * 0.5f), sh * 0.5f - H*0.004f, IM_COL32(255, 255, 255, 255), 24);
+    if (*v && g_texGlyphSwitchOn) {  // 2.0.23: interruptor del kit (switch-on.svg), tinado con el acento del panel
+        dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphSwitchOn, ImVec2(sx, sy), ImVec2(sx + sw, sy + sh), ImVec2(0, 0), ImVec2(1, 1), PanelAccent(255));
+        dl->AddCircleFilled(ImVec2(sx + sw * 0.725f, sy + sh * 0.5f), sh * 0.409f, IM_COL32(255, 255, 255, 255), 24);  // pomo blanco (el tinte lo habia coloreado)
+    } else if (!*v && g_texGlyphSwitchOff) {  // 2.0.23: interruptor del kit (switch-off.svg, gris)
+        dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphSwitchOff, ImVec2(sx, sy), ImVec2(sx + sw, sy + sh), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 255));
+    } else {
+        dl->AddRectFilled(ImVec2(sx, sy), ImVec2(sx + sw, sy + sh), *v ? PanelAccent(255) : IM_COL32(74, 76, 88, 255), sh * 0.5f);
+        dl->AddCircleFilled(ImVec2(*v ? sx + sw - sh * 0.5f : sx + sh * 0.5f, sy + sh * 0.5f), sh * 0.5f - H*0.004f, IM_COL32(255, 255, 255, 255), 24);
+    }
     // separador fino debajo (como la plantilla)
     dl->AddLine(ImVec2(p0.x, p0.y + bh), ImVec2(p0.x + w, p0.y + bh), IM_COL32(255, 255, 255, 28), H*0.0015f);
     // v2.54: solo se activa tocando la pastilla del interruptor (derecha, con
@@ -6869,6 +7115,7 @@ static void DrawSettings(float W, float H) {
         // tamano del boton central, mostrar y bloquear)
         if (PanelSlider(S(STR_BTN_SIZE), &g_cfg.btnTam, 50, 150, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
         if (PanelSlider(S(STR_BTN_OPAC), &g_cfg.btnOpac, 30, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
+        if (PanelSlider(S(STR_PILL_TIEMPO), &g_cfg.pillTiempo, 1, 10, "%ds", H, IC_OPAC)) g_cfgDirty = true;  // 2.0.23: segundos en completo
         if (PanelSlider(S(STR_BTN_RUEDA_SIZE), &g_cfg.btnRuedaTam, 50, 200, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
         if (PanelSlider(S(STR_BTN_RUEDA_OPAC), &g_cfg.btnRuedaOpac, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
         {
@@ -6889,7 +7136,7 @@ static void DrawSettings(float W, float H) {
             }
             ImGui::SameLine(0, H*0.010f);
             if (PanelButtonAlt(S(STR_RESET_TAB), H, bw, false)) {
-                g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100;
+                g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100; g_cfg.pillTiempo = 5;
                 g_cfg.btnBloq = 0; g_cfg.btnRuedaBloq = 0; g_cfg.botonVisible = 1;
                 g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f;
                 g_cfgDirty = false; SaveCfg(); PlayClick(false);
@@ -6997,7 +7244,7 @@ static void DrawSettings(float W, float H) {
         if (PanelButtonAlt(S(STR_RESET), H, 0.0f, true)) {
             g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255;
             g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0;
-            g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.panelTam = 100; g_cfg.panelR = 5; g_cfg.panelG = 13; g_cfg.panelB = 33;
+            g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.panelTam = 100; g_cfg.panelR = 5; g_cfg.panelG = 13; g_cfg.panelB = 33; g_cfg.pillTiempo = 5;
             g_pickTarget = -1; g_cfgDirty = false; SaveCfg(); PlayClick(false); ReloadIcons();  // 2.0.13: igual que en Rueda (fondoIcono cambia sin recarga)
             Log("ajustes restablecidos");
         }
@@ -7180,9 +7427,28 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
     if (g_skipPending > 0 && --g_skipPending == 0) {
         if (g_current == 12 && g_inVehicle && g_stopTrack && g_audioHardware) {
             g_stopTrack(g_audioHardware);
+            g_skipBeforeId = MixCurrentIdx();  // 2.0.23: pista que se esta dejando (para el reintento)
+            g_skipFiredAt = std::chrono::steady_clock::now();
+            g_skipRetried = false;
             Log("skip: StopTrack disparado (siguiente pista de Mixtape)");
         } else {
             Log("skip: cancelado (ya no es la 12)");
+        }
+    }
+    // 2.0.23: reintento del skip: 2 s despues de StopTrack, si la pista sigue
+    // siendo la misma (o no se sabe cual es), StopTrack otra vez, una sola vez.
+    if (g_skipBeforeId != -2 && !g_skipRetried) {
+        float dtSkip = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_skipFiredAt).count();
+        if (dtSkip >= 2.0f) {
+            int curId = MixCurrentIdx();
+            if (g_current == 12 && g_inVehicle && (curId == g_skipBeforeId || curId < 0)) {
+                if (g_stopTrack && g_audioHardware) {
+                    g_stopTrack(g_audioHardware);
+                    Log("skip: reintento StopTrack (la pista no avanzo, antes=%d ahora=%d)", g_skipBeforeId, curId);
+                }
+            }
+            g_skipRetried = true;
+            g_skipBeforeId = -2;
         }
     }
     // v2.51: el tamano de pantalla se consulta una vez y cada 120 cuadros
