@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.10-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.11-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.10-beta"
+#define VHUDRADIO_VERSION "2.0.11-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -4202,6 +4202,8 @@ static bool DrawButtonGL(float W, float H) {
     // v1.5: flechas anterior/siguiente DENTRO de la etiqueta (solo en la 12),
     // a los lados del nombre de la cancion. 2.0.10: solo la siguiente (>);
     // la anterior esta fuera de pantalla (-1000,-1000) y no se dibuja.
+    // 2.0.11: la flecha > va SOLA, sin circulo (Daniel: el circulo
+    // arruinaba el diseno). El triangulo es un poco mas grande.
     if (g_lblArrows) {
         ImVec2 ap = g_lblPrevC, an = g_lblNextC;
         float ar = g_lblArrowR;
@@ -4212,8 +4214,7 @@ static bool DrawButtonGL(float W, float H) {
             vBg.push_back({ap.x - tr*0.4f, ap.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
             vBg.push_back({ap.x + tr*0.6f, ap.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
         }
-        circleTo(vBg, an.x, an.y, ar, 1.0f, 1.0f, 1.0f, 60.0f * opF / 255.0f);
-        float tr = ar * 0.55f;
+        float tr = ar * 0.68f;
         vBg.push_back({an.x + tr*0.4f, an.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
         vBg.push_back({an.x + tr*0.4f, an.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
         vBg.push_back({an.x - tr*0.6f, an.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
@@ -4754,15 +4755,16 @@ static void DrawWheel(float W, float H) {
             dl->AddCircle(ImVec2(bp.x + bs/2, bp.y + bs/2), bs/2, IM_COL32(255,255,255,200 * op / 255), 0, 2.0f);
             // v1.5: flechas anterior/siguiente DENTRO de la etiqueta (solo en la 12),
             // a los lados del nombre de la cancion. 2.0.10: solo la siguiente (>).
+            // 2.0.11: la flecha > va SOLA, sin circulo (Daniel: el circulo
+            // arruinaba el diseno). El triangulo es un poco mas grande.
             if (g_lblArrows) {
                 ImVec2 ap = g_lblPrevC, an = g_lblNextC;
                 float ar = g_lblArrowR;
-                float tr = ar * 0.55f;
+                float tr = ar * 0.68f;
                 if (ap.x >= 0.0f) {
                     dl->AddCircleFilled(ap, ar, IM_COL32(255,255,255,(int)(60 * op / 255)), 24);
                     dl->AddTriangleFilled(ImVec2(ap.x - tr*0.4f, ap.y - tr), ImVec2(ap.x - tr*0.4f, ap.y + tr), ImVec2(ap.x + tr*0.6f, ap.y), IM_COL32(255,255,255,(int)(230 * op / 255)));
                 }
-                dl->AddCircleFilled(an, ar, IM_COL32(255,255,255,(int)(60 * op / 255)), 24);
                 dl->AddTriangleFilled(ImVec2(an.x + tr*0.4f, an.y - tr), ImVec2(an.x + tr*0.4f, an.y + tr), ImVec2(an.x - tr*0.6f, an.y), IM_COL32(255,255,255,(int)(230 * op / 255)));
             }
         }
@@ -4880,8 +4882,10 @@ static void DrawWheel(float W, float H) {
         g_trkNextC = ImVec2(barR - H * 0.01f - ar, ay); g_trkArrowR = ar; g_trkArrows = true;
         dl->AddRectFilled(ImVec2(barL, barT), ImVec2(barR, barB), IM_COL32(255,255,255,(int)(40 * anim)), H * 0.008f);
         dl->AddRect(ImVec2(barL, barT), ImVec2(barR, barB), IM_COL32(255,255,255,(int)(150 * anim)), H * 0.008f, 0, 1.5f);
-        dl->AddCircleFilled(g_trkNextC, ar, IM_COL32(255,255,255,(int)(60 * anim)), 24);
-        float tr = ar * 0.55f;
+        // 2.0.11: la flecha > va SOLA, sin circulo (Daniel: el circulo
+        // arruinaba el diseno). El triangulo es un poco mas grande para
+        // que se lea bien sin el circulo.
+        float tr = ar * 0.68f;
         dl->AddTriangleFilled(ImVec2(g_trkNextC.x + tr*0.4f, ay - tr), ImVec2(g_trkNextC.x + tr*0.4f, ay + tr), ImVec2(g_trkNextC.x - tr*0.6f, ay), IM_COL32(255,255,255,(int)(230 * anim)));
         {
             static std::string trkMeas;
