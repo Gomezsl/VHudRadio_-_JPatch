@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.18-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.19-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.18-beta"
+#define VHUDRADIO_VERSION "2.0.19-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -5113,34 +5113,26 @@ static void DrawWheel(float W, float H) {
     // sin esperar a que cargue la primera pista; el nombre lo da
     // UT_TrackDisplayName (la que suena, o la siguiente si aun no arranco).
     bool showTrack = (g_selected == 12 && !g_mixTracks.empty());  // 2.0.9: lista Mixtape escaneada (informativa)
-    bool showProg = (g_selected >= 1 && g_selected <= 11 && g_cfg.mostrarGenero);
-    // 2.0.18: en las emisoras normales (1-11), la cancion que suena (de la
-    // tabla fija emisora+ID -> titulo, como el tracks.txt de Pocket Radio).
-    // Si hay titulo, se muestra la tarjeta con titulo/artista + EN VIVO en
-    // vez de la linea del programa. La pastilla "Now playing" de la captura
-    // de Daniel es de Pocket Radio, que usa esa misma tabla; VHudRadio no la
-    // tenia (solo mostraba el programa/locutor), no es que se quitara.
+    // 2.0.19: en las emisoras normales (1-11) la tarjeta SIEMPRE se muestra
+    // (Daniel: "a veces la tarjeta desaparece"). Con la cancion que suena si
+    // hay titulo en la tabla fija emisora+ID -> titulo (como el tracks.txt
+    // de Pocket Radio), o con el programa/locutor si es un segmento hablado
+    // o el ID no esta en la tabla. Asi el centro no salta entre dos disenos
+    // y todo queda bien centrado. La linea suelta del programa ya no se usa
+    // (el programa vive dentro de la tarjeta cuando no hay cancion).
     const char* songTitle = nullptr;
     if (g_selected >= 1 && g_selected <= 11) {
         int rtid = RadioTrackId();
         if (rtid >= 0) songTitle = RadioSongTitle(g_selected, rtid);
     }
+    bool showCard = (g_selected >= 1 && g_selected <= 11);
     bool showSong = (songTitle != nullptr);
-    if (showSong) showProg = false;
     float nameDy = 0.0f;
     if (g_cfg.mostrarGenero) nameDy -= H*0.015f;
-    if (showProg) nameDy -= H*0.012f;
     if (showTrack) nameDy -= H*0.015f;
-    if (showSong) nameDy -= H*0.015f;
+    if (showCard) nameDy -= H*0.015f;
     dl->AddText(font, nameSize, ImVec2(c.x - nsz.x*0.5f, c.y - nsz.y*0.5f + nameDy), txtCol, name);
     if (g_cfg.mostrarGenero) dl->AddText(font, tagSize, ImVec2(c.x - tsz.x*0.5f, c.y + nsz.y*0.5f + H*0.005f), tagCol, tag);
-    if (showProg) {
-        const char* prog = kStationProgram[g_selected];
-        float progSize = H * 0.02f;
-        ImVec2 psz = font->CalcTextSizeA(progSize, FLT_MAX, 0.0f, prog, nullptr);
-        float py = c.y + nsz.y*0.5f + H*0.005f + tsz.y + H*0.004f;
-        dl->AddText(font, progSize, ImVec2(c.x - psz.x*0.5f, py), tagCol, prog);
-    }
     g_trkArrows = false;
     g_listBtn = false;
     if (showTrack) {
@@ -5242,13 +5234,16 @@ static void DrawWheel(float W, float H) {
             dl->AddTriangleFilled(ImVec2(g_trkNextC.x + tr*0.4f, ay - tr), ImVec2(g_trkNextC.x + tr*0.4f, ay + tr), ImVec2(g_trkNextC.x - tr*0.6f, ay), IM_COL32(255,255,255,(int)(230 * anim)));
         }
     }
-    if (showSong) {
-        // 2.0.18: tarjeta en las emisoras normales (1-11) con la cancion que
-        // suena, como la plantilla de Daniel: titulo + artista + EN VIVO.
-        // Sin barra de progreso (es radio en vivo) y sin [Lista] ni > (son
-        // solo de la 12). Si el titulo no tiene " - ", todo es titulo.
+    if (showCard) {
+        // 2.0.19: tarjeta en las emisoras normales (1-11), SIEMPRE visible:
+        // la cancion que suena (titulo + artista + EN VIVO) si hay titulo en
+        // la tabla, o el programa/locutor + EN VIVO si es un segmento
+        // hablado o el ID no esta en la tabla. Sin barra de progreso (es
+        // radio en vivo) y sin [Lista] ni > (son solo de la 12). Si el titulo
+        // no tiene " - ", todo es titulo.
         static std::string sgArtist, sgTitle;
-        MixSplitArtistTitle(std::string(songTitle), sgArtist, sgTitle);
+        if (showSong) MixSplitArtistTitle(std::string(songTitle), sgArtist, sgTitle);
+        else { sgTitle = kStationProgram[g_selected]; sgArtist.clear(); }
         float barW = H * 0.34f;
         float barL = c.x - barW * 0.5f, barR = c.x + barW * 0.5f;
         auto drawSongMarquee = [&](const char* txt, float sz, float y, ImU32 col) {
@@ -5280,13 +5275,18 @@ static void DrawWheel(float W, float H) {
         dl->AddRect(ImVec2(barL - cardPad, cardTop), ImVec2(barR + cardPad, cardBot), IM_COL32(255, 255, 255, (int)(70 * anim)), H*0.010f, 0, 1.5f);
         drawSongMarquee(sgTitle.c_str(), titleSize, ty, txtCol);
         if (hasArtist) drawSongMarquee(sgArtist.c_str(), artSize, artistY, tagCol);
-        // EN VIVO en verde, con un punto verde delante (como la plantilla)
+        // EN VIVO en verde, con un punto verde delante (como la plantilla).
+        // 2.0.19: el punto + el texto se centran JUNTOS como una unidad
+        // (antes solo se centraba el texto y el punto lo desplazaba a la
+        // izquierda, por eso se veia descentrado).
         const char* live = S(STR_EN_VIVO);
         ImVec2 lsz = font->CalcTextSizeA(liveSize, FLT_MAX, 0.0f, live, nullptr);
         float dotR = H * 0.005f;
-        float tx = c.x - lsz.x * 0.5f;
-        dl->AddCircleFilled(ImVec2(tx - dotR - H*0.008f, liveY + liveSize * 0.5f), dotR, IM_COL32(0, 255, 120, (int)(230 * anim)));
-        dl->AddText(font, liveSize, ImVec2(tx, liveY), IM_COL32(0, 255, 120, (int)(230 * anim)), live);
+        float gapDot = H * 0.008f;
+        float unitW = dotR * 2.0f + gapDot + lsz.x;
+        float unitX = c.x - unitW * 0.5f;
+        dl->AddCircleFilled(ImVec2(unitX + dotR, liveY + liveSize * 0.5f), dotR, IM_COL32(0, 255, 120, (int)(230 * anim)));
+        dl->AddText(font, liveSize, ImVec2(unitX + dotR * 2.0f + gapDot, liveY), IM_COL32(0, 255, 120, (int)(230 * anim)), live);
     }
     // v2.2: marca de vista previa
     if (g_preview) {
