@@ -3095,163 +3095,6 @@ static const char* kGlyphChevronDownB64 =
     "Yq4ZmPCLukZwwi9uZYDHld8d/k+qu7ByCC7hyB/NhkMg/FFtMATCH13DIXDNr6LBEDjyq7niEAi/qisMgdN+dSuGwJE/iwuGQPiz"
     "OWMIhD+rfHubtqm3qSN2vlHjC7ptFdtb7nWrVgAAAAAAAAAAAAAAAAAAAAAAAAAAYEB/ADMcGrRTBGVoAAAAAElFTkSuQmCC"
     ;
-
-static bool g_texTried = false;
-// v2.29: decodifica base64 (los PNG incrustados vienen en base64)
-static int B64Val(char c) {
-    if (c >= 'A' && c <= 'Z') return c - 'A';
-    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
-    if (c >= '0' && c <= '9') return c - '0' + 52;
-    if (c == '+') return 62;
-    if (c == '/') return 63;
-    return -1;
-}
-static std::vector<unsigned char> B64Decode(const char* s) {
-    std::vector<unsigned char> out;
-    int val = 0, bits = 0;
-    for (const char* p = s; *p; p++) {
-        int v = B64Val(*p);
-        if (v < 0) continue;  // ignora '=' y saltos
-        val = (val << 6) | v;
-        bits += 6;
-        if (bits >= 8) { bits -= 8; out.push_back((unsigned char)((val >> bits) & 0xFF)); }
-    }
-    return out;
-}
-// v1.9.70: lineArt compartido (antes habia dos copias: LoadPngFromMemory
-// para el boton GL y NativeWheelTextureFromFile para el nativo). Si la
-// imagen ya tiene transparencia se usa tal cual (1.9.58). Si es opaca, se
-// quita el fondo con flood-fill desde las esquinas: el fondo es el color
-// de la esquina (blanco, negro o de color, tolerancia 24 por canal), no
-// solo blanco >240 (1.9.58 dejaba el cuadrado en un icono opaco con fondo
-// oscuro). Y el disco gris solo se quita si el pixel es GRIS (canales
-// parecidos, tono medio 96-240): antes se quitaba cualquier pixel de tono
-// medio y un icono de color quedaba comido.
-static void ApplyWheelLineArt(unsigned char* px, int w, int h) {
-    if (!px || w <= 0 || h <= 0) return;
-    bool hasAlpha = false;
-    for (int i = 0; i < w * h; i++) if (px[i * 4 + 3] < 255) { hasAlpha = true; break; }
-    if (hasAlpha) return;  // ya tiene transparencia: se usa tal cual
-    std::vector<char> seen((size_t)w * h, 0);
-    std::vector<int> stack;
-    auto closeTo = [&](int x, int y, int r, int g, int b) {
-        unsigned char* p = px + (y * w + x) * 4;
-        int dr = (int)p[0] - r, dg = (int)p[1] - g, db = (int)p[2] - b;
-        if (dr < 0) dr = -dr; if (dg < 0) dg = -dg; if (db < 0) db = -db;
-        return dr <= 24 && dg <= 24 && db <= 24;
-    };
-    const int sx[4] = {0, w - 1, 0, w - 1};
-    const int sy[4] = {0, 0, h - 1, h - 1};
-    for (int k = 0; k < 4; k++) {
-        int x0 = sx[k], y0 = sy[k];
-        unsigned char* c = px + (y0 * w + x0) * 4;
-        int sr = c[0], sg = c[1], sb = c[2];
-        if (seen[y0 * w + x0]) continue;
-        seen[y0 * w + x0] = 1; stack.push_back(y0 * w + x0);
-        while (!stack.empty()) {
-            int idx = stack.back(); stack.pop_back();
-            px[idx * 4 + 3] = 0;
-            int x = idx % w, y = idx / w;
-            const int dx[4] = {1, -1, 0, 0};
-            const int dy[4] = {0, 0, 1, -1};
-            for (int d = 0; d < 4; d++) {
-                int nx = x + dx[d], ny = y + dy[d];
-                if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
-                    int nidx = ny * w + nx;
-                    if (!seen[nidx] && closeTo(nx, ny, sr, sg, sb)) { seen[nidx] = 1; stack.push_back(nidx); }
-                }
-            }
-        }
-    }
-    // Quitar el disco gris: solo los pixeles grises (canales parecidos)
-    // de tono medio 96-240 se vuelven transparentes; quedan los segmentos
-    // y la nota en blanco y los contornos negros, sobre transparente.
-    for (int i = 0; i < w * h; i++) {
-        unsigned char* p = px + i * 4;
-        if (p[3] == 0) continue;
-        int mx = p[0] > p[1] ? (p[0] > p[2] ? p[0] : p[2]) : (p[1] > p[2] ? p[1] : p[2]);
-        int mn = p[0] < p[1] ? (p[0] < p[2] ? p[0] : p[2]) : (p[1] < p[2] ? p[1] : p[2]);
-        if (mx >= 96 && mx <= 240 && (mx - mn) <= 24) p[3] = 0;
-    }
-}
-static GLuint LoadPngFromMemory(const unsigned char* buf, size_t len, bool blackKey = true, bool lineArt = false) {  // v1.9.14: blackKey=false deja el icono opaco (8 y 12 a color)
-    int w = 0, h = 0, ch = 0;
-    unsigned char* px = stbi_load_from_memory(buf, (int)len, &w, &h, &ch, 4);
-    if (!px || w <= 0 || h <= 0) { if (px) stbi_image_free(px); return 0; }
-    if (lineArt) ApplyWheelLineArt(px, w, h);
-    // v2.35: los iconos a color son de 256x256 y se dibujan a ~94 px sin
-    // mipmaps; achicarlos a 128x128 (como los normales) antes de subirlos.
-    unsigned char* pxSmall = nullptr;
-    unsigned char* upPx = px;
-    int upW = w, upH = h;
-    if (w > 128 || h > 128) {
-        int nw = w > 128 ? 128 : w, nh = h > 128 ? 128 : h;
-        pxSmall = (unsigned char*)malloc((size_t)nw * nh * 4);
-        if (pxSmall) {
-            for (int y = 0; y < nh; y++) {
-                for (int x = 0; x < nw; x++) {
-                    int sx = x * w / nw, sy = y * h / nh;
-                    int ex = (x + 1) * w / nw, ey = (y + 1) * h / nh;
-                    if (ex <= sx) ex = sx + 1; if (ey <= sy) ey = sy + 1;
-                    for (int c = 0; c < 4; c++) {
-                        int sum = 0, cnt = 0;
-                        for (int yy = sy; yy < ey && yy < h; yy++)
-                            for (int xx = sx; xx < ex && xx < w; xx++) { sum += px[(yy * w + xx) * 4 + c]; cnt++; }
-                        pxSmall[(y * nw + x) * 4 + c] = (unsigned char)(cnt ? sum / cnt : 0);
-                    }
-                }
-            }
-            upPx = pxSmall; upW = nw; upH = nh;
-        }
-    }
-    // v2.54: quitar el fondo negro opaco de los iconos (los PNG de V-HUD y
-    // slotrad traen el logo sobre negro opaco, no transparente: el normal
-    // tiene ~4670 px negros puros y el de color ~28085). Si no, el circulo de
-    // color de fondoIcono queda tapado por el negro y solo se ve por los
-    // bordes. Se vuelve transparente todo pixel opaco casi negro (max canal
-    // < 32); el logo es claro/de color y no se toca (hay un hueco claro entre
-    // el negro puro y el logo). Se hace aqui (tras achicar) para que el borde
-    // del achicado tambien se limpie. No toca radio_current (sin negros).
-    // v2.55: SOLO cuando fondoIcono esta activado; apagado, los iconos
-    // vuelven a su fondo negro normal de siempre (al cambiar el interruptor
-    // se recargan las texturas con ReloadIcons).
-    if (g_cfg.fondoIcono && blackKey) for (int i = 0; i < upW * upH; i++) {
-        unsigned char* p = upPx + i * 4;
-        if (p[3] > 0 && p[0] < 32 && p[1] < 32 && p[2] < 32) p[3] = 0;
-    }
-    GLint last = 0; glGetIntegerv(GL_TEXTURE_BINDING_2D, &last);
-    GLuint tex = 0; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
-    // Mipmaps solo si el tamano es potencia de 2 (en ES 2.0 no hay mipmaps
-    // para tamanos no potencia de 2; en ES 3.x si, pero asi no se rompe nada).
-    bool pot = (upW & (upW - 1)) == 0 && (upH & (upH - 1)) == 0;
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, pot ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, upW, upH, 0, GL_RGBA, GL_UNSIGNED_BYTE, upPx);
-    if (pot) glGenerateMipmap(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, (GLuint)last);
-    if (pxSmall) free(pxSmall);
-    stbi_image_free(px);
-    return glGetError() == GL_NO_ERROR ? tex : 0;
-}
-// v2.55: un icono: SOLO el PNG incrustado en el .so (se quitaron los iconos
-// personalizados de carpeta por peticion de Daniel). srcOut dice de donde salio.
-static GLuint LoadIconFileOrEmbedded(int set, int idx, const char** srcOut) {
-    GLuint t = 0;
-    const char* b64 = EmbeddedIconB64(set, idx);
-    if (b64) {
-        std::vector<unsigned char> raw = B64Decode(b64);
-        // v1.9.83: blackKey=false para set 2 (Void: el borde negro es parte
-        // del logo) y para set 1 idx 8/12 (slotrad CSR/User Track: su centro
-        // negro/morado no se transparenta); el resto de set 1 (y set 0) con
-        // blackKey=true para que el fondo negro se quite con fondoIcono.
-        bool bk = !(set == 2 || (set == 1 && (idx == 8 || idx == 12)));
-        if (!raw.empty()) t = LoadPngFromMemory(raw.data(), raw.size(), bk);
-    }
-    if (t) { if (srcOut) *srcOut = "en el .so"; return t; }
-    if (srcOut) *srcOut = "-";
-
 // 2.0.23: mas glifos del kit (rueda y panel) - SVG de Daniel rasterizados a PNG.
 static const char* kGlyphLiveDotB64 =
     "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAAFkklEQVR4nO3c3YtUZRwH8O/vnNlJ"
@@ -3448,6 +3291,163 @@ static const char* kGlyphSwitchOffB64 =
     "MdOpg9WHE6MIBnYHMTYLRH7o60l7X/vRHFSabgDtAJoJaGOENoBKwXkZAWVMMH1/Yv7Y8qFMm9mC/wDNq6nIlm6ggQAAAABJRU5E"
     "rkJggg=="
     ;
+
+static bool g_texTried = false;
+// v2.29: decodifica base64 (los PNG incrustados vienen en base64)
+static int B64Val(char c) {
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    if (c == '+') return 62;
+    if (c == '/') return 63;
+    return -1;
+}
+static std::vector<unsigned char> B64Decode(const char* s) {
+    std::vector<unsigned char> out;
+    int val = 0, bits = 0;
+    for (const char* p = s; *p; p++) {
+        int v = B64Val(*p);
+        if (v < 0) continue;  // ignora '=' y saltos
+        val = (val << 6) | v;
+        bits += 6;
+        if (bits >= 8) { bits -= 8; out.push_back((unsigned char)((val >> bits) & 0xFF)); }
+    }
+    return out;
+}
+// v1.9.70: lineArt compartido (antes habia dos copias: LoadPngFromMemory
+// para el boton GL y NativeWheelTextureFromFile para el nativo). Si la
+// imagen ya tiene transparencia se usa tal cual (1.9.58). Si es opaca, se
+// quita el fondo con flood-fill desde las esquinas: el fondo es el color
+// de la esquina (blanco, negro o de color, tolerancia 24 por canal), no
+// solo blanco >240 (1.9.58 dejaba el cuadrado en un icono opaco con fondo
+// oscuro). Y el disco gris solo se quita si el pixel es GRIS (canales
+// parecidos, tono medio 96-240): antes se quitaba cualquier pixel de tono
+// medio y un icono de color quedaba comido.
+static void ApplyWheelLineArt(unsigned char* px, int w, int h) {
+    if (!px || w <= 0 || h <= 0) return;
+    bool hasAlpha = false;
+    for (int i = 0; i < w * h; i++) if (px[i * 4 + 3] < 255) { hasAlpha = true; break; }
+    if (hasAlpha) return;  // ya tiene transparencia: se usa tal cual
+    std::vector<char> seen((size_t)w * h, 0);
+    std::vector<int> stack;
+    auto closeTo = [&](int x, int y, int r, int g, int b) {
+        unsigned char* p = px + (y * w + x) * 4;
+        int dr = (int)p[0] - r, dg = (int)p[1] - g, db = (int)p[2] - b;
+        if (dr < 0) dr = -dr; if (dg < 0) dg = -dg; if (db < 0) db = -db;
+        return dr <= 24 && dg <= 24 && db <= 24;
+    };
+    const int sx[4] = {0, w - 1, 0, w - 1};
+    const int sy[4] = {0, 0, h - 1, h - 1};
+    for (int k = 0; k < 4; k++) {
+        int x0 = sx[k], y0 = sy[k];
+        unsigned char* c = px + (y0 * w + x0) * 4;
+        int sr = c[0], sg = c[1], sb = c[2];
+        if (seen[y0 * w + x0]) continue;
+        seen[y0 * w + x0] = 1; stack.push_back(y0 * w + x0);
+        while (!stack.empty()) {
+            int idx = stack.back(); stack.pop_back();
+            px[idx * 4 + 3] = 0;
+            int x = idx % w, y = idx / w;
+            const int dx[4] = {1, -1, 0, 0};
+            const int dy[4] = {0, 0, 1, -1};
+            for (int d = 0; d < 4; d++) {
+                int nx = x + dx[d], ny = y + dy[d];
+                if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                    int nidx = ny * w + nx;
+                    if (!seen[nidx] && closeTo(nx, ny, sr, sg, sb)) { seen[nidx] = 1; stack.push_back(nidx); }
+                }
+            }
+        }
+    }
+    // Quitar el disco gris: solo los pixeles grises (canales parecidos)
+    // de tono medio 96-240 se vuelven transparentes; quedan los segmentos
+    // y la nota en blanco y los contornos negros, sobre transparente.
+    for (int i = 0; i < w * h; i++) {
+        unsigned char* p = px + i * 4;
+        if (p[3] == 0) continue;
+        int mx = p[0] > p[1] ? (p[0] > p[2] ? p[0] : p[2]) : (p[1] > p[2] ? p[1] : p[2]);
+        int mn = p[0] < p[1] ? (p[0] < p[2] ? p[0] : p[2]) : (p[1] < p[2] ? p[1] : p[2]);
+        if (mx >= 96 && mx <= 240 && (mx - mn) <= 24) p[3] = 0;
+    }
+}
+static GLuint LoadPngFromMemory(const unsigned char* buf, size_t len, bool blackKey = true, bool lineArt = false) {  // v1.9.14: blackKey=false deja el icono opaco (8 y 12 a color)
+    int w = 0, h = 0, ch = 0;
+    unsigned char* px = stbi_load_from_memory(buf, (int)len, &w, &h, &ch, 4);
+    if (!px || w <= 0 || h <= 0) { if (px) stbi_image_free(px); return 0; }
+    if (lineArt) ApplyWheelLineArt(px, w, h);
+    // v2.35: los iconos a color son de 256x256 y se dibujan a ~94 px sin
+    // mipmaps; achicarlos a 128x128 (como los normales) antes de subirlos.
+    unsigned char* pxSmall = nullptr;
+    unsigned char* upPx = px;
+    int upW = w, upH = h;
+    if (w > 128 || h > 128) {
+        int nw = w > 128 ? 128 : w, nh = h > 128 ? 128 : h;
+        pxSmall = (unsigned char*)malloc((size_t)nw * nh * 4);
+        if (pxSmall) {
+            for (int y = 0; y < nh; y++) {
+                for (int x = 0; x < nw; x++) {
+                    int sx = x * w / nw, sy = y * h / nh;
+                    int ex = (x + 1) * w / nw, ey = (y + 1) * h / nh;
+                    if (ex <= sx) ex = sx + 1; if (ey <= sy) ey = sy + 1;
+                    for (int c = 0; c < 4; c++) {
+                        int sum = 0, cnt = 0;
+                        for (int yy = sy; yy < ey && yy < h; yy++)
+                            for (int xx = sx; xx < ex && xx < w; xx++) { sum += px[(yy * w + xx) * 4 + c]; cnt++; }
+                        pxSmall[(y * nw + x) * 4 + c] = (unsigned char)(cnt ? sum / cnt : 0);
+                    }
+                }
+            }
+            upPx = pxSmall; upW = nw; upH = nh;
+        }
+    }
+    // v2.54: quitar el fondo negro opaco de los iconos (los PNG de V-HUD y
+    // slotrad traen el logo sobre negro opaco, no transparente: el normal
+    // tiene ~4670 px negros puros y el de color ~28085). Si no, el circulo de
+    // color de fondoIcono queda tapado por el negro y solo se ve por los
+    // bordes. Se vuelve transparente todo pixel opaco casi negro (max canal
+    // < 32); el logo es claro/de color y no se toca (hay un hueco claro entre
+    // el negro puro y el logo). Se hace aqui (tras achicar) para que el borde
+    // del achicado tambien se limpie. No toca radio_current (sin negros).
+    // v2.55: SOLO cuando fondoIcono esta activado; apagado, los iconos
+    // vuelven a su fondo negro normal de siempre (al cambiar el interruptor
+    // se recargan las texturas con ReloadIcons).
+    if (g_cfg.fondoIcono && blackKey) for (int i = 0; i < upW * upH; i++) {
+        unsigned char* p = upPx + i * 4;
+        if (p[3] > 0 && p[0] < 32 && p[1] < 32 && p[2] < 32) p[3] = 0;
+    }
+    GLint last = 0; glGetIntegerv(GL_TEXTURE_BINDING_2D, &last);
+    GLuint tex = 0; glGenTextures(1, &tex); glBindTexture(GL_TEXTURE_2D, tex);
+    // Mipmaps solo si el tamano es potencia de 2 (en ES 2.0 no hay mipmaps
+    // para tamanos no potencia de 2; en ES 3.x si, pero asi no se rompe nada).
+    bool pot = (upW & (upW - 1)) == 0 && (upH & (upH - 1)) == 0;
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, pot ? GL_LINEAR_MIPMAP_LINEAR : GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, upW, upH, 0, GL_RGBA, GL_UNSIGNED_BYTE, upPx);
+    if (pot) glGenerateMipmap(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, (GLuint)last);
+    if (pxSmall) free(pxSmall);
+    stbi_image_free(px);
+    return glGetError() == GL_NO_ERROR ? tex : 0;
+}
+// v2.55: un icono: SOLO el PNG incrustado en el .so (se quitaron los iconos
+// personalizados de carpeta por peticion de Daniel). srcOut dice de donde salio.
+static GLuint LoadIconFileOrEmbedded(int set, int idx, const char** srcOut) {
+    GLuint t = 0;
+    const char* b64 = EmbeddedIconB64(set, idx);
+    if (b64) {
+        std::vector<unsigned char> raw = B64Decode(b64);
+        // v1.9.83: blackKey=false para set 2 (Void: el borde negro es parte
+        // del logo) y para set 1 idx 8/12 (slotrad CSR/User Track: su centro
+        // negro/morado no se transparenta); el resto de set 1 (y set 0) con
+        // blackKey=true para que el fondo negro se quite con fondoIcono.
+        bool bk = !(set == 2 || (set == 1 && (idx == 8 || idx == 12)));
+        if (!raw.empty()) t = LoadPngFromMemory(raw.data(), raw.size(), bk);
+    }
+    if (t) { if (srcOut) *srcOut = "en el .so"; return t; }
+    if (srcOut) *srcOut = "-";
+
     return 0;
 }
 // v2.55: carga un juego de iconos SOLO del .so (incrustados). La carpeta de
