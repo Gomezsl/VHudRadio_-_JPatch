@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.13-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.14-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.13-beta"
+#define VHUDRADIO_VERSION "2.0.14-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1116,6 +1116,14 @@ static StartRadioTrackFn g_startTrack = nullptr;  // el que usa el mod GTA6Radio
 static void* g_audioHardware = nullptr;  // global CAEAudioHardware
 typedef void (*StopTrackFn)(void*);
 static StopTrackFn g_stopTrack = nullptr;
+// 2.0.14: barra de progreso de la pista actual (el juego SI expone
+// posicion y duracion: CAEAudioHardware::GetTrackPlayTime y
+// GetTrackLengthMs, ambos int en ms, metodos sobre AEAudioHardware.
+// Service (0x47b340) no tiene temporizador float, pero estas dos si dan
+// posicion/duracion del stream actual, tambien para las de JPatch).
+typedef int (*TrackTimeFn)(void*);
+static TrackTimeFn g_getTrackPlayTime = nullptr;
+static TrackTimeFn g_getTrackLengthMs = nullptr;
 
 // ---- funciones RW para crear la textura del boton nativo (v1.9.66) ----
 // El cargador de PNG de SAUtils (LoadRwTextureFromPNG) devuelve NULL con
@@ -1428,6 +1436,7 @@ static bool g_panelScrolling = false;  // v2.20: el arrastre actual es un despla
 static bool g_panelJustOpened = false;  // v2.48: el panel se abrio en este cuadro (para descartar el estado de arrastre viejo)
 static float g_panelRectX = -1.0f, g_panelRectY = -1.0f, g_panelRectW = 0.0f, g_panelRectH = 0.0f;  // v2.49: rect real del panel en pantalla (lo escribe DrawSettings)
 static bool g_touchForPanel = false;  // v2.49: el toque actual (dedo 0) pertenece al panel
+static bool g_panelClosedOutside = false;  // 2.0.14: el panel se cerro por tocar fuera (DrawFrame guarda y registra)
 
 // v2.2: geometria de la rueda segun los ajustes (fondo/tamano/anillo)
 static float WheelR(float H) { return H * g_cfg.tamano / 100.0f; }
@@ -1631,6 +1640,15 @@ static std::string MixTrackBase(int i) {
     size_t p = n.rfind('.');
     if (p != std::string::npos) n = n.substr(0, p);
     return n;
+}
+// 2.0.14: parte "Artista - Titulo" en artista y titulo (primer " - ").
+// Sin separador, todo es titulo y no hay artista.
+static void MixSplitArtistTitle(const std::string& base, std::string& artist, std::string& title) {
+    size_t p = base.find(" - ");
+    if (p == std::string::npos) { artist.clear(); title = base; return; }
+    artist = base.substr(0, p);
+    title = base.substr(p + 3);
+    if (title.empty()) { artist.clear(); title = base; }
 }
 // ID de la pista actual del juego (2.0.10, CORREGIDO): TM+0xd8 es el ID
 // COMPLETO de la pista que suena (lo escribe Service con lo que devuelve
@@ -3007,6 +3025,13 @@ static uintptr_t Touch_hook(int type, int idx, int x, int y) {
                           (float)y >= g_trackListRectY && (float)y <= g_trackListRectY + g_trackListRectH;
             }
             g_touchForPanel = inPanel;
+            // 2.0.14: tocar fuera del panel (a la derecha, juego visible) lo
+            // cierra; el toque se traga entero (ni el juego ni el mod lo
+            // procesan). El guardado y el registro los hace DrawFrame.
+            if (g_settings && !inPanel && g_panelRectW > 0.0f) {
+                g_settings = false; g_panelClosedOutside = true;
+                return 0;
+            }
             // v2.57: con la rueda abierta (y no el panel), el toque es de la
             // rueda: el juego no lo ve, asi no se mueve la camara ni
             // responden los botones del juego. El doble toque del claxon
@@ -4877,66 +4902,95 @@ static void DrawWheel(float W, float H) {
     g_trkArrows = false;
     g_listBtn = false;
     if (showTrack) {
-        // 2.0.10: barra "sonando" (estilo reproductor): el nombre de la pista
-        // actual de Mixtape va DENTRO de una pastilla redondeada con la
-        // flecha SIGUIENTE (>) integrada en su extremo derecho. Sin flecha
-        // anterior: la cola del juego solo avanza (Pocket Radio). La 2.0.9
-        // dejaba la flecha suelta flotando y se veia rara (Daniel). El nombre
-        // se desplaza (marquesina) si no cabe en la pastilla; si aun no se
-        // sabe la pista, se muestra el genero como texto.
-        static std::string trkName;
+        // 2.0.14: centro nuevo (Daniel, plantilla): TITULO grande + ARTISTA
+        // pequeno (del nombre "Artista - Titulo"), barra de progreso (el
+        // juego expone posicion/duracion: GetTrackPlayTime/GetTrackLengthMs)
+        // y fila [Lista de canciones] + > (siguiente). Sin anterior: la
+        // cola del juego solo avanza (Pocket Radio). Sin pastilla: el titulo
+        // va directo sobre el fondo de la rueda, como la plantilla. Si la
+        // barra no da valores validos se oculta (queda para la version con
+        // reproductor propio, que si conoce posicion/duracion).
+        static std::string trkName, trkArtist, trkTitle;
         int curIdx = MixCurrentIdx();
         trkName = (curIdx >= 0) ? MixTrackBase(curIdx) : std::string(Genre(12));
-        const char* trk = trkName.c_str();
-        float trkSize = H * 0.022f;
-        float ty = c.y + nsz.y*0.5f + H*0.005f;
-        if (g_cfg.mostrarGenero) ty += tsz.y + H*0.008f;
-        float ar = H * 0.022f;
-        float barW = H * 0.34f, barH = trkSize + H * 0.02f;
+        MixSplitArtistTitle(trkName, trkArtist, trkTitle);
+        // Progreso de la pista actual (solo en la 12): posicion/duracion
+        // del stream del juego. Se registra al cambiar de pista (o de duracion).
+        float progFrac = -1.0f;
+        if (g_getTrackPlayTime && g_getTrackLengthMs && g_audioHardware) {
+            int posMs = g_getTrackPlayTime(g_audioHardware);
+            int lenMs = g_getTrackLengthMs(g_audioHardware);
+            if (lenMs > 0 && posMs >= 0) {
+                progFrac = (float)posMs / (float)lenMs;
+                if (progFrac > 1.0f) progFrac = 1.0f;
+                if (progFrac < 0.0f) progFrac = 0.0f;
+            }
+            static int s_lastProgIdx = -1;
+            static int s_lastProgLen = -2;
+            if (curIdx != s_lastProgIdx || lenMs != s_lastProgLen) {
+                s_lastProgIdx = curIdx; s_lastProgLen = lenMs;
+                Log("Mixtape: progreso pos=%d len=%d (pista %d)", posMs, lenMs, curIdx);
+            }
+        }
+        float barW = H * 0.34f;
         float barL = c.x - barW * 0.5f, barR = c.x + barW * 0.5f;
-        float barT = ty - H * 0.004f, barB = barT + barH;
-        float ay = barT + barH * 0.5f;
-        // Solo la flecha siguiente (derecha); la anterior no existe: se
-        // deja fuera de pantalla para que TrackArrowAt nunca la devuelva.
-        g_trkPrevC = ImVec2(-1000.0f, -1000.0f);
-        g_trkNextC = ImVec2(barR - H * 0.01f - ar, ay); g_trkArrowR = ar; g_trkArrows = true;
-        dl->AddRectFilled(ImVec2(barL, barT), ImVec2(barR, barB), IM_COL32(255,255,255,(int)(40 * anim)), H * 0.008f);
-        dl->AddRect(ImVec2(barL, barT), ImVec2(barR, barB), IM_COL32(255,255,255,(int)(150 * anim)), H * 0.008f, 0, 1.5f);
-        // 2.0.11: la flecha > va SOLA, sin circulo (Daniel: el circulo
-        // arruinaba el diseno). El triangulo es un poco mas grande para
-        // que se lea bien sin el circulo.
-        float tr = ar * 0.68f;
-        dl->AddTriangleFilled(ImVec2(g_trkNextC.x + tr*0.4f, ay - tr), ImVec2(g_trkNextC.x + tr*0.4f, ay + tr), ImVec2(g_trkNextC.x - tr*0.6f, ay), IM_COL32(255,255,255,(int)(230 * anim)));
-        {
-            static std::string trkMeas;
-            static ImVec2 trkSz;
-            if (trkMeas != trk) { trkMeas = trk; trkSz = font->CalcTextSizeA(trkSize, FLT_MAX, 0.0f, trk, nullptr); }
-            ImVec2 ksz = trkSz;
-            float clipL = barL + H * 0.012f;
-            float clipR = g_trkNextC.x - ar - H * 0.01f;
-            float off = MarqueeOff(trk, ksz.x, clipR - clipL);
-            dl->PushClipRect(ImVec2(clipL, ty), ImVec2(clipR, ty + ksz.y), true);
+        // Texto con marquesina centrado en [barL, barR] (si cabe, centrado).
+        auto drawCenterMarquee = [&](const char* txt, float sz, float y, ImU32 col) {
+            ImVec2 mSz = font->CalcTextSizeA(sz, FLT_MAX, 0.0f, txt, nullptr);
+            float off = MarqueeOff(txt, mSz.x, barW);
+            dl->PushClipRect(ImVec2(barL, y), ImVec2(barR, y + mSz.y), true);
             if (off <= 0.0f) {
-                dl->AddText(font, trkSize, ImVec2(clipL + (clipR - clipL - ksz.x) * 0.5f, ty), tagCol, trk);
+                dl->AddText(font, sz, ImVec2(barL + (barW - mSz.x) * 0.5f, y), col, txt);
             } else {
-                float x0 = clipL - off;
-                dl->AddText(font, trkSize, ImVec2(x0, ty), tagCol, trk);
-                dl->AddText(font, trkSize, ImVec2(x0 + ksz.x + 60.0f, ty), tagCol, trk);
+                float x0 = barL - off;
+                dl->AddText(font, sz, ImVec2(x0, y), col, txt);
+                dl->AddText(font, sz, ImVec2(x0 + mSz.x + 60.0f, y), col, txt);
             }
             dl->PopClipRect();
+        };
+        float ty = c.y + nsz.y*0.5f + H*0.005f;
+        if (g_cfg.mostrarGenero) ty += tsz.y + H*0.008f;
+        float titleSize = H * 0.024f;
+        drawCenterMarquee(trkTitle.c_str(), titleSize, ty, txtCol);
+        float y = ty + titleSize + H*0.004f;
+        if (!trkArtist.empty()) {
+            float artSize = H * 0.017f;
+            drawCenterMarquee(trkArtist.c_str(), artSize, y, tagCol);
+            y += artSize + H*0.006f;
+        } else {
+            y += H*0.002f;
         }
-        // v1.4: boton "Lista de canciones" debajo de la barra (abre la lista
-        // informativa de Mixtape, como la de GTA V).
+        // Barra de progreso (solo si hay valores validos)
+        if (progFrac >= 0.0f) {
+            float barH = H * 0.007f;
+            dl->AddRectFilled(ImVec2(barL, y), ImVec2(barR, y + barH), IM_COL32(255,255,255,(int)(40 * anim)), H*0.004f);
+            if (progFrac > 0.0f) dl->AddRectFilled(ImVec2(barL, y), ImVec2(barL + barW * progFrac, y + barH), IM_COL32(0,120,255,(int)(230 * anim)), H*0.004f);
+            y += barH + H*0.010f;
+        } else {
+            y += H*0.004f;
+        }
+        // Fila: [Lista de canciones] + > (siguiente). Sin anterior.
+        float ar = H * 0.022f;
+        g_trkPrevC = ImVec2(-1000.0f, -1000.0f);
         {
             const char* lbl = S(STR_TL_BTN);
             float lsz = H * 0.02f;
             ImVec2 ltsz = font->CalcTextSizeA(lsz, FLT_MAX, 0.0f, lbl, nullptr);
             float bw = ltsz.x + H * 0.03f, bh = ltsz.y + H * 0.012f;
-            float bx = c.x - bw * 0.5f, by = barB + H * 0.012f;
+            float gap = H * 0.012f;
+            float rowW = bw + gap + ar * 2.0f;
+            float bx = c.x - rowW * 0.5f, by = y;
             g_listBtn = true; g_listBtnRect = ImVec4(bx, by, bw, bh);
             dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(255,255,255,(int)(40 * anim)), H * 0.008f);
             dl->AddRect(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(255,255,255,(int)(150 * anim)), H * 0.008f, 0, 1.5f);
-            dl->AddText(font, lsz, ImVec2(c.x - ltsz.x * 0.5f, by + H * 0.006f), IM_COL32(255,255,255,(int)(230 * anim)), lbl);
+            dl->AddText(font, lsz, ImVec2(bx + (bw - ltsz.x) * 0.5f, by + H * 0.006f), IM_COL32(255,255,255,(int)(230 * anim)), lbl);
+            // 2.0.11: la flecha > va SOLA, sin circulo (Daniel: el circulo
+            // arruinaba el diseno). El triangulo es un poco mas grande para
+            // que se lea bien sin el circulo.
+            float ay = by + bh * 0.5f;
+            g_trkNextC = ImVec2(bx + bw + gap + ar, ay); g_trkArrowR = ar; g_trkArrows = true;
+            float tr = ar * 0.68f;
+            dl->AddTriangleFilled(ImVec2(g_trkNextC.x + tr*0.4f, ay - tr), ImVec2(g_trkNextC.x + tr*0.4f, ay + tr), ImVec2(g_trkNextC.x - tr*0.6f, ay), IM_COL32(255,255,255,(int)(230 * anim)));
         }
     }
     // v2.2: marca de vista previa
@@ -5414,6 +5468,11 @@ static void DrawTrackList(float W, float H) {
 // pestana Rueda): cuadro saturacion/valor + barra de tono, como ARCX 3.1.38.
 // Lo usan la pestana Rueda (objetivos 0-3: anillo/texto/fondo/fondoIcono) y
 // Avanzado (objetivo 4: color del panel). dl/io/titleCol vienen de DrawSettings.
+// 2.0.14: el panel usa una version OSCURA del color elegido (factor 0.35,
+// como el menu de Pocket Radio, que es oscuro): asi las letras blancas y
+// los controles claros se siguen leyendo con cualquier color. La muestra
+// sigue mostrando el color tal cual se eligio.
+static int PanelDarkI(int v) { return (int)(v * 0.35f); }
 static void PanelColorPicker(ImDrawList* dl, ImGuiIO& io, float H, ImVec4 titleCol) {
     ImGui::TextColored(titleCol, "%s", g_pickTarget == 1 ? S(STR_TEXTO) : (g_pickTarget == 2 ? S(STR_FONDO_LBL) : (g_pickTarget == 3 ? S(STR_FONDOICONO) : (g_pickTarget == 4 ? S(STR_PANELCOLOR) : S(STR_ANILLO)))));
     // ---- panel RGB tactil (como ARCX 3.1.38): cuadro saturacion/valor + barra de tono ----
@@ -5496,18 +5555,20 @@ static void DrawSettings(float W, float H) {
     // antes); solo el contenido de la pestana se desplaza.
     const ImVec4 titleCol(0.75f, 0.85f, 1.0f, 1.0f);  // azul claro
     // --- geometria fija: estrecho a la izquierda, juego visible a la derecha ---
-    // 2.0.13: el ancho se ajusta con panelTam (70-150%).
+    // 2.0.14: panelTam escala ANCHO y ALTO (X,Y; Daniel), centrado vertical;
+    // el alto se limita para no salirse de la pantalla. A 100% queda igual.
     float pw = W * 0.40f * g_cfg.panelTam / 100.0f;
+    float ph = H * 0.94f * g_cfg.panelTam / 100.0f;
+    if (ph > H * 0.96f) ph = H * 0.96f;
     float px = W * 0.01f;
-    float py = H * 0.03f;
-    float ph = H * 0.94f;
+    float py = (H - ph) * 0.5f;
     ImGui::SetNextWindowPos(ImVec2(px, py), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(pw, ph), ImGuiCond_Always);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(H*0.014f, H*0.014f));
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(H*0.010f, H*0.012f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, H*0.015f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(g_cfg.panelR / 255.0f, g_cfg.panelG / 255.0f, g_cfg.panelB / 255.0f, 0.97f));  // 2.0.13: color del panel (antes azul fijo 5,13,33)
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(PanelDarkI(g_cfg.panelR) / 255.0f, PanelDarkI(g_cfg.panelG) / 255.0f, PanelDarkI(g_cfg.panelB) / 255.0f, 0.97f));  // 2.0.14: version oscura del color (legible como Pocket Radio)
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
     ImGui::PushStyleColor(ImGuiCol_Separator, ImVec4(0.10f, 0.45f, 1.0f, 0.5f));
     if (g_fontUI) ImGui::PushFont(g_fontUI);
@@ -5559,7 +5620,8 @@ static void DrawSettings(float W, float H) {
     // la cabecera (titulo + pestanas) no desplaza.
     static bool panelScrolling = false; static bool scrollDecided = false; static ImVec2 scrollStart;
     static bool scrollStartInPanel = false; static bool scrollStartOnPicker = false; static float scrollStartY = 0.0f; static float scrollVel = 0.0f;
-    if (g_panelJustOpened) { panelScrolling = false; scrollDecided = false; g_panelScrolling = false; scrollVel = 0.0f; xPressed = false; g_panelTab = 0; g_pickTarget = -1; }  // v2.48: al reabrir, olvidar el arrastre/desplazamiento de la sesion anterior; siempre abre en la pestana Rueda
+    static int s_panelTamEdit = 100;  // 2.0.14: tamano que se esta editando (se aplica al soltar, sin temblor)
+    if (g_panelJustOpened) { panelScrolling = false; scrollDecided = false; g_panelScrolling = false; scrollVel = 0.0f; xPressed = false; g_panelTab = 0; g_pickTarget = -1; s_panelTamEdit = g_cfg.panelTam; }  // v2.48: al reabrir, olvidar el arrastre/desplazamiento de la sesion anterior; siempre abre en la pestana Rueda
     if (io.MouseClicked[0]) {
         scrollStart = io.MousePos; scrollDecided = false; panelScrolling = false; g_panelScrolling = false; scrollVel = 0.0f;
         scrollStartY = ImGui::GetScrollY();
@@ -5719,28 +5781,47 @@ static void DrawSettings(float W, float H) {
         ImGui::Text("%s", S(STR_LANG));
         ImGui::SameLine(0, H*0.012f);
         {
+            // 2.0.14: el combo de idioma con el estilo del panel (Daniel: se
+            // habia quedado con el diseno de la UI anterior): fondo azul
+            // oscuro, borde claro, redondeado, y la lista desplegable igual.
+            ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.05f, 0.08f, 0.16f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.08f, 0.12f, 0.24f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.10f, 0.16f, 0.30f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_PopupBg, ImVec4(0.05f, 0.08f, 0.16f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.55f, 0.65f, 0.85f, 1.0f));
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, H*0.008f);
+            ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
             int langIdx = g_cfg.idioma;
             if (ImGui::Combo("##idioma", &langIdx, kLangNames, L_COUNT)) {
                 g_cfg.idioma = langIdx; g_cfgDirty = false; SaveCfg();
                 Log("idioma: %s", kLangCodes[g_cfg.idioma]);
             }
+            ImGui::PopStyleVar(2);
+            ImGui::PopStyleColor(5);
         }
         if (PanelSlider(S(STR_ENGRANAJE_OPAC), &g_cfg.engranajeOpac, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
-        // 2.0.13: tamano del panel (ancho; el alto ya ocupa casi toda la pantalla)
-        if (PanelSlider(S(STR_PANEL_TAM), &g_cfg.panelTam, 70, 150, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
-        // 2.0.13: color del panel (muestra ancha como las de Rueda; al tocarla
-        // se abre el selector RGB, objetivo 4)
+        // 2.0.14: tamano del panel (ancho y alto, X e Y). Se edita en una
+        // copia y se aplica al SOLTAR: si el panel cambiara de tamano
+        // mientras se arrastra la barra, la barra se moveria bajo el dedo
+        // y el menu temblaria (Daniel). Ver el guardado al soltar abajo.
+        PanelSlider(S(STR_PANEL_TAM), &s_panelTamEdit, 70, 150, "%d%%", H, IC_SIZE);
+        // 2.0.14: muestra del color del panel MAS CORTA (Daniel: el recuadro
+        // estaba muy largo): mismo ancho que una muestra de Rueda (1/4),
+        // centrada; al tocarla se abre el selector RGB, objetivo 4.
         {
             float availW = ImGui::GetContentRegionAvail().x;
+            float gap = H * 0.012f;
+            float swW = (availW - 3.0f * gap) / 4.0f;
             float sh = H * 0.055f;
             ImVec2 row0 = ImGui::GetCursorScreenPos();
-            ImGui::SetCursorScreenPos(row0);
-            bool clicked = ImGui::InvisibleButton("##swPanel", ImVec2(availW, sh));
-            dl->AddRectFilled(row0, ImVec2(row0.x + availW, row0.y + sh), ImGui::GetColorU32(ImVec4(g_cfg.panelR / 255.0f, g_cfg.panelG / 255.0f, g_cfg.panelB / 255.0f, 1.0f)), H*0.008f);
-            if (g_pickTarget == 4) dl->AddRect(row0, ImVec2(row0.x + availW, row0.y + sh), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.003f);
-            else dl->AddRect(row0, ImVec2(row0.x + availW, row0.y + sh), IM_COL32(255, 255, 255, 90), H*0.008f, 0, H*0.0015f);
+            float swX = row0.x + (availW - swW) * 0.5f;
+            ImGui::SetCursorScreenPos(ImVec2(swX, row0.y));
+            bool clicked = ImGui::InvisibleButton("##swPanel", ImVec2(swW, sh));
+            dl->AddRectFilled(ImVec2(swX, row0.y), ImVec2(swX + swW, row0.y + sh), ImGui::GetColorU32(ImVec4(g_cfg.panelR / 255.0f, g_cfg.panelG / 255.0f, g_cfg.panelB / 255.0f, 1.0f)), H*0.008f);
+            if (g_pickTarget == 4) dl->AddRect(ImVec2(swX, row0.y), ImVec2(swX + swW, row0.y + sh), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.003f);
+            else dl->AddRect(ImVec2(swX, row0.y), ImVec2(swX + swW, row0.y + sh), IM_COL32(255, 255, 255, 90), H*0.008f, 0, H*0.0015f);
             ImVec2 ls = ImGui::CalcTextSize(S(STR_PANELCOLOR));
-            dl->AddText(ImVec2(row0.x + (availW - ls.x) * 0.5f, row0.y + sh + H*0.004f), IM_COL32(200, 210, 235, 255), S(STR_PANELCOLOR));
+            dl->AddText(ImVec2(swX + (swW - ls.x) * 0.5f, row0.y + sh + H*0.004f), IM_COL32(200, 210, 235, 255), S(STR_PANELCOLOR));
             if (clicked) { g_pickTarget = (g_pickTarget == 4) ? -1 : 4; PlayClick(false); }
             float lblH = ImGui::GetTextLineHeight();
             ImGui::SetCursorScreenPos(ImVec2(row0.x, row0.y + sh + H*0.004f + lblH + H*0.008f));
@@ -5772,13 +5853,15 @@ static void DrawSettings(float W, float H) {
     }
     // guardar al soltar (por si se arrastro el color o un deslizador y no se pulso Cerrar)
     if (g_cfgDirty && io.MouseReleased[0]) { SaveCfg(); g_cfgDirty = false; }
+    // 2.0.14: aplicar el tamano del panel al soltar (sin temblor)
+    if (s_panelTamEdit != g_cfg.panelTam && io.MouseReleased[0]) { g_cfg.panelTam = s_panelTamEdit; SaveCfg(); Log("tamano del panel: %d%%", g_cfg.panelTam); }
     ImGui::Dummy(ImVec2(0, H*0.035f));  // espacio abajo
     // borde en degradado azul alrededor de toda la ventana
     ImDrawList* fg = ImGui::GetForegroundDrawList();
     AddGradientBorder(fg, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), H*0.015f, H*0.004f, PanelGradL(), PanelGradR());
     // v2.22: cabecera fija en primer plano (titulo + pestanas + X, como ARCX):
     // no se desplaza con el contenido; el contenido se desliza por debajo
-    fg->AddRectFilled(ImVec2(wp.x, wp.y), ImVec2(wp.x + ws.x, wp.y + headerH), IM_COL32(g_cfg.panelR, g_cfg.panelG, g_cfg.panelB, 255), H*0.015f, ImDrawFlags_RoundCornersTop);  // 2.0.13: la cabecera usa el color del panel
+    fg->AddRectFilled(ImVec2(wp.x, wp.y), ImVec2(wp.x + ws.x, wp.y + headerH), IM_COL32(PanelDarkI(g_cfg.panelR), PanelDarkI(g_cfg.panelG), PanelDarkI(g_cfg.panelB), 255), H*0.015f, ImDrawFlags_RoundCornersTop);  // 2.0.14: cabecera tambien oscura
     fg->AddText(ImVec2(wp.x + pad, titleY), ImGui::GetColorU32(titleCol), title);
     // pestanas (la activa en blanco con subrayado azul, las demas en gris)
     {
@@ -6282,6 +6365,8 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
     static bool prevSettings = false;
     if (g_settings && !prevSettings) g_panelJustOpened = true;
     prevSettings = g_settings;
+    // 2.0.14: el panel se cerro por tocar fuera (Touch_hook): guardar y registrar aqui (hilo de dibujo)
+    if (g_panelClosedOutside) { g_panelClosedOutside = false; g_cfgDirty = false; SaveCfg(); Log("panel cerrado (toque fuera)"); }
     // v1.9.55: animacion de cierre: si la rueda estaba abierta y ahora esta
     // cerrada volviendo al juego (no a la lista/panel/vista previa, y
     // todavia en el vehiculo), empieza la animacion de cierre (250 ms).
@@ -6455,6 +6540,8 @@ extern "C" void OnModLoad() {
     SYM(g_startTrack, "_ZN20CAERadioTrackManager10StartRadioEaafh");
     SYM(g_audioHardware, "AEAudioHardware");  // 2.0.9: singleton CAEAudioHardware (this de StopTrack)
     SYM(g_stopTrack, "_ZN16CAEAudioHardware9StopTrackEv");  // 2.0.9: siguiente pista (Pocket Radio)
+    SYM(g_getTrackPlayTime, "_ZN16CAEAudioHardware16GetTrackPlayTimeEv");  // 2.0.14: posicion de la pista actual (ms)
+    SYM(g_getTrackLengthMs, "_ZN16CAEAudioHardware16GetTrackLengthMsEv");  // 2.0.14: duracion de la pista actual (ms)
     // v1.9.66: funciones RW para la textura del boton nativo (ver arriba).
     SYM(g_rwImageCreate, "_Z13RwImageCreateiii");
     SYM(g_rwImageAlloc, "_Z21RwImageAllocatePixelsP7RwImage");
