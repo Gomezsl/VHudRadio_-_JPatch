@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.15-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.16-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.15-beta"
+#define VHUDRADIO_VERSION "2.0.16-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1063,10 +1063,6 @@ static void PlayClick(bool hi) {
 static const char* kStationName[14] = { "", "Playback FM", "K-Rose", "K-DST", "Bounce FM", "SF-UR",
     "Radio Los Santos", "Radio X", "CSR 103.9", "K-Jah West", "Master Sounds 98.3",
     "WCTR", "User tracks", "Radio Off" };
-// 2.0.15: nombre corto de cada emisora para los circulos de la rueda (como
-// la plantilla de Daniel: texto, no el logo). Son las marcas de las emisoras.
-static const char* kStationShort[14] = { "", "PLAY", "K-ROSE", "K-DST", "BOUNCE", "SF-UR",
-    "LOS SANTOS", "RADIO X", "CSR", "JAH", "MASTER", "WCTR", "USER", "OFF" };
 // v1.4: programa/locutor de cada emisora (lo que se esta transmitiendo), como
 // en la radio de GTA V. En la 12 el programa es la cancion que suena.
 static const char* kStationProgram[14] = { "", "Forth Right MC", "Mary-Beth Maybell", "The Dusty Show",
@@ -4838,34 +4834,50 @@ static void DrawWheel(float W, float H) {
         ImVec2 p(c.x + cosf(am) * Ri, c.y + sinf(am) * Ri);
         bool sel = (i == g_selected);
         float si = sel ? s * 1.12f : s;
-        // 2.0.15: circulo con el nombre corto de la emisora en texto (como
-        // la plantilla de Daniel), no el logo. El disco de fondo sigue
-        // siendo el color elegido (fondoIcono) o negro (2.0.13). Los logos
-        // siguen en el boton flotante, el aviso y la lista.
+        GLuint it = IconTex(i);
+        // 2.0.13: el disco de fondo se dibuja SIEMPRE (antes solo con fondoIcono):
+        // con fondoIcono es el color elegido, sin el es negro (el "fondo negro
+        // normal"). Asi el fondo ya no depende de como se creo la textura al
+        // cargarla: un cambio de interruptor o un Restablecer sin recarga ya no
+        // deja los iconos blancos "sin fondo" (eso paso una vez en la 2.0.12).
         ImU32 discCol = g_cfg.fondoIcono ? IM_COL32(g_cfg.fondoIconoR, g_cfg.fondoIconoG, g_cfg.fondoIconoB, (int)(255 * anim)) : IM_COL32(0, 0, 0, (int)(255 * anim));
         dl->AddCircleFilled(p, si, discCol);
+        if (it) {
+            ImVec4 tint = sel ? ImVec4(1, 1, 1, anim) : ImVec4(0.55f, 0.55f, 0.55f, 0.75f * anim);
+            // v1.9.83: los iconos Void (color + fondoIcono) llenan casi todo
+            // el lienzo (el logo ocupa ~93% del ancho), asi que a tamano
+            // completo se ven enormes; se dibujan al 70% para que quede un
+            // margen como tenia el logo dentro del distintivo slotrad. Con
+            // fondoIcono apagado (slotrad) o sin color (blancos), tamano
+            // completo como siempre. (El 80% de la 1.9.82 seguia viendose
+            // grande, segun Daniel.)
+            float siIcon = (g_cfg.iconosColor && g_cfg.fondoIcono) ? si * 0.7f : si;
+            if (g_cfg.iconosColor && g_cfg.fondoIcono) {
+                // v1.9.84: el Void es un logo cuadrado sin fondo; el recorte
+                // circular (v2.56) le cortaba las esquinas (TPLAYER, K-ROSE,
+                // MASTER: esquinas a 150-176px del centro, el circulo solo
+                // tiene 128px). Sin recorte, a 0.7x el cuadrado cabe justo
+                // dentro del circulo de fondo (esquinas a 0.99x si) y el
+                // logo ya no se recorta. El PNG es transparente fuera del
+                // logo, asi que no se nota el cuadrado.
+                dl->AddImage((ImTextureID)(uintptr_t)it, ImVec2(p.x-siIcon, p.y-siIcon), ImVec2(p.x+siIcon, p.y+siIcon), ImVec2(0, 0), ImVec2(1, 1), ImColor(tint));
+            } else {
+                // v2.56: icono en CIRCULO (redondeo = mitad del lado): antes era
+                // un cuadrado y se notaba el cuadrado de la imagen.
+                dl->AddImageRounded((ImTextureID)(uintptr_t)it, ImVec2(p.x-siIcon, p.y-siIcon), ImVec2(p.x+siIcon, p.y+siIcon), ImVec2(0, 0), ImVec2(1, 1), ImColor(tint), siIcon);
+            }
+        } else dl->AddCircleFilled(p, si*0.5f, IM_COL32(255,255,255,(int)(120 * anim)));
         if (sel) {
-            // brillo alrededor de la seleccionada (como la plantilla): dos
-            // halos concentricos del color del anillo, cada vez mas tenues,
-            // mas el anillo principal.
+            // 2.0.16: brillo alrededor de la seleccionada (de la plantilla):
+            // dos halos concentricos del color del anillo, cada vez mas
+            // tenues, mas el anillo principal.
             dl->AddCircle(p, si + H*0.008f, IM_COL32(g_cfg.ringR, g_cfg.ringG, g_cfg.ringB, (int)(70 * anim)), 48, 3.0f);
             dl->AddCircle(p, si + H*0.014f, IM_COL32(g_cfg.ringR, g_cfg.ringG, g_cfg.ringB, (int)(30 * anim)), 48, 3.0f);
-            dl->AddCircle(p, si, RingColor(anim), 48, 3.5f);
+            dl->AddCircle(p, si, RingColor(anim), 48, 3.5f);  // anillo de seleccion (color ajustable, v1.9.60: con anim)
         } else {
             dl->AddCircle(p, si, IM_COL32(255, 255, 255, (int)(50 * anim)), 48, 1.5f);
-            if (i == g_current) dl->AddCircle(p, si, IM_COL32(255, 255, 255, (int)(220 * anim)), 48, 2.0f);
+            if (i == g_current) dl->AddCircle(p, si, IM_COL32(255, 255, 255, (int)(220 * anim)), 48, 2.0f);  // v1.9.60: con anim
         }
-        // nombre corto centrado en el circulo (se achica si no cabe)
-        const char* lbl = kStationShort[i];
-        float lblSize = H * 0.018f;
-        ImVec2 lsz = font->CalcTextSizeA(lblSize, FLT_MAX, 0.0f, lbl, nullptr);
-        float maxW = si * 1.75f;
-        if (lsz.x > maxW && lsz.x > 0.0f) {
-            lblSize *= maxW / lsz.x;
-            lsz = font->CalcTextSizeA(lblSize, FLT_MAX, 0.0f, lbl, nullptr);
-        }
-        ImU32 lblCol = sel ? IM_COL32(255, 255, 255, (int)(255 * anim)) : IM_COL32(235, 235, 240, (int)(230 * anim));
-        dl->AddText(font, lblSize, ImVec2(p.x - lsz.x * 0.5f, p.y - lsz.y * 0.5f), lblCol, lbl);
     }
     // centro: nombre de la estacion seleccionada + genero (estilo GTA V)
     float nameSize = H * 0.05f, tagSize = H * 0.024f;
