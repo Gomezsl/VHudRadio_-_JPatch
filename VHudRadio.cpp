@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.9-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.10-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.9-beta"
+#define VHUDRADIO_VERSION "2.0.10-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1621,15 +1621,34 @@ static std::string MixTrackBase(int i) {
     if (p != std::string::npos) n = n.substr(0, p);
     return n;
 }
-// ID de la pista actual del juego (Pocket Radio): TM+0xd8 (int) +
-// TM+0xe9 (byte con signo) * 10000. En la 12 es 0x4D5A0000+n
-// (1297612800+n). -1 si no hay pista valida.
+// ID de la pista actual del juego (2.0.10, CORREGIDO): TM+0xd8 es el ID
+// COMPLETO de la pista que suena (lo escribe Service con lo que devuelve
+// el motor de audio; en la 12 es 0x4D5A0000+n). TM+0xe9 es la EMISORA, no
+// parte del ID: la 2.0.9 sumaba e9*10000 y el ID salia fuera de rango, por
+// eso nunca se resaltaba nada ni salia el nombre (log y desensamblado de
+// libGTASA 2.10: Service 0x47b374 escribe [TM+0xd8] y lo compara con
+// [TM+0xc4]/[TM+0xdc]/[TM+0xc8]; +0xe9 se usa como indice de emisora
+// (madd x8,x8,#44,x19) y como argumento de estacion; el volcado confirma
+// TM+0xE9 = 8 en la 8, 7 en la 7, 9 en la 9). Respaldo: +0xdc (la pista
+// que se esta empezando, copiada de +0xc4 en StartTrackPlayback) y +0xc4
+// (la siguiente elegida). -1 si ninguna trae un ID valido de user track.
 static int MixCurrentTrackId() {
     if (!g_trackManager) return -1;
-    int lo = *(const int*)((const char*)g_trackManager + 0xd8);
-    if (lo < 0) return -1;
-    signed char hi = *(const signed char*)((const char*)g_trackManager + 0xe9);
-    return lo + hi * 10000;
+    const char* tm = (const char*)g_trackManager;
+    int d8 = *(const int*)(tm + 0xd8);
+    int dc = *(const int*)(tm + 0xdc);
+    int c4 = *(const int*)(tm + 0xc4);
+    int id = -1;
+    if (d8 >= 1297612800 && d8 < 1297612800 + 65536) id = d8;
+    else if (dc >= 1297612800 && dc < 1297612800 + 65536) id = dc;
+    else if (c4 >= 1297612800 && c4 < 1297612800 + 65536) id = c4;
+    static int lastLog = -2;
+    if (id != lastLog) {
+        lastLog = id;
+        signed char st = *(const signed char*)(tm + 0xe9);
+        Log("Mixtape: pista TM d8=%d dc=%d c4=%d c8=%d e9=%d -> id=%d", d8, dc, c4, *(const int*)(tm + 0xc8), (int)st, id);
+    }
+    return id;
 }
 // Indice de la pista que suena en la lista de Mixtape (-1 si no se sabe).
 // El orden de la lista es el que se supone que usa JPatch (por carpeta,
@@ -3093,8 +3112,26 @@ static float MarqueeOff(const char* track, float textW, float availW) {
 // v1.3: segunda linea de la etiqueta del boton flotante. En la 12 muestra
 // la cancion que suena COMPLETA (la marquesina la desplaza si no cabe);
 // en las demas, el genero.
+// 2.0.10: en la 12 la 2a linea de la etiqueta es el nombre de la cancion
+// de Mixtape que suena (v1.8); en las demas, el genero. Si aun no se sabe
+// la pista, el genero ("Tu propia musica").
 static const char* BtnSubLine() {
-    return Genre(g_current);  // 2.0: sin reproductor propio no hay nombre de cancion en la 12
+    if (g_current == 12 && !g_mixTracks.empty()) {
+        int cur = MixCurrentIdx();
+        if (cur >= 0) {
+            static std::string trk;
+            trk = MixTrackBase(cur);
+            return trk.c_str();
+        }
+    }
+    return Genre(g_current);
+}
+// 2.0.10: la 2a linea de la etiqueta (genero/cancion) se muestra si
+// mostrarGenero esta activo, o siempre en la 12 con Mixtape (v1.8: en la
+// 12 la 2a linea es el nombre de la cancion y no depende de ese ajuste).
+static bool BtnShowSub() {
+    if (g_cfg.mostrarGenero) return true;
+    return g_current == 12 && !g_mixTracks.empty();
 }
 
 // v1.2: flechas anterior/siguiente del centro de la rueda (solo en la 12
@@ -3115,6 +3152,14 @@ static int TrackArrowAt(float x, float y) {
     dx = x - g_trkNextC.x; dy = y - g_trkNextC.y;
     if (dx*dx + dy*dy <= rr*rr) return 1;
     return 0;
+}
+// 2.0.10: flecha > de la etiqueta del boton flotante (solo en la 12).
+// Salta de cancion sin abrir la rueda (v1.4).
+static bool LblNextArrowAt(float x, float y) {
+    if (!g_lblArrows) return false;
+    float rr = g_lblArrowR * 1.3f;  // margen para el dedo
+    float dx = x - g_lblNextC.x, dy = y - g_lblNextC.y;
+    return dx*dx + dy*dy <= rr*rr;
 }
 // v1.5: tamanos de texto de la etiqueta del boton flotante. Escalan con el
 // tamano del boton (btnTam), asi el boton entero (icono + etiqueta) crece
@@ -3148,14 +3193,19 @@ static void FloatBtnGeom(float W, float H, ImVec2& iconPos, ImVec2& labelPos, Im
     // v1.8: en la 12 la 2a linea es el NOMBRE DE LA CANCION (no un genero) y
     // las flechas cambian de cancion: "Ocultar genero" NO quita nada en la
     // 12 (ni el nombre ni las flechas). Solo quita el genero en la 1-11.
-    bool showSub = g_cfg.mostrarGenero;  // 2.0: en la 12 la 2a linea es el genero, como en las demas
+    bool showSub = BtnShowSub();  // 2.0.10: en la 12 la 2a linea (cancion) se muestra siempre (v1.8)
     float subW = 0.0f;
     float arrowW = 0.0f;
     float ar = ts * 0.8f;
     float agap = H * 0.008f;
+    // 2.0.10: en la 12 la etiqueta lleva la flecha > (solo siguiente):
+    // se reserva su hueco en el ancho para que no tape el nombre.
+    bool lblArrow = (g_current == 12 && !g_mixTracks.empty() && !g_cfg.ocultarNombre);
+    if (lblArrow) arrowW = 2.0f * ar + 2.0f * agap;
     if (showSub) {
         subW = tsz.x;
         float cap = H * 0.22f * (g_cfg.btnTam / 100.0f);
+        if (subW > cap) subW = cap;  // 2.0.10: el nombre largo se desplaza (marquesina), no ensancha la etiqueta
     }
     float lw = (nsz.x > subW + arrowW ? nsz.x : subW + arrowW) + H * 0.02f;
     float lh = ns + (showSub ? ts : 0.0f) + H * 0.02f;
@@ -3166,15 +3216,18 @@ static void FloatBtnGeom(float W, float H, ImVec2& iconPos, ImVec2& labelPos, Im
     // v1.9.88 (Daniel): igual que el centro de la rueda, las flechas de la
     // etiqueta aparecen en cuanto la carpeta esta escaneada, sin esperar a
     // que el reproductor este activo.
-    g_lblArrows = false;  // 2.0: sin reproductor propio no hay flechas de cancion en la 12
+    // 2.0.10: solo la flecha SIGUIENTE (>) en la 12 con Mixtape (no hay
+    // anterior: la cola solo avanza). El nombre se recorta entre el borde
+    // izquierdo de la etiqueta y la flecha.
+    g_lblArrows = lblArrow && BtnShowSub();
     if (g_lblArrows) {
         g_lblArrowR = ar;
         float subY = labelPos.y + H * 0.008f + ns;  // Y de la linea 2 (la cancion)
         float cy = subY + ts * 0.5f;
         float pad = H * 0.01f;
-        g_lblPrevC = ImVec2(labelPos.x + pad + ar, cy);
+        g_lblPrevC = ImVec2(-1000.0f, -1000.0f);  // sin anterior
         g_lblNextC = ImVec2(labelPos.x + lw - pad - ar, cy);
-        g_lblClipL = g_lblPrevC.x + ar + agap;
+        g_lblClipL = labelPos.x + H * 0.01f;
         g_lblClipR = g_lblNextC.x - ar - agap;
         g_lblTrackY = subY;
     }
@@ -4098,13 +4151,13 @@ static bool DrawButtonGL(float W, float H) {
         // la ventana y el nombre quedan aunque el genero este oculto.
         // v1.8: en la 12 la 2a linea es el nombre de la cancion (no genero):
         // se dibuja siempre, aunque mostrarGenero este apagado.
-        if (!g_cfg.mostrarGenero) {
+        if (!BtnShowSub()) {  // 2.0.10: en la 12 la 2a linea (cancion) se muestra siempre (v1.8)
             // Solo el nombre de la emisora.
         } else {
         const char* sub = BtnSubLine();
         float subX = lp.x + H * 0.01f;
         float subY = lp.y + H * 0.008f + ns;
-        if (false) {
+        if (g_lblArrows) {  // 2.0.10: con flecha > en la etiqueta, el nombre se desplaza entre el borde y la flecha
             float subW = font->CalcTextSizeA(ts, FLT_MAX, 0.0f, sub, nullptr).x;
             float availW = g_lblClipR - g_lblClipL;
             float off = MarqueeOff(sub, subW, availW);
@@ -4145,16 +4198,20 @@ static bool DrawButtonGL(float W, float H) {
         if (wt) quadTo(vWheel, wp.x, wp.y, wp.x + ws, wp.y + ws, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, opRuedaF);
     }
     // v1.5: flechas anterior/siguiente DENTRO de la etiqueta (solo en la 12),
-    // a los lados del nombre de la cancion.
+    // a los lados del nombre de la cancion. 2.0.10: solo la siguiente (>);
+    // la anterior esta fuera de pantalla (-1000,-1000) y no se dibuja.
     if (g_lblArrows) {
         ImVec2 ap = g_lblPrevC, an = g_lblNextC;
         float ar = g_lblArrowR;
-        circleTo(vBg, ap.x, ap.y, ar, 1.0f, 1.0f, 1.0f, 60.0f * opF / 255.0f);
+        if (ap.x >= 0.0f) {
+            circleTo(vBg, ap.x, ap.y, ar, 1.0f, 1.0f, 1.0f, 60.0f * opF / 255.0f);
+            float tr = ar * 0.55f;
+            vBg.push_back({ap.x - tr*0.4f, ap.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
+            vBg.push_back({ap.x - tr*0.4f, ap.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
+            vBg.push_back({ap.x + tr*0.6f, ap.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
+        }
         circleTo(vBg, an.x, an.y, ar, 1.0f, 1.0f, 1.0f, 60.0f * opF / 255.0f);
         float tr = ar * 0.55f;
-        vBg.push_back({ap.x - tr*0.4f, ap.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
-        vBg.push_back({ap.x - tr*0.4f, ap.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
-        vBg.push_back({ap.x + tr*0.6f, ap.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
         vBg.push_back({an.x + tr*0.4f, an.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
         vBg.push_back({an.x + tr*0.4f, an.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
         vBg.push_back({an.x - tr*0.6f, an.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
@@ -4667,11 +4724,11 @@ static void DrawWheel(float W, float H) {
                 // v1.5: el nombre va ENTRE las flechas (dentro de la etiqueta).
                 // v1.7: la 2a linea (genero/cancion) solo si mostrarGenero.
                 // v1.8: en la 12 la 2a linea es el nombre de la cancion: siempre.
-                if (g_cfg.mostrarGenero) {
+                if (BtnShowSub()) {  // 2.0.10: en la 12 la 2a linea (cancion) se muestra siempre (v1.8)
                 const char* sub = BtnSubLine();
                 float subX = lp.x + H * 0.01f;
                 float subY = lp.y + H * 0.008f + ns;
-                if (false) {
+                if (g_lblArrows) {  // 2.0.10: con flecha > en la etiqueta, el nombre se desplaza entre el borde y la flecha
                     float subW = font->CalcTextSizeA(ts, FLT_MAX, 0.0f, sub, nullptr).x;
                     float availW = g_lblClipR - g_lblClipL;
                     float off = MarqueeOff(sub, subW, availW);
@@ -4694,14 +4751,16 @@ static void DrawWheel(float W, float H) {
             { GLuint it = IconTex(g_current); if (it) { dl->AddCircleFilled(ImVec2(bp.x + bs/2, bp.y + bs/2), bs/2, IM_COL32(0, 0, 0, op)); if (g_cfg.iconosColor && g_cfg.fondoIcono) { float fi = bs * 0.15f; dl->AddImage((ImTextureID)(uintptr_t)it, ImVec2(bp.x + fi, bp.y + fi), ImVec2(bp.x + bs - fi, bp.y + bs - fi), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, op)); } else dl->AddImageRounded((ImTextureID)(uintptr_t)it, bp, ImVec2(bp.x + bs, bp.y + bs), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, op), bs/2); } else dl->AddCircleFilled(ImVec2(bp.x + bs/2, bp.y + bs/2), bs/2, IM_COL32(30,30,40,220 * op / 255)); }  // v1.9.84: el Void sin recorte circular (le cortaba las esquinas, como en la rueda) y al 70% para que el cuadrado quepa dentro del disco negro (esquinas a 0.495x bs)
             dl->AddCircle(ImVec2(bp.x + bs/2, bp.y + bs/2), bs/2, IM_COL32(255,255,255,200 * op / 255), 0, 2.0f);
             // v1.5: flechas anterior/siguiente DENTRO de la etiqueta (solo en la 12),
-            // a los lados del nombre de la cancion.
+            // a los lados del nombre de la cancion. 2.0.10: solo la siguiente (>).
             if (g_lblArrows) {
                 ImVec2 ap = g_lblPrevC, an = g_lblNextC;
                 float ar = g_lblArrowR;
-                dl->AddCircleFilled(ap, ar, IM_COL32(255,255,255,(int)(60 * op / 255)), 24);
-                dl->AddCircleFilled(an, ar, IM_COL32(255,255,255,(int)(60 * op / 255)), 24);
                 float tr = ar * 0.55f;
-                dl->AddTriangleFilled(ImVec2(ap.x - tr*0.4f, ap.y - tr), ImVec2(ap.x - tr*0.4f, ap.y + tr), ImVec2(ap.x + tr*0.6f, ap.y), IM_COL32(255,255,255,(int)(230 * op / 255)));
+                if (ap.x >= 0.0f) {
+                    dl->AddCircleFilled(ap, ar, IM_COL32(255,255,255,(int)(60 * op / 255)), 24);
+                    dl->AddTriangleFilled(ImVec2(ap.x - tr*0.4f, ap.y - tr), ImVec2(ap.x - tr*0.4f, ap.y + tr), ImVec2(ap.x + tr*0.6f, ap.y), IM_COL32(255,255,255,(int)(230 * op / 255)));
+                }
+                dl->AddCircleFilled(an, ar, IM_COL32(255,255,255,(int)(60 * op / 255)), 24);
                 dl->AddTriangleFilled(ImVec2(an.x + tr*0.4f, an.y - tr), ImVec2(an.x + tr*0.4f, an.y + tr), ImVec2(an.x - tr*0.6f, an.y), IM_COL32(255,255,255,(int)(230 * op / 255)));
             }
         }
@@ -4794,38 +4853,45 @@ static void DrawWheel(float W, float H) {
     g_trkArrows = false;
     g_listBtn = false;
     if (showTrack) {
-        // 2.0.9: nombre de la pista actual de Mixtape (si el juego ya lo
-        // reporta) + flecha SIGUIENTE (>) a la derecha. Sin flecha anterior:
-        // la cola del juego solo avanza (Pocket Radio). El nombre se
-        // desplaza (marquesina) si no cabe entre el centro y la flecha.
+        // 2.0.10: barra "sonando" (estilo reproductor): el nombre de la pista
+        // actual de Mixtape va DENTRO de una pastilla redondeada con la
+        // flecha SIGUIENTE (>) integrada en su extremo derecho. Sin flecha
+        // anterior: la cola del juego solo avanza (Pocket Radio). La 2.0.9
+        // dejaba la flecha suelta flotando y se veia rara (Daniel). El nombre
+        // se desplaza (marquesina) si no cabe en la pastilla; si aun no se
+        // sabe la pista, se muestra el genero como texto.
         static std::string trkName;
         int curIdx = MixCurrentIdx();
-        trkName = (curIdx >= 0) ? MixTrackBase(curIdx) : std::string();
-        const char* trk = trkName.empty() ? nullptr : trkName.c_str();
+        trkName = (curIdx >= 0) ? MixTrackBase(curIdx) : std::string(Genre(12));
+        const char* trk = trkName.c_str();
         float trkSize = H * 0.022f;
         float ty = c.y + nsz.y*0.5f + H*0.005f;
         if (g_cfg.mostrarGenero) ty += tsz.y + H*0.008f;
         float ar = H * 0.022f;
-        float ax = H * 0.16f;  // flecha a distancia fija del centro
-        float ay = ty + trkSize * 0.5f;
+        float barW = H * 0.34f, barH = trkSize + H * 0.02f;
+        float barL = c.x - barW * 0.5f, barR = c.x + barW * 0.5f;
+        float barT = ty - H * 0.004f, barB = barT + barH;
+        float ay = barT + barH * 0.5f;
         // Solo la flecha siguiente (derecha); la anterior no existe: se
         // deja fuera de pantalla para que TrackArrowAt nunca la devuelva.
         g_trkPrevC = ImVec2(-1000.0f, -1000.0f);
-        g_trkNextC = ImVec2(c.x + ax, ay); g_trkArrowR = ar; g_trkArrows = true;
+        g_trkNextC = ImVec2(barR - H * 0.01f - ar, ay); g_trkArrowR = ar; g_trkArrows = true;
+        dl->AddRectFilled(ImVec2(barL, barT), ImVec2(barR, barB), IM_COL32(255,255,255,(int)(40 * anim)), H * 0.008f);
+        dl->AddRect(ImVec2(barL, barT), ImVec2(barR, barB), IM_COL32(255,255,255,(int)(150 * anim)), H * 0.008f, 0, 1.5f);
         dl->AddCircleFilled(g_trkNextC, ar, IM_COL32(255,255,255,(int)(60 * anim)), 24);
         float tr = ar * 0.55f;
         dl->AddTriangleFilled(ImVec2(g_trkNextC.x + tr*0.4f, ay - tr), ImVec2(g_trkNextC.x + tr*0.4f, ay + tr), ImVec2(g_trkNextC.x - tr*0.6f, ay), IM_COL32(255,255,255,(int)(230 * anim)));
-        if (trk) {
+        {
             static std::string trkMeas;
             static ImVec2 trkSz;
             if (trkMeas != trk) { trkMeas = trk; trkSz = font->CalcTextSizeA(trkSize, FLT_MAX, 0.0f, trk, nullptr); }
             ImVec2 ksz = trkSz;
-            float clipL = c.x - ax;
-            float clipR = c.x + ax - ar - H*0.01f;
+            float clipL = barL + H * 0.012f;
+            float clipR = g_trkNextC.x - ar - H * 0.01f;
             float off = MarqueeOff(trk, ksz.x, clipR - clipL);
             dl->PushClipRect(ImVec2(clipL, ty), ImVec2(clipR, ty + ksz.y), true);
             if (off <= 0.0f) {
-                dl->AddText(font, trkSize, ImVec2(c.x - ksz.x*0.5f, ty), tagCol, trk);
+                dl->AddText(font, trkSize, ImVec2(clipL + (clipR - clipL - ksz.x) * 0.5f, ty), tagCol, trk);
             } else {
                 float x0 = clipL - off;
                 dl->AddText(font, trkSize, ImVec2(x0, ty), tagCol, trk);
@@ -4833,14 +4899,14 @@ static void DrawWheel(float W, float H) {
             }
             dl->PopClipRect();
         }
-        // v1.4: boton "Lista de canciones" debajo del nombre (abre la lista
+        // v1.4: boton "Lista de canciones" debajo de la barra (abre la lista
         // informativa de Mixtape, como la de GTA V).
         {
             const char* lbl = S(STR_TL_BTN);
             float lsz = H * 0.02f;
             ImVec2 ltsz = font->CalcTextSizeA(lsz, FLT_MAX, 0.0f, lbl, nullptr);
             float bw = ltsz.x + H * 0.03f, bh = ltsz.y + H * 0.012f;
-            float bx = c.x - bw * 0.5f, by = ty + trkSize + H * 0.012f;
+            float bx = c.x - bw * 0.5f, by = barB + H * 0.012f;
             g_listBtn = true; g_listBtnRect = ImVec4(bx, by, bw, bh);
             dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(255,255,255,(int)(40 * anim)), H * 0.008f);
             dl->AddRect(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(255,255,255,(int)(150 * anim)), H * 0.008f, 0, 1.5f);
@@ -5989,7 +6055,12 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
             // v1.4: las flechas de cancion junto al boton se resuelven AL TOCAR
             // (cambian de cancion sin abrir la rueda ni tocar la emisora).
             if (!g_wheelBtnDown && !g_open && !g_preview && !g_settings && !g_trackList && !g_paused && g_inVehicle && g_hasRadio && g_cfg.botonVisible) {
-                if (FloatBtnHit(g_touchX, g_touchY, (float)w, (float)h)) {
+                // 2.0.10: flecha > de la etiqueta (solo en la 12): cambia de
+                // cancion sin abrir la rueda ni tocar la emisora (v1.4). Se
+                // resuelve AL TOCAR y no inicia el arrastre del boton.
+                if (LblNextArrowAt(g_touchX, g_touchY)) {
+                    UT_SkipNext(); PlayClick(true); Log("etiqueta: siguiente cancion");
+                } else if (FloatBtnHit(g_touchX, g_touchY, (float)w, (float)h)) {
                     g_btnDrag = true; g_btnMoved = false;
                     g_dragSX = g_touchX; g_dragSY = g_touchY;
                     ImVec2 ip, lp, ls; float bs;
