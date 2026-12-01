@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.11-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.12-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.11-beta"
+#define VHUDRADIO_VERSION "2.0.12-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1075,14 +1075,14 @@ static const char* kStationProgram[14] = { "", "Forth Right MC", "Mary-Beth Mayb
 enum LangId { L_ES = 0, L_EN, L_ID, L_PT, L_FR, L_DE, L_COUNT };
 static const char* kLangNames[L_COUNT] = { "Español", "English", "Bahasa Indonesia", "Portugues (BR)", "Francais", "Deutsch" };
 static const char* kLangCodes[L_COUNT] = { "es", "en", "id", "pt", "fr", "de" };
-enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_COUNT };  // v1.6: lista de canciones traducida  // v2.50: titulos de seccion del panel; v2.53: funciones de Discord; v2.55: sin iconos propios; v2.56: blur de fondo; v2.57: bloquear juego // v1.9.68: interruptor nativo eliminado, el nativo es el unico boton // v1.9.73: aviso de emisora (icono/texto) // v1.9.74: tamano del aviso // v1.9.81: visibilidad propia del boton de la rueda // v1.9.86: volumen de User Tracks
+enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_TAB_RUEDA, STR_TAB_BOTON, STR_TAB_AVISO, STR_TAB_AVANZADO, STR_BTN_OPAC_TOCAR, STR_POPUP_DUR, STR_RESET_TAB, STR_COUNT };  // 2.0.12: pestanas del panel (Rueda/Boton/Aviso/Avanzado) + opacidad al tocar + duracion del aviso + restablecer de pestana
 static const char* kUI[L_COUNT][STR_COUNT] = {
-    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje" },
-    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity" },
-    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks" },
-    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks" },
-    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks" },
-    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke" },
+    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje", "Rueda", "Botón", "Aviso", "Avanzado", "Opacidad al tocar", "Se oculta tras", "Restablecer" },
+    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity", "Wheel", "Button", "Notice", "Advanced", "Opacity when touched", "Hides after", "Reset" },
+    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks", "Opasitas roda gigi", "Roda", "Tombol", "Pemberitahuan", "Lanjutan", "Opasitas saat disentuh", "Sembunyi setelah", "Atur ulang" },
+    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks", "Opacidade da engrenagem", "Roda", "Botão", "Aviso", "Avançado", "Opacidade ao tocar", "Oculta após", "Redefinir" },
+    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks", "Opacité de l'engrenage", "Roue", "Bouton", "Avis", "Avancé", "Opacité au toucher", "Se cache après", "Réinitialiser" },
+    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke", "Deckkraft des Zahnrads", "Rad", "Button", "Hinweis", "Erweitert", "Deckkraft beim Berühren", "Blendet aus nach", "Zurücksetzen" },
 };
 // v2.0: genero de cada estacion, para el centro de la rueda estilo GTA V
 static const char* kGenre[L_COUNT][14] = {
@@ -1181,7 +1181,7 @@ static void LoadHornPos() {
 //   (posicion del panel, fraccion de W/H; -1 = centrado) panelAncho=0.44
 //   (ancho del panel, fraccion de W, 0.36..0.70) (v2.17)
 // iconosColor=0 (0 = iconos normales de radio/, 1 = iconos a color de radio_color/) (v2.28)
-struct WheelCfg { int fondo = 30; int tamano = 36; int ringR = 0; int ringG = 210; int ringB = 255; int textoR = 255; int textoG = 255; int textoB = 255; int idioma = 0; float btnX = -1.0f; float btnY = -1.0f; float btnRuedaX = -1.0f; float btnRuedaY = -1.0f; int btnTam = 100; int btnOpac = 100; int btnBloq = 0; int btnRuedaTam = 100; int btnRuedaOpac = 100; int engranajeOpac = 100; int btnRuedaBloq = 0; int botonRuedaVisible = 1; int fondoR = 0; int fondoG = 0; int fondoB = 0; float panelX = -1.0f; float panelY = -1.0f; float panelAncho = 0.44f; float panelAlto = -1.0f; int iconosColor = 0; int camaraLenta = 1; int botonVisible = 1; int mostrarGenero = 1; int ocultarNombre = 0; int popupIcono = 1; int popupTexto = 1; int popupTam = 100; int fondoIcono = 0; int fondoIconoR = 20; int fondoIconoG = 40; int fondoIconoB = 80; int animacion = 1; int blur = 0; int bloquearJuego = 1; int modoCambio = 0; };
+struct WheelCfg { int fondo = 30; int tamano = 36; int ringR = 0; int ringG = 210; int ringB = 255; int textoR = 255; int textoG = 255; int textoB = 255; int idioma = 0; float btnX = -1.0f; float btnY = -1.0f; float btnRuedaX = -1.0f; float btnRuedaY = -1.0f; int btnTam = 100; int btnOpac = 100; int btnBloq = 0; int btnRuedaTam = 100; int btnRuedaOpac = 100; int engranajeOpac = 100; int btnRuedaBloq = 0; int botonRuedaVisible = 1; int fondoR = 0; int fondoG = 0; int fondoB = 0; float panelX = -1.0f; float panelY = -1.0f; float panelAncho = 0.44f; float panelAlto = -1.0f; int iconosColor = 0; int camaraLenta = 1; int botonVisible = 1; int mostrarGenero = 1; int ocultarNombre = 0; int popupIcono = 1; int popupTexto = 1; int popupTam = 100; int fondoIcono = 0; int fondoIconoR = 20; int fondoIconoG = 40; int fondoIconoB = 80; int animacion = 1; int blur = 0; int bloquearJuego = 1; int modoCambio = 0; int btnOpacTocar = 100; int popupDur = 3; };  // 2.0.12: btnOpacTocar (10..100, opacidad del boton flotante al tocarlo) y popupDur (1..10 s, cuanto se muestra el aviso de emisora)
 static WheelCfg g_cfg;
 static const char* S(int id) { int l = g_cfg.idioma; if (l < 0 || l >= L_COUNT) l = 0; if (id < 0 || id >= STR_COUNT) return ""; return kUI[l][id]; }  // v2.16: texto del panel en el idioma elegido
 static const char* Genre(int id) { int l = g_cfg.idioma; if (l < 0 || l >= L_COUNT) l = 0; if (id < 1 || id > 13) return ""; return kGenre[l][id]; }  // v2.16: genero en el idioma elegido
@@ -1232,6 +1232,7 @@ static void SaveCfg() {
     fprintf(f, "botonRuedaY=%.3f\n", g_cfg.btnRuedaY);
     fprintf(f, "botonTam=%d\n", g_cfg.btnTam);
     fprintf(f, "botonOpac=%d\n", g_cfg.btnOpac);
+    fprintf(f, "botonOpacTocar=%d\n", g_cfg.btnOpacTocar);  // 2.0.12: opacidad del boton flotante al tocarlo
     fprintf(f, "botonBloq=%d\n", g_cfg.btnBloq);
     fprintf(f, "botonRuedaTam=%d\n", g_cfg.btnRuedaTam);  // v1.9.60
     fprintf(f, "botonRuedaOpac=%d\n", g_cfg.btnRuedaOpac);
@@ -1251,6 +1252,7 @@ static void SaveCfg() {
     fprintf(f, "popupIcono=%d\n", g_cfg.popupIcono);  // v1.9.73
     fprintf(f, "popupTexto=%d\n", g_cfg.popupTexto);  // v1.9.73
     fprintf(f, "popupTam=%d\n", g_cfg.popupTam);  // v1.9.74: tamano del aviso (50-200%)
+    fprintf(f, "popupDur=%d\n", g_cfg.popupDur);  // 2.0.12: segundos que se muestra el aviso (1-10)
     fprintf(f, "fondoIcono=%d\n", g_cfg.fondoIcono);
     fprintf(f, "fondoIconoColor=%d,%d,%d\n", g_cfg.fondoIconoR, g_cfg.fondoIconoG, g_cfg.fondoIconoB);
     fprintf(f, "animacion=%d\n", g_cfg.animacion);
@@ -1260,7 +1262,7 @@ static void SaveCfg() {
     fclose(f);
 }
 static void LoadCfg() {
-    g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255; g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100; g_cfg.engranajeOpac = 100; g_cfg.btnRuedaBloq = 0; g_cfg.botonRuedaVisible = 1; g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0;
+    g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255; g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100; g_cfg.engranajeOpac = 100; g_cfg.btnRuedaBloq = 0; g_cfg.botonRuedaVisible = 1; g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.btnOpacTocar = 100; g_cfg.popupDur = 3;
     bool fromOld = false;
     FILE* f = fopen(CfgPath().c_str(), "r");
     if (!f) {
@@ -1306,6 +1308,7 @@ static void LoadCfg() {
         else if (strcmp(k, "botonRuedaY") == 0) g_cfg.btnRuedaY = (float)atof(v);
         else if (strcmp(k, "botonTam") == 0) g_cfg.btnTam = atoi(v);
         else if (strcmp(k, "botonOpac") == 0) g_cfg.btnOpac = atoi(v);
+        else if (strcmp(k, "botonOpacTocar") == 0) g_cfg.btnOpacTocar = atoi(v);  // 2.0.12
         else if (strcmp(k, "botonBloq") == 0) g_cfg.btnBloq = atoi(v);
         else if (strcmp(k, "botonRuedaTam") == 0) g_cfg.btnRuedaTam = atoi(v);  // v1.9.60
         else if (strcmp(k, "botonRuedaOpac") == 0) g_cfg.btnRuedaOpac = atoi(v);
@@ -1328,6 +1331,7 @@ static void LoadCfg() {
         else if (strcmp(k, "popupIcono") == 0) g_cfg.popupIcono = atoi(v);  // v1.9.73
         else if (strcmp(k, "popupTexto") == 0) g_cfg.popupTexto = atoi(v);  // v1.9.73
         else if (strcmp(k, "popupTam") == 0) g_cfg.popupTam = atoi(v);  // v1.9.74
+        else if (strcmp(k, "popupDur") == 0) g_cfg.popupDur = atoi(v);  // 2.0.12
         else if (strcmp(k, "fondoIcono") == 0) g_cfg.fondoIcono = atoi(v);
         else if (strcmp(k, "fondoIconoColor") == 0) {
             int r = 20, g = 40, b = 80;
@@ -1354,6 +1358,7 @@ static void LoadCfg() {
     if (g_cfg.btnRuedaY < -1.0f) g_cfg.btnRuedaY = -1.0f; if (g_cfg.btnRuedaY > 1.0f) g_cfg.btnRuedaY = 1.0f;
     if (g_cfg.btnTam < 50) g_cfg.btnTam = 50; if (g_cfg.btnTam > 150) g_cfg.btnTam = 150;
     if (g_cfg.btnOpac < 30) g_cfg.btnOpac = 30; if (g_cfg.btnOpac > 100) g_cfg.btnOpac = 100;
+    if (g_cfg.btnOpacTocar < 10) g_cfg.btnOpacTocar = 10; if (g_cfg.btnOpacTocar > 100) g_cfg.btnOpacTocar = 100;  // 2.0.12
     if (g_cfg.btnBloq != 0 && g_cfg.btnBloq != 1) g_cfg.btnBloq = 0;
     if (g_cfg.btnRuedaTam < 50) g_cfg.btnRuedaTam = 50; if (g_cfg.btnRuedaTam > 200) g_cfg.btnRuedaTam = 200;  // v1.9.60
     if (g_cfg.btnRuedaOpac < 10) g_cfg.btnRuedaOpac = 10; if (g_cfg.btnRuedaOpac > 100) g_cfg.btnRuedaOpac = 100;
@@ -1375,6 +1380,7 @@ static void LoadCfg() {
     if (g_cfg.popupIcono != 0 && g_cfg.popupIcono != 1) g_cfg.popupIcono = 1;  // v1.9.73
     if (g_cfg.popupTexto != 0 && g_cfg.popupTexto != 1) g_cfg.popupTexto = 1;  // v1.9.73
     if (g_cfg.popupTam < 50 || g_cfg.popupTam > 200) g_cfg.popupTam = 100;  // v1.9.74
+    if (g_cfg.popupDur < 1 || g_cfg.popupDur > 10) g_cfg.popupDur = 3;  // 2.0.12
     if (g_cfg.fondoIcono != 0 && g_cfg.fondoIcono != 1) g_cfg.fondoIcono = 0;
     if (g_cfg.fondoIconoR < 0) g_cfg.fondoIconoR = 0; if (g_cfg.fondoIconoR > 255) g_cfg.fondoIconoR = 255;
     if (g_cfg.fondoIconoG < 0) g_cfg.fondoIconoG = 0; if (g_cfg.fondoIconoG > 255) g_cfg.fondoIconoG = 255;
@@ -4086,7 +4092,9 @@ static bool DrawButtonGL(float W, float H) {
     FloatBtnGeom(W, H, bp, lp, ls, bs);
     float ns, ts;
     BtnLabelSizes(H, ns, ts);  // v1.5: la etiqueta escala con el tamano del boton
-    int op = g_cfg.btnOpac * 255 / 100;
+    // 2.0.12: al tocar el boton usa la opacidad "al tocar" (g_btnDrag es
+    // true mientras el dedo esta sobre el boton); en reposo, btnOpac.
+    int op = (g_btnDrag ? g_cfg.btnOpacTocar : g_cfg.btnOpac) * 255 / 100;
     float opF = op / 255.0f;
     float opRuedaF = g_cfg.btnRuedaOpac / 100.0f;  // v1.9.60: opacidad PROPIA del boton de la rueda (10..100%), separada de la del flotante
     std::vector<GLBtnVert> vBg, vTxt, vIco, vTrk, vWheel;  // v1.3: vTrk = nombre de la cancion (se dibuja con tijera); v1.9.54: vWheel = icono del boton de la rueda
@@ -4716,7 +4724,8 @@ static void DrawWheel(float W, float H) {
             FloatBtnGeom(W, H, bp, lp, ls, bs);
             float ns, ts;
             BtnLabelSizes(H, ns, ts);  // v1.5: la etiqueta escala con el tamano del boton
-            int op = g_cfg.btnOpac * 255 / 100;
+            // 2.0.12: al tocar el boton usa la opacidad "al tocar"; en reposo, btnOpac.
+            int op = (g_btnDrag ? g_cfg.btnOpacTocar : g_cfg.btnOpac) * 255 / 100;
             // v2.54: el recuadro ENTERO (fondo + estacion + genero) se oculta si
             // esta activa "Ocultar ventana de emisora".
             // v1.7: "Ocultar genero" ya no oculta la ventana (solo la 2a linea).
@@ -5079,79 +5088,114 @@ static void DrawPanelIcon(ImDrawList* dl, float cx, float cy, float r, int kind,
     default: break;
     }
 }
+// 2.0.12: deslizador estilo plantilla de Daniel: etiqueta arriba (valor
+// a la derecha, en azul) y abajo boton -, barra con pomo redondo y boton +.
+// El -/+ cambia de a un paso (rango/20, min 1); la barra se arrastra como antes.
 static bool PanelSlider(const char* label, int* v, int vmin, int vmax, const char* fmt, float H, int icon) {
     ImDrawList* dl = ImGui::GetWindowDrawList();
     float w = ImGui::GetContentRegionAvail().x;
     ImVec2 lp = ImGui::GetCursorScreenPos();
-    // v2.23: icono a la izquierda + valor en pastilla a la derecha (como la imagen)
+    // etiqueta a la izquierda (+ icono) y valor a la derecha, en azul
     float ir = H * 0.013f;
     float lx = lp.x;
     if (icon != IC_NONE) {
         DrawPanelIcon(dl, lp.x + ir, lp.y + ImGui::GetTextLineHeight() * 0.5f, ir, icon, IM_COL32(150, 190, 255, 255), H);
         lx = lp.x + ir * 2.0f + H*0.008f;
     }
-    dl->AddText(ImVec2(lx, lp.y), IM_COL32(150, 190, 255, 255), label);
+    dl->AddText(ImVec2(lx, lp.y), IM_COL32(220, 230, 255, 255), label);
     char vb[16]; snprintf(vb, sizeof vb, fmt, *v);
     ImVec2 vs = ImGui::CalcTextSize(vb);
-    dl->AddRectFilled(ImVec2(lp.x + w - vs.x - H*0.016f, lp.y - H*0.002f), ImVec2(lp.x + w, lp.y + vs.y + H*0.002f), IM_COL32(10, 18, 40, 255), H*0.006f);
-    dl->AddRect(ImVec2(lp.x + w - vs.x - H*0.016f, lp.y - H*0.002f), ImVec2(lp.x + w, lp.y + vs.y + H*0.002f), IM_COL32(120, 180, 255, 90), H*0.006f, 0, H*0.001f);
-    dl->AddText(ImVec2(lp.x + w - vs.x - H*0.008f, lp.y), IM_COL32(255, 255, 255, 255), vb);
+    dl->AddText(ImVec2(lp.x + w - vs.x, lp.y), IM_COL32(150, 190, 255, 255), vb);
     ImGui::Dummy(ImVec2(w, ImGui::GetTextLineHeight()));
-    ImVec2 p0 = ImGui::GetCursorScreenPos();
+    // fila: [-] [barra] [+]
     float zoneH = H * 0.050f;  // v2.50: barra mas alta al tacto
-    ImGui::InvisibleButton(label, ImVec2(w, zoneH));
-    bool active = ImGui::IsItemActive();
+    float btnS = H * 0.055f;
+    float gap = H * 0.012f;
+    float trackW = w - 2.0f * btnS - 2.0f * gap;
+    if (trackW < H * 0.10f) trackW = H * 0.10f;
     ImGuiIO& io = ImGui::GetIO();
     bool changed = false;
+    int step = (vmax - vmin) / 20; if (step < 1) step = 1;
     // v2.20: valor antes de pulsar (si el arrastre acaba siendo un
     // desplazamiento del panel, se restaura para que la barra no se mueva)
     static int* savedPtr = nullptr; static int savedVal = 0;
     if (g_panelJustOpened) savedPtr = nullptr;  // v2.48: al reabrir, olvidar el valor guardado de la sesion anterior
-    if (ImGui::IsItemActivated()) { savedPtr = v; savedVal = *v; }
-    if (g_panelScrolling && savedPtr == v) *v = savedVal;
-    // v2.25: al soltar se olvida el valor guardado; si no, un desplazamiento
-    // posterior (tocando otra parte del panel) restauraba la ultima barra
-    // ajustada a su valor anterior y se regresaba a su mismo lugar
-    if (!io.MouseDown[0]) savedPtr = nullptr;
-    if (active && io.MouseDown[0] && !g_panelScrolling) {
-        float f = (io.MousePos.x - p0.x) / w;
-        int nv = vmin + (int)(f * (float)(vmax - vmin) + 0.5f);
-        if (nv < vmin) nv = vmin; if (nv > vmax) nv = vmax;
-        if (nv != *v) { *v = nv; changed = true; }
+    // boton -
+    {
+        char idb[160]; snprintf(idb, sizeof idb, "##m-%s", label);
+        bool clicked = ImGui::InvisibleButton(idb, ImVec2(btnS, zoneH));
+        bool active = ImGui::IsItemActive();
+        ImVec2 c0 = ImGui::GetItemRectMin(), c1 = ImGui::GetItemRectMax();
+        dl->AddRectFilled(c0, c1, active ? IM_COL32(30, 45, 80, 255) : IM_COL32(16, 22, 44, 255), H*0.008f);
+        dl->AddRect(c0, c1, IM_COL32(120, 180, 255, 90), H*0.008f, 0, H*0.0015f);
+        ImVec2 ts = ImGui::CalcTextSize("-");
+        dl->AddText(ImVec2(c0.x + (btnS - ts.x) * 0.5f, c0.y + (zoneH - ts.y) * 0.5f), IM_COL32(255, 255, 255, 255), "-");
+        if (clicked) { int nv = *v - step; if (nv < vmin) nv = vmin; if (nv != *v) { *v = nv; changed = true; } }
     }
-    float cy = p0.y + zoneH * 0.5f;
-    float r = H * 0.013f;
-    dl->AddRectFilled(ImVec2(p0.x, cy - r), ImVec2(p0.x + w, cy + r), IM_COL32(8, 14, 32, 255), r);
-    float f = (float)(*v - vmin) / (float)(vmax - vmin);
-    if (f > 0.0f) dl->AddRectFilled(ImVec2(p0.x, cy - r), ImVec2(p0.x + w * f, cy + r), IM_COL32(20, 110, 255, 255), r);
-    float hx = p0.x + w * f;
-    dl->AddCircleFilled(ImVec2(hx, cy), r + H*0.006f, IM_COL32(255, 255, 255, 255), 24);
-    dl->AddCircle(ImVec2(hx, cy), r + H*0.006f, IM_COL32(20, 110, 255, 255), 24, H*0.002f);
+    ImGui::SameLine(0, gap);
+    // barra (se arrastra)
+    {
+        char idb[160]; snprintf(idb, sizeof idb, "##t-%s", label);
+        ImGui::InvisibleButton(idb, ImVec2(trackW, zoneH));
+        bool active = ImGui::IsItemActive();
+        ImVec2 t0 = ImGui::GetItemRectMin();
+        // v2.25: al soltar se olvida el valor guardado; si no, un desplazamiento
+        // posterior (tocando otra parte del panel) restauraba la ultima barra
+        // ajustada a su valor anterior y se regresaba a su mismo lugar
+        if (ImGui::IsItemActivated()) { savedPtr = v; savedVal = *v; }
+        if (g_panelScrolling && savedPtr == v) *v = savedVal;
+        if (!io.MouseDown[0]) savedPtr = nullptr;
+        if (active && io.MouseDown[0] && !g_panelScrolling) {
+            float f = (io.MousePos.x - t0.x) / trackW;
+            int nv = vmin + (int)(f * (float)(vmax - vmin) + 0.5f);
+            if (nv < vmin) nv = vmin; if (nv > vmax) nv = vmax;
+            if (nv != *v) { *v = nv; changed = true; }
+        }
+        float cy = t0.y + zoneH * 0.5f;
+        float r = H * 0.013f;
+        dl->AddRectFilled(ImVec2(t0.x, cy - r), ImVec2(t0.x + trackW, cy + r), IM_COL32(8, 14, 32, 255), r);
+        float f = (float)(*v - vmin) / (float)(vmax - vmin);
+        if (f > 0.0f) dl->AddRectFilled(ImVec2(t0.x, cy - r), ImVec2(t0.x + trackW * f, cy + r), IM_COL32(20, 110, 255, 255), r);
+        float hx = t0.x + trackW * f;
+        dl->AddCircleFilled(ImVec2(hx, cy), r + H*0.006f, IM_COL32(255, 255, 255, 255), 24);
+        dl->AddCircle(ImVec2(hx, cy), r + H*0.006f, IM_COL32(20, 110, 255, 255), 24, H*0.002f);
+    }
+    ImGui::SameLine(0, gap);
+    // boton +
+    {
+        char idb[160]; snprintf(idb, sizeof idb, "##p-%s", label);
+        bool clicked = ImGui::InvisibleButton(idb, ImVec2(btnS, zoneH));
+        bool active = ImGui::IsItemActive();
+        ImVec2 c0 = ImGui::GetItemRectMin(), c1 = ImGui::GetItemRectMax();
+        dl->AddRectFilled(c0, c1, active ? IM_COL32(30, 45, 80, 255) : IM_COL32(16, 22, 44, 255), H*0.008f);
+        dl->AddRect(c0, c1, IM_COL32(120, 180, 255, 90), H*0.008f, 0, H*0.0015f);
+        ImVec2 ts = ImGui::CalcTextSize("+");
+        dl->AddText(ImVec2(c0.x + (btnS - ts.x) * 0.5f, c0.y + (zoneH - ts.y) * 0.5f), IM_COL32(255, 255, 255, 255), "+");
+        if (clicked) { int nv = *v + step; if (nv > vmax) nv = vmax; if (nv != *v) { *v = nv; changed = true; } }
+    }
     return changed;
 }
 // Boton propio: rectangulo redondeado con degradado azul y texto centrado.
 // Devuelve true al soltar el dedo sobre el (como un boton de ImGui).
 // v2.23: interruptor (pastilla con circulo, como los de ARCX) - fila con el
 // texto a la izquierda y el interruptor a la derecha; tocar la fila cambia
+// 2.0.12: fila limpia de la plantilla: sin fondo azul ni icono, solo el
+// texto a la izquierda y la pastilla a la derecha, con un separador fino
+// debajo. Se sigue activando solo al tocar la pastilla (v2.54).
 static bool PanelSwitch(const char* label, bool* v, float H) {
     ImVec2 p0 = ImGui::GetCursorScreenPos();
     float w = ImGui::GetContentRegionAvail().x;
     float bh = H * 0.056f;  // v2.50: interruptor mas alto
-    float rd = H * 0.012f;
     bool clicked = ImGui::InvisibleButton(label, ImVec2(w, bh));
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddRectFilled(p0, ImVec2(p0.x + w, p0.y + bh), IM_COL32(16, 90, 220, 255), rd);
-    dl->AddRectFilled(p0, ImVec2(p0.x + w, p0.y + bh * 0.45f), IM_COL32(90, 170, 255, 110), rd, ImDrawFlags_RoundCornersTop);
-    dl->AddRect(p0, ImVec2(p0.x + w, p0.y + bh), IM_COL32(120, 180, 255, 130), rd, 0, H*0.0015f);
     ImVec2 ts = ImGui::CalcTextSize(label);
-    float tx = p0.x + H*0.016f;
-    DrawPanelIcon(dl, tx + H*0.013f, p0.y + bh * 0.5f, H*0.013f, IC_LOCK, IM_COL32(255, 255, 255, 255), H);
-    tx += H*0.013f * 2.0f + H*0.008f;
-    dl->AddText(ImVec2(tx, p0.y + (bh - ts.y) * 0.5f), IM_COL32(255, 255, 255, 255), label);
+    dl->AddText(ImVec2(p0.x + H*0.004f, p0.y + (bh - ts.y) * 0.5f), IM_COL32(255, 255, 255, 255), label);
     float sw = H * 0.075f, sh = H * 0.038f;  // pastilla del interruptor
-    float sx = p0.x + w - H*0.016f - sw, sy = p0.y + (bh - sh) * 0.5f;
+    float sx = p0.x + w - H*0.004f - sw, sy = p0.y + (bh - sh) * 0.5f;
     dl->AddRectFilled(ImVec2(sx, sy), ImVec2(sx + sw, sy + sh), *v ? IM_COL32(20, 110, 255, 255) : IM_COL32(74, 76, 88, 255), sh * 0.5f);
     dl->AddCircleFilled(ImVec2(*v ? sx + sw - sh * 0.5f : sx + sh * 0.5f, sy + sh * 0.5f), sh * 0.5f - H*0.004f, IM_COL32(255, 255, 255, 255), 24);
+    // separador fino debajo (como la plantilla)
+    dl->AddLine(ImVec2(p0.x, p0.y + bh), ImVec2(p0.x + w, p0.y + bh), IM_COL32(255, 255, 255, 28), H*0.0015f);
     // v2.54: solo se activa tocando la pastilla del interruptor (derecha, con
     // un poco de margen tactil). Antes el InvisibleButton cubria toda la fila
     // azul y al desplazar el panel o tocar la etiqueta se cambiaban solos.
@@ -5191,18 +5235,29 @@ static bool PanelButtonIcon(const char* label, float H, float w, int icon) {
     return clicked;
 }
 static bool PanelButton(const char* label, float H) { return PanelButtonIcon(label, H, 0.0f, IC_NONE); }
-// Recuadro pequeno de color: al tocarlo se abre/cierra el panel RGB para ese color.
-static bool PanelSwatch(const char* label, ImVec4 col, bool active, float H) {
-    float s = H * 0.055f;
+// 2.0.12: boton secundario de la plantilla: oscuro (Restablecer) o con
+// borde rojo y texto rojo (Restablecer todo...). Mismo tamano que el azul.
+static bool PanelButtonAlt(const char* label, float H, float w, bool red) {
     ImVec2 p0 = ImGui::GetCursorScreenPos();
-    bool clicked = ImGui::InvisibleButton(label, ImVec2(s, s));
+    if (w <= 0.0f) w = ImGui::GetContentRegionAvail().x;  // 0 = todo el ancho
+    float bh = H * 0.056f;
+    float rd = H * 0.012f;
+    bool clicked = ImGui::InvisibleButton(label, ImVec2(w, bh));
+    bool active = ImGui::IsItemActive();
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddRectFilled(p0, ImVec2(p0.x + s, p0.y + s), ImGui::GetColorU32(col), H*0.008f);
-    if (active) dl->AddRect(p0, ImVec2(p0.x + s, p0.y + s), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.003f);
-    else dl->AddRect(p0, ImVec2(p0.x + s, p0.y + s), IM_COL32(255, 255, 255, 90), H*0.008f, 0, H*0.0015f);
+    ImVec2 ts = ImGui::CalcTextSize(label);
+    ImVec2 tp(p0.x + (w - ts.x) * 0.5f, p0.y + (bh - ts.y) * 0.5f);
+    if (red) {
+        dl->AddRectFilled(p0, ImVec2(p0.x + w, p0.y + bh), active ? IM_COL32(60, 16, 20, 255) : IM_COL32(24, 10, 14, 255), rd);
+        dl->AddRect(p0, ImVec2(p0.x + w, p0.y + bh), IM_COL32(255, 90, 90, 255), rd, 0, H*0.002f);
+        dl->AddText(tp, IM_COL32(255, 110, 110, 255), label);
+    } else {
+        dl->AddRectFilled(p0, ImVec2(p0.x + w, p0.y + bh), active ? IM_COL32(36, 44, 70, 255) : IM_COL32(18, 24, 44, 255), rd);
+        dl->AddRect(p0, ImVec2(p0.x + w, p0.y + bh), IM_COL32(120, 180, 255, 90), rd, 0, H*0.0015f);
+        dl->AddText(tp, IM_COL32(255, 255, 255, 255), label);
+    }
     return clicked;
 }
-
 // v2.2: panel de personalizacion (se abre con doble toque al boton flotante)
 // v1.6: dividir el nombre de la pista en artista y titulo ("Artista -
 // Titulo", como en la imagen de GTA V). Si no hay " - ", todo es titulo.
@@ -5343,17 +5398,25 @@ static void DrawTrackList(float W, float H) {
 
 
 static void DrawSettings(float W, float H) {
-    // v2.6: panel propio (no la ventana de ImGui por defecto) - azul casi oscuro,
-    // sin barra de titulo, con deslizadores, recuadros y botones dibujados a mano
+    // 2.0.12: panel redisenado segun la plantilla de Daniel (dos capturas):
+    // pestanas Rueda/Boton/Aviso/Avanzado, estrecho y fijo a la izquierda
+    // (el juego se ve a la derecha), deslizadores con -/+ (PanelSlider),
+    // interruptores limpios (PanelSwitch), botones Vista previa (azul) /
+    // Restablecer (oscuro) y Restablecer todo... (borde rojo). NO se
+    // incluyen las vistas previas tachadas en amarillo (estados del boton
+    // flotante y aviso de emisora): Daniel les dara diseno despues.
+    // La cabecera (titulo + X + pestanas) es fija (primer plano, como
+    // antes); solo el contenido de la pestana se desplaza.
     const ImVec4 titleCol(0.75f, 0.85f, 1.0f, 1.0f);  // azul claro
-    const ImVec4 subCol(0.55f, 0.65f, 0.85f, 1.0f);   // azul grisaceo
-    // v2.17: el panel se puede mover y cambiar de ancho (como el menu de ARCX);
-    // la posicion y el ancho se guardan en el .ini (panelX/panelY/panelAncho)
-    if (g_cfg.panelX >= 0.0f && g_cfg.panelY >= 0.0f) ImGui::SetNextWindowPos(ImVec2(g_cfg.panelX * W, g_cfg.panelY * H), ImGuiCond_Always);
-    else ImGui::SetNextWindowPos(ImVec2(W * 0.5f, H * 0.5f), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(W * g_cfg.panelAncho, g_cfg.panelAlto >= 0.0f ? H * g_cfg.panelAlto : 0), ImGuiCond_Always);  // v2.18: alto ajustable (-1 = automatico)
+    // --- geometria fija: estrecho a la izquierda, juego visible a la derecha ---
+    float pw = W * 0.40f;
+    float px = W * 0.01f;
+    float py = H * 0.03f;
+    float ph = H * 0.94f;
+    ImGui::SetNextWindowPos(ImVec2(px, py), ImGuiCond_Always);
+    ImGui::SetNextWindowSize(ImVec2(pw, ph), ImGuiCond_Always);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(H*0.014f, H*0.014f));
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(H*0.010f, H*0.016f));  // v2.50: mas aire entre controles (antes todo iba muy junto)
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(H*0.010f, H*0.012f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, H*0.015f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.02f, 0.05f, 0.13f, 0.97f));  // azul casi oscuro
@@ -5364,79 +5427,61 @@ static void DrawSettings(float W, float H) {
     if (!opened) { ImGui::End(); if (g_fontUI) ImGui::PopFont(); ImGui::PopStyleColor(3); ImGui::PopStyleVar(4); return; }
     ImDrawList* dl = ImGui::GetWindowDrawList();
     ImGuiIO& io = ImGui::GetIO();
-    // v2.22: cabecera fija (como ARCX) - el titulo, el subtitulo y la X se
-    // dibujan en primer plano y NO se desplazan con el contenido; arrastrar
-    // la cabecera mueve el panel y la X de arriba a la derecha lo cierra (ya
-    // no hay que bajar hasta "Cerrar"). La cabecera se comprueba a mano (como
-    // la esquina de redimensionado) porque esta en primer plano.
-    const char* title = S(STR_TITLE);
-    ImVec2 ts = ImGui::CalcTextSize(title);
-    float titleW = ImGui::GetContentRegionAvail().x;
-    ImVec2 wp = ImGui::GetWindowPos(); ImVec2 ws = ImGui::GetWindowSize();  // v2.22: se necesitan arriba (cabecera fija y desplazamiento)
+    ImVec2 wp = ImGui::GetWindowPos(); ImVec2 ws = ImGui::GetWindowSize();  // se necesitan arriba (cabecera fija y desplazamiento)
     g_panelRectX = wp.x; g_panelRectY = wp.y; g_panelRectW = ws.x; g_panelRectH = ws.y;  // v2.49: rect real del panel para repartir los toques
     float pad = H * 0.014f;  // relleno de la ventana
+    // --- cabecera fija: titulo + X + pestanas ---
+    const char* title = S(STR_TITLE);
+    ImVec2 ts = ImGui::CalcTextSize(title);
     float xr = H * 0.020f;   // v2.23: radio de la X (mas chica que en la v2.22)
     float titleY = wp.y + pad;  // titulo
-    ImVec2 xc(wp.x + ws.x - pad - xr, titleY + ts.y * 0.5f);  // v2.23: centro de la X en la linea del titulo
-    float gradY = titleY + ts.y + H*0.004f;  // linea en degradado
-    float subY = gradY + H*0.003f + H*0.010f;  // subtitulo
-    float headerH = (subY + ImGui::GetTextLineHeight() + H*0.012f) - wp.y;  // alto total de la cabecera
-    static bool panelMoved = false;
-    static bool panelMoving = false;  // v2.22: se esta arrastrando la cabecera
+    ImVec2 xc(wp.x + ws.x - pad - xr, titleY + ts.y * 0.5f);  // centro de la X en la linea del titulo
+    float tabBarY = titleY + ts.y + H*0.010f;  // pestanas debajo del titulo
+    float tabH = ImGui::GetTextLineHeight() + H*0.012f;
+    float headerH = (tabBarY + tabH + H*0.006f) - wp.y;  // alto total de la cabecera
+    static int g_panelTab = 0;  // 0 Rueda, 1 Boton, 2 Aviso, 3 Avanzado
     static bool xPressed = false;     // v2.22: se pulso la X (se cierra al soltar sobre ella)
-    static bool panelResizing = false; static ImVec2 gripOff;  // v2.19: se declaran aqui (los usa el desplazamiento tactil de abajo)
-    ImGui::Dummy(ImVec2(titleW, headerH - pad));  // reserva el hueco de la cabecera fija
-    // X de cerrar (arriba a la derecha, como ARCX): circulo oscuro con
-    // anillo azul y X blanca; se cierra al soltar el dedo sobre ella
+    ImGui::Dummy(ImVec2(ImGui::GetContentRegionAvail().x, headerH - pad));  // reserva el hueco de la cabecera fija
+    // X de cerrar (arriba a la derecha): se cierra al soltar el dedo sobre ella
     bool inX = io.MousePos.x >= xc.x - xr && io.MousePos.x <= xc.x + xr && io.MousePos.y >= xc.y - xr && io.MousePos.y <= xc.y + xr;
     if (io.MouseClicked[0] && inX) xPressed = true;
     if (io.MouseReleased[0]) {
         if (xPressed && inX) { g_settings = false; g_cfgDirty = false; SaveCfg(); Log("panel cerrado (ajustes guardados)"); }
         xPressed = false;
     }
-    // arrastrar la cabecera mueve el panel (como ARCX); si la posicion es
-    // -1 (centrado) toma la posicion real de la ventana al empezar
-    bool inHeader = io.MousePos.x >= wp.x && io.MousePos.x <= wp.x + ws.x && io.MousePos.y >= wp.y && io.MousePos.y <= wp.y + headerH;
-    if (io.MouseClicked[0] && inHeader && !inX) {
-        panelMoving = true;
-        if (g_cfg.panelX < 0.0f || g_cfg.panelY < 0.0f) { g_cfg.panelX = wp.x / W; g_cfg.panelY = wp.y / H; }
-    }
-    if (panelMoving) {
-        if (io.MouseDown[0] && ImGui::IsMouseDragging(0, 6.0f)) {
-            g_cfg.panelX += io.MouseDelta.x / W;
-            g_cfg.panelY += io.MouseDelta.y / H;
-            if (g_cfg.panelX < 0.0f) g_cfg.panelX = 0.0f; if (g_cfg.panelX > 1.0f - ws.x / W) g_cfg.panelX = 1.0f - ws.x / W;
-            if (g_cfg.panelY < 0.0f) g_cfg.panelY = 0.0f; if (g_cfg.panelY > 1.0f - ws.y / H) g_cfg.panelY = 1.0f - ws.y / H;
-            panelMoved = true; g_cfgDirty = true;
-        } else if (!io.MouseDown[0]) {
-            if (panelMoved) SaveCfg();
-            panelMoved = false; panelMoving = false;
+    // pestanas: tocar una cambia de pestana (se comprueba a mano, como la X,
+    // porque la cabecera esta en primer plano)
+    {
+        float tabW = (ws.x - 2.0f * pad) / 4.0f;
+        if (io.MouseClicked[0] && io.MousePos.y >= tabBarY && io.MousePos.y <= tabBarY + tabH) {
+            for (int i = 0; i < 4; i++) {
+                float tx0 = wp.x + pad + i * tabW, tx1 = tx0 + tabW;
+                if (io.MousePos.x >= tx0 && io.MousePos.x <= tx1 && g_panelTab != i) {
+                    g_panelTab = i; g_pickTarget = -1; PlayClick(false);
+                    Log("panel: pestana %d", i);
+                }
+            }
         }
     }
     // v2.21: desplazamiento tactil estilo ARCX - el menu de ARCX (ListView)
     // solo responde a toques DENTRO de su area (inView al pulsar) y el
     // desplazamiento sigue al dedo desde donde se pulso (scroll = scroll al
-    // pulsar - dy), con inercia al soltar (velocidad x0.93 por frame). La
-    // v2.20 no comprobaba donde empezaba el arrastre y un arrastre vertical
-    // en el juego (fuera del panel) tambien desplazaba el panel. La
-    // direccion sigue como en la v2.20: vertical = desplaza, horizontal =
-    // deslizador. Con el selector de color abierto SI hay desplazamiento,
-    // salvo si el arrastre empieza sobre el cuadro o la barra de tono (esos
-    // arrastres son del color). Tampoco si el arrastre es la cabecera (que
-    // mueve el panel), la X o la esquina (que lo redimensiona).
+    // pulsar - dy), con inercia al soltar (velocidad x0.93 por frame).
+    // 2.0.12: sin mover ni redimensionar (el panel es fijo a la izquierda);
+    // la cabecera (titulo + pestanas) no desplaza.
     static bool panelScrolling = false; static bool scrollDecided = false; static ImVec2 scrollStart;
     static bool scrollStartInPanel = false; static bool scrollStartOnPicker = false; static float scrollStartY = 0.0f; static float scrollVel = 0.0f;
-    if (g_panelJustOpened) { panelScrolling = false; scrollDecided = false; g_panelScrolling = false; scrollVel = 0.0f; panelMoving = false; panelMoved = false; xPressed = false; panelResizing = false; }  // v2.48: al reabrir, olvidar el arrastre/desplazamiento de la sesion anterior
+    if (g_panelJustOpened) { panelScrolling = false; scrollDecided = false; g_panelScrolling = false; scrollVel = 0.0f; xPressed = false; g_panelTab = 0; g_pickTarget = -1; }  // v2.48: al reabrir, olvidar el arrastre/desplazamiento de la sesion anterior; siempre abre en la pestana Rueda
     if (io.MouseClicked[0]) {
         scrollStart = io.MousePos; scrollDecided = false; panelScrolling = false; g_panelScrolling = false; scrollVel = 0.0f;
         scrollStartY = ImGui::GetScrollY();
         ImVec2 wp0 = ImGui::GetWindowPos(); ImVec2 ws0 = ImGui::GetWindowSize();
-        scrollStartInPanel = io.MousePos.x >= wp0.x && io.MousePos.x <= wp0.x + ws0.x && io.MousePos.y >= wp0.y && io.MousePos.y <= wp0.y + ws0.y;
+        scrollStartInPanel = io.MousePos.x >= wp0.x && io.MousePos.x <= wp0.x + ws0.x && io.MousePos.y >= wp0.y + headerH && io.MousePos.y <= wp0.y + ws0.y;  // debajo de la cabecera
         // v2.24: el arrastre empezo sobre el selector de color (cuadro o barra)
         scrollStartOnPicker = g_pickTarget >= 0 && io.MousePos.x >= g_pickRect0.x && io.MousePos.x <= g_pickRect1.x && io.MousePos.y >= g_pickRect0.y && io.MousePos.y <= g_pickRect1.y;
     }
-    if (io.MouseDown[0] && !scrollDecided && !panelMoving && !xPressed && !panelResizing && !scrollStartOnPicker) {
-        if (!scrollStartInPanel) { scrollDecided = true; }  // el arrastre empezo fuera del panel: nunca desplaza
+    if (io.MouseDown[0] && !scrollDecided && !xPressed && !scrollStartOnPicker) {
+        if (!scrollStartInPanel) { scrollDecided = true; }  // el arrastre empezo fuera del panel o en la cabecera: nunca desplaza
         else {
             float dx = io.MousePos.x - scrollStart.x, dy = io.MousePos.y - scrollStart.y;
             if (fabsf(dy) > H*0.02f && fabsf(dy) > fabsf(dx)) { panelScrolling = true; scrollDecided = true; g_panelScrolling = true; }
@@ -5456,203 +5501,227 @@ static void DrawSettings(float W, float H) {
     } else if (!io.MouseDown[0]) {
         scrollVel = 0.0f;
     }
-    // v2.22: el titulo, el subtitulo y la linea van en primer plano (cabecera fija, abajo)
-    // v2.50: secciones con titulo (como ARCX) - Rueda de radio / Boton flotante
-    ImGui::TextColored(titleCol, "%s", S(STR_SEC_RUEDA));
-    ImGui::Separator();
-    if (PanelSlider(S(STR_FONDO), &g_cfg.fondo, 0, 100, "%d%%", H, IC_SUN)) g_cfgDirty = true;
-    // v2.56: barra del blur de fondo (0 = apagado)
-    if (PanelSlider(S(STR_BLUR), &g_cfg.blur, 0, 100, "%d%%", H, IC_SUN)) { g_cfgDirty = true; Log("desenfoque de fondo: %d%%", g_cfg.blur); }
-    if (PanelSlider(S(STR_TAMANO), &g_cfg.tamano, 25, 45, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
-    // recuadros de color: al tocar uno se abre el panel RGB para ese color
-    ImGui::BeginGroup();
-    if (PanelSwatch("##swAnillo", ImVec4(g_cfg.ringR / 255.0f, g_cfg.ringG / 255.0f, g_cfg.ringB / 255.0f, 1.0f), g_pickTarget == 0, H)) { g_pickTarget = (g_pickTarget == 0) ? -1 : 0; PlayClick(false); }
-    ImGui::SameLine(0, H*0.012f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (H*0.055f - ImGui::GetTextLineHeight()) * 0.5f);
-    ImGui::Text("%s", S(STR_ANILLO));
-    ImGui::EndGroup();
-    ImGui::SameLine(0, H*0.05f);
-    ImGui::BeginGroup();
-    if (PanelSwatch("##swTexto", ImVec4(g_cfg.textoR / 255.0f, g_cfg.textoG / 255.0f, g_cfg.textoB / 255.0f, 1.0f), g_pickTarget == 1, H)) { g_pickTarget = (g_pickTarget == 1) ? -1 : 1; PlayClick(false); }
-    ImGui::SameLine(0, H*0.012f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (H*0.055f - ImGui::GetTextLineHeight()) * 0.5f);
-    ImGui::Text("%s", S(STR_TEXTO));
-    ImGui::EndGroup();
-    ImGui::SameLine(0, H*0.05f);
-    ImGui::BeginGroup();
-    if (PanelSwatch("##swFondo", ImVec4(g_cfg.fondoR / 255.0f, g_cfg.fondoG / 255.0f, g_cfg.fondoB / 255.0f, 1.0f), g_pickTarget == 2, H)) { g_pickTarget = (g_pickTarget == 2) ? -1 : 2; PlayClick(false); }
-    ImGui::SameLine(0, H*0.012f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (H*0.055f - ImGui::GetTextLineHeight()) * 0.5f);
-    ImGui::Text("%s", S(STR_FONDO_LBL));
-    ImGui::EndGroup();
-    ImGui::SameLine(0, H*0.05f);
-    ImGui::BeginGroup();
-    if (PanelSwatch("##swFondoIcono", ImVec4(g_cfg.fondoIconoR / 255.0f, g_cfg.fondoIconoG / 255.0f, g_cfg.fondoIconoB / 255.0f, 1.0f), g_pickTarget == 3, H)) { g_pickTarget = (g_pickTarget == 3) ? -1 : 3; PlayClick(false); }
-    ImGui::SameLine(0, H*0.012f);
-    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (H*0.055f - ImGui::GetTextLineHeight()) * 0.5f);
-    ImGui::Text("%s", S(STR_FONDOICONO));
-    ImGui::EndGroup();
-    if (g_pickTarget >= 0) {
-        ImGui::TextColored(titleCol, "%s", g_pickTarget == 1 ? S(STR_TEXTO) : (g_pickTarget == 2 ? S(STR_FONDO_LBL) : (g_pickTarget == 3 ? S(STR_FONDOICONO) : S(STR_ANILLO))));
-        // ---- panel RGB tactil (como ARCX 3.1.38): cuadro saturacion/valor + barra de tono ----
-        const float gap = H * 0.012f;
-        const float hueW = H * 0.045f;
-        float availW = ImGui::GetContentRegionAvail().x;
-        float sq = availW - hueW - gap;
-        if (sq > H * 0.20f) sq = H * 0.20f;   // que quepa el panel con el selector abierto
-        if (sq < H * 0.14f) sq = H * 0.14f;
-        float rowW = sq + gap + hueW;
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - rowW) * 0.5f);
-        ImVec2 sq0 = ImGui::GetCursorScreenPos();
-        ImGui::InvisibleButton("##sv", ImVec2(sq, sq));
-        bool svActive = ImGui::IsItemActive();
-        ImGui::SameLine(0, gap);
-        ImVec2 hue0 = ImGui::GetCursorScreenPos();
-        g_pickRect0 = sq0; g_pickRect1 = ImVec2(hue0.x + hueW, hue0.y + sq);  // v2.24: rect del selector para el desplazamiento
-        ImGui::InvisibleButton("##hue", ImVec2(hueW, sq));
-        bool hueActive = ImGui::IsItemActive();
-        bool dragging = (svActive || hueActive) && io.MouseDown[0];
-        if (!dragging) PickerSyncFromRGB();
-        if (svActive && io.MouseDown[0]) {
-            g_pickS = Clampf((io.MousePos.x - sq0.x) / sq, 0.0f, 1.0f);
-            g_pickV = Clampf(1.0f - (io.MousePos.y - sq0.y) / sq, 0.0f, 1.0f);
-            PickerApplyToRGB(); g_cfgDirty = true;
-        } else if (hueActive && io.MouseDown[0]) {
-            g_pickH = Clampf((io.MousePos.y - hue0.y) / sq, 0.0f, 1.0f);
-            // v2.24: con un color gris/blanco el tono no se ve (S=0); al
-            // mover la barra se pone saturado para que el color cambie
-            if (g_pickS < 0.05f) g_pickS = 1.0f;
-            PickerApplyToRGB(); g_cfgDirty = true;
+    // ---- contenido de la pestana activa ----
+    if (g_panelTab == 0) {
+        // RUEDA (plantilla: oscuridad, tamano, 4 colores, 2 interruptores)
+        if (PanelSlider(S(STR_FONDO), &g_cfg.fondo, 0, 100, "%d%%", H, IC_SUN)) g_cfgDirty = true;
+        if (PanelSlider(S(STR_BLUR), &g_cfg.blur, 0, 100, "%d%%", H, IC_SUN)) { g_cfgDirty = true; Log("desenfoque de fondo: %d%%", g_cfg.blur); }
+        if (PanelSlider(S(STR_TAMANO), &g_cfg.tamano, 25, 45, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
+        // fila de 4 muestras de color (plantilla): rectangulos anchos con
+        // la etiqueta debajo, centrada. Al tocar una se abre el panel RGB.
+        {
+            float availW = ImGui::GetContentRegionAvail().x;
+            float gap = H * 0.012f;
+            float swW = (availW - 3.0f * gap) / 4.0f;
+            float sh = H * 0.055f;
+            ImVec2 row0 = ImGui::GetCursorScreenPos();
+            const char* swLbl[4] = { S(STR_ANILLO), S(STR_TEXTO), S(STR_FONDO_LBL), S(STR_FONDOICONO) };
+            ImVec4 swCol[4] = { ImVec4(g_cfg.ringR / 255.0f, g_cfg.ringG / 255.0f, g_cfg.ringB / 255.0f, 1.0f),
+                                ImVec4(g_cfg.textoR / 255.0f, g_cfg.textoG / 255.0f, g_cfg.textoB / 255.0f, 1.0f),
+                                ImVec4(g_cfg.fondoR / 255.0f, g_cfg.fondoG / 255.0f, g_cfg.fondoB / 255.0f, 1.0f),
+                                ImVec4(g_cfg.fondoIconoR / 255.0f, g_cfg.fondoIconoG / 255.0f, g_cfg.fondoIconoB / 255.0f, 1.0f) };
+            for (int i = 0; i < 4; i++) {
+                ImVec2 p0 = ImVec2(row0.x + i * (swW + gap), row0.y);
+                char idb[64]; snprintf(idb, sizeof idb, "##sw%d", i);
+                ImGui::SetCursorScreenPos(p0);
+                bool clicked = ImGui::InvisibleButton(idb, ImVec2(swW, sh));
+                dl->AddRectFilled(p0, ImVec2(p0.x + swW, p0.y + sh), ImGui::GetColorU32(swCol[i]), H*0.008f);
+                if (g_pickTarget == i) dl->AddRect(p0, ImVec2(p0.x + swW, p0.y + sh), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.003f);
+                else dl->AddRect(p0, ImVec2(p0.x + swW, p0.y + sh), IM_COL32(255, 255, 255, 90), H*0.008f, 0, H*0.0015f);
+                ImVec2 ls = ImGui::CalcTextSize(swLbl[i]);
+                dl->AddText(ImVec2(p0.x + (swW - ls.x) * 0.5f, p0.y + sh + H*0.004f), IM_COL32(200, 210, 235, 255), swLbl[i]);
+                if (clicked) { g_pickTarget = (g_pickTarget == i) ? -1 : i; PlayClick(false); }
+            }
+            float lblH = ImGui::GetTextLineHeight();
+            ImGui::SetCursorScreenPos(ImVec2(row0.x, row0.y + sh + H*0.004f + lblH + H*0.008f));
         }
-        float hr, hg, hb;
-        ImGui::ColorConvertHSVtoRGB(g_pickH, 1.0f, 1.0f, hr, hg, hb);
-        const ImU32 hueCol = IM_COL32((int)(hr * 255.0f), (int)(hg * 255.0f), (int)(hb * 255.0f), 255);
-        dl->AddRectFilledMultiColor(sq0, ImVec2(sq0.x + sq, sq0.y + sq),
-            IM_COL32(255, 255, 255, 255), hueCol, IM_COL32(0, 0, 0, 255), IM_COL32(0, 0, 0, 255));
-        dl->AddRect(sq0, ImVec2(sq0.x + sq, sq0.y + sq), IM_COL32(255, 255, 255, 60), H*0.006f, 0, H*0.0015f);
-        int cr, cg, cb;
-        if (g_pickTarget == 1) { cr = g_cfg.textoR; cg = g_cfg.textoG; cb = g_cfg.textoB; }
-        else if (g_pickTarget == 2) { cr = g_cfg.fondoR; cg = g_cfg.fondoG; cb = g_cfg.fondoB; }  // v2.17: color del fondo
-        else if (g_pickTarget == 3) { cr = g_cfg.fondoIconoR; cg = g_cfg.fondoIconoG; cb = g_cfg.fondoIconoB; }  // v2.53: fondo del icono
-        else { cr = g_cfg.ringR; cg = g_cfg.ringG; cb = g_cfg.ringB; }
-        const ImU32 pickU = ImGui::GetColorU32(ImVec4(cr / 255.0f, cg / 255.0f, cb / 255.0f, 1.0f));
-        const ImVec2 mk(sq0.x + g_pickS * sq, sq0.y + (1.0f - g_pickV) * sq);
-        dl->AddCircleFilled(mk, H*0.011f, pickU, 24);
-        dl->AddCircle(mk, H*0.011f, IM_COL32(255, 255, 255, 255), 24, H*0.003f);
-        const float seg = sq / 24.0f;
-        for (int k = 0; k < 24; k++) {
-            float rr, gg, bb;
-            ImGui::ColorConvertHSVtoRGB((float)k / 24.0f, 1.0f, 1.0f, rr, gg, bb);
-            dl->AddRectFilled(ImVec2(hue0.x, hue0.y + k * seg), ImVec2(hue0.x + hueW, hue0.y + (k + 1) * seg + 0.5f),
-                IM_COL32((int)(rr * 255.0f), (int)(gg * 255.0f), (int)(bb * 255.0f), 255));
+        if (g_pickTarget >= 0) {
+            ImGui::TextColored(titleCol, "%s", g_pickTarget == 1 ? S(STR_TEXTO) : (g_pickTarget == 2 ? S(STR_FONDO_LBL) : (g_pickTarget == 3 ? S(STR_FONDOICONO) : S(STR_ANILLO))));
+            // ---- panel RGB tactil (como ARCX 3.1.38): cuadro saturacion/valor + barra de tono ----
+            const float gap = H * 0.012f;
+            const float hueW = H * 0.045f;
+            float availW = ImGui::GetContentRegionAvail().x;
+            float sq = availW - hueW - gap;
+            if (sq > H * 0.20f) sq = H * 0.20f;   // que quepa el panel con el selector abierto
+            if (sq < H * 0.14f) sq = H * 0.14f;
+            float rowW = sq + gap + hueW;
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - rowW) * 0.5f);
+            ImVec2 sq0 = ImGui::GetCursorScreenPos();
+            ImGui::InvisibleButton("##sv", ImVec2(sq, sq));
+            bool svActive = ImGui::IsItemActive();
+            ImGui::SameLine(0, gap);
+            ImVec2 hue0 = ImGui::GetCursorScreenPos();
+            g_pickRect0 = sq0; g_pickRect1 = ImVec2(hue0.x + hueW, hue0.y + sq);  // v2.24: rect del selector para el desplazamiento
+            ImGui::InvisibleButton("##hue", ImVec2(hueW, sq));
+            bool hueActive = ImGui::IsItemActive();
+            bool dragging = (svActive || hueActive) && io.MouseDown[0];
+            if (!dragging) PickerSyncFromRGB();
+            if (svActive && io.MouseDown[0]) {
+                g_pickS = Clampf((io.MousePos.x - sq0.x) / sq, 0.0f, 1.0f);
+                g_pickV = Clampf(1.0f - (io.MousePos.y - sq0.y) / sq, 0.0f, 1.0f);
+                PickerApplyToRGB(); g_cfgDirty = true;
+            } else if (hueActive && io.MouseDown[0]) {
+                g_pickH = Clampf((io.MousePos.y - hue0.y) / sq, 0.0f, 1.0f);
+                // v2.24: con un color gris/blanco el tono no se ve (S=0); al
+                // mover la barra se pone saturado para que el color cambie
+                if (g_pickS < 0.05f) g_pickS = 1.0f;
+                PickerApplyToRGB(); g_cfgDirty = true;
+            }
+            float hr, hg, hb;
+            ImGui::ColorConvertHSVtoRGB(g_pickH, 1.0f, 1.0f, hr, hg, hb);
+            const ImU32 hueCol = IM_COL32((int)(hr * 255.0f), (int)(hg * 255.0f), (int)(hb * 255.0f), 255);
+            dl->AddRectFilledMultiColor(sq0, ImVec2(sq0.x + sq, sq0.y + sq),
+                IM_COL32(255, 255, 255, 255), hueCol, IM_COL32(0, 0, 0, 255), IM_COL32(0, 0, 0, 255));
+            dl->AddRect(sq0, ImVec2(sq0.x + sq, sq0.y + sq), IM_COL32(255, 255, 255, 60), H*0.006f, 0, H*0.0015f);
+            int cr, cg, cb;
+            if (g_pickTarget == 1) { cr = g_cfg.textoR; cg = g_cfg.textoG; cb = g_cfg.textoB; }
+            else if (g_pickTarget == 2) { cr = g_cfg.fondoR; cg = g_cfg.fondoG; cb = g_cfg.fondoB; }  // v2.17: color del fondo
+            else if (g_pickTarget == 3) { cr = g_cfg.fondoIconoR; cg = g_cfg.fondoIconoG; cb = g_cfg.fondoIconoB; }  // v2.53: fondo del icono
+            else { cr = g_cfg.ringR; cg = g_cfg.ringG; cb = g_cfg.ringB; }
+            const ImU32 pickU = ImGui::GetColorU32(ImVec4(cr / 255.0f, cg / 255.0f, cb / 255.0f, 1.0f));
+            const ImVec2 mk(sq0.x + g_pickS * sq, sq0.y + (1.0f - g_pickV) * sq);
+            dl->AddCircleFilled(mk, H*0.011f, pickU, 24);
+            dl->AddCircle(mk, H*0.011f, IM_COL32(255, 255, 255, 255), 24, H*0.003f);
+            const float seg = sq / 24.0f;
+            for (int k = 0; k < 24; k++) {
+                float rr, gg, bb;
+                ImGui::ColorConvertHSVtoRGB((float)k / 24.0f, 1.0f, 1.0f, rr, gg, bb);
+                dl->AddRectFilled(ImVec2(hue0.x, hue0.y + k * seg), ImVec2(hue0.x + hueW, hue0.y + (k + 1) * seg + 0.5f),
+                    IM_COL32((int)(rr * 255.0f), (int)(gg * 255.0f), (int)(bb * 255.0f), 255));
+            }
+            dl->AddRect(hue0, ImVec2(hue0.x + hueW, hue0.y + sq), IM_COL32(255, 255, 255, 60), H*0.006f, 0, H*0.0015f);
+            const float hy = hue0.y + g_pickH * sq;
+            dl->AddLine(ImVec2(hue0.x - H*0.004f, hy), ImVec2(hue0.x + hueW + H*0.004f, hy), IM_COL32(255, 255, 255, 255), H*0.003f);
+            // abajo: muestra del color + valores RGB y hexadecimal
+            const float readH = H * 0.045f;
+            ImVec2 sw0 = ImGui::GetCursorScreenPos();
+            ImGui::Dummy(ImVec2(H*0.040f, readH));
+            dl->AddRectFilled(sw0, ImVec2(sw0.x + H*0.040f, sw0.y + readH), pickU, H*0.008f);
+            dl->AddRect(sw0, ImVec2(sw0.x + H*0.040f, sw0.y + readH), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.002f);
+            ImGui::SameLine(0, H*0.016f);
+            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (readH - ImGui::GetTextLineHeight()) * 0.5f);
+            char vals[64];
+            snprintf(vals, sizeof vals, "R %d   G %d   B %d    #%02X%02X%02X", cr, cg, cb, cr, cg, cb);
+            ImGui::Text("%s", vals);
         }
-        dl->AddRect(hue0, ImVec2(hue0.x + hueW, hue0.y + sq), IM_COL32(255, 255, 255, 60), H*0.006f, 0, H*0.0015f);
-        const float hy = hue0.y + g_pickH * sq;
-        dl->AddLine(ImVec2(hue0.x - H*0.004f, hy), ImVec2(hue0.x + hueW + H*0.004f, hy), IM_COL32(255, 255, 255, 255), H*0.003f);
-        // abajo: muestra del color + valores RGB y hexadecimal
-        const float readH = H * 0.045f;
-        ImVec2 sw0 = ImGui::GetCursorScreenPos();
-        ImGui::Dummy(ImVec2(H*0.040f, readH));
-        dl->AddRectFilled(sw0, ImVec2(sw0.x + H*0.040f, sw0.y + readH), pickU, H*0.008f);
-        dl->AddRect(sw0, ImVec2(sw0.x + H*0.040f, sw0.y + readH), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.002f);
-        ImGui::SameLine(0, H*0.016f);
-        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (readH - ImGui::GetTextLineHeight()) * 0.5f);
-        char vals[64];
-        snprintf(vals, sizeof vals, "R %d   G %d   B %d    #%02X%02X%02X", cr, cg, cb, cr, cg, cb);
-        ImGui::Text("%s", vals);
-    }
-    // v2.55: interruptores de la rueda en su seccion (antes estaban todos
-    // amontonados bajo "Boton flotante").
-    {
-        bool color = g_cfg.iconosColor != 0;
-        if (PanelSwitch(S(STR_ICONOSCOLOR), &color, H)) { g_cfg.iconosColor = color ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("iconos de las emisoras: %s", g_cfg.iconosColor ? "a color" : "normales"); }
-        bool lenta = g_cfg.camaraLenta != 0;
-        if (PanelSwitch(S(STR_CAMARALENTA), &lenta, H)) { g_cfg.camaraLenta = lenta ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("camara lenta: %s", g_cfg.camaraLenta ? "activada" : "apagada"); }
-        bool genero = g_cfg.mostrarGenero != 0;
-        if (PanelSwitch(S(STR_GENERO), &genero, H)) { g_cfg.mostrarGenero = genero ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("genero en la rueda: %s", g_cfg.mostrarGenero ? "visible" : "oculto"); }
-        bool fIco = g_cfg.fondoIcono != 0;
-        if (PanelSwitch(S(STR_FONDOICONO), &fIco, H)) { g_cfg.fondoIcono = fIco ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); ReloadIcons(); Log("fondo del icono: %s", g_cfg.fondoIcono ? "activado" : "apagado"); }
-        bool anim = g_cfg.animacion != 0;
-        if (PanelSwitch(S(STR_ANIMACION), &anim, H)) { g_cfg.animacion = anim ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("animacion de la rueda: %s", g_cfg.animacion ? "activada" : "apagada"); }
-        bool bloqJ = g_cfg.bloquearJuego != 0;
-        if (PanelSwitch(S(STR_BLOQUEARJUEGO), &bloqJ, H)) { g_cfg.bloquearJuego = bloqJ ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("bloquear juego con la rueda abierta: %s", g_cfg.bloquearJuego ? "activado" : "apagado"); }
-    }
-    ImGui::Separator();
-    ImGui::TextColored(titleCol, "%s", S(STR_SEC_BOTON));
-    ImGui::Separator();
-    // v2.16: idioma + boton flotante (tamano, opacidad, bloqueo, posicion)
-    // v2.23: globo a la izquierda de "Idioma" (como la imagen)
-    {
-        ImVec2 ip = ImGui::GetCursorScreenPos();
-        float ir = H * 0.013f;
-        DrawPanelIcon(dl, ip.x + ir, ip.y + ImGui::GetTextLineHeight() * 0.5f, ir, IC_GLOBE, IM_COL32(150, 190, 255, 255), H);
-        ImGui::SetCursorScreenPos(ImVec2(ip.x + ir * 2.0f + H*0.008f, ip.y));
-    }
-    ImGui::Text("%s", S(STR_LANG));
-    ImGui::SameLine(0, H*0.012f);
-    {
-        int langIdx = g_cfg.idioma;
-        if (ImGui::Combo("##idioma", &langIdx, kLangNames, L_COUNT)) {
-            g_cfg.idioma = langIdx; g_cfgDirty = false; SaveCfg();
-            Log("idioma: %s", kLangCodes[g_cfg.idioma]);
+        // interruptores de la rueda (la plantilla trae 2; genero y fondo
+        // de icono tambien son de la rueda y van aqui)
+        {
+            bool color = g_cfg.iconosColor != 0;
+            if (PanelSwitch(S(STR_ICONOSCOLOR), &color, H)) { g_cfg.iconosColor = color ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("iconos de las emisoras: %s", g_cfg.iconosColor ? "a color" : "normales"); }
+            bool lenta = g_cfg.camaraLenta != 0;
+            if (PanelSwitch(S(STR_CAMARALENTA), &lenta, H)) { g_cfg.camaraLenta = lenta ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("camara lenta: %s", g_cfg.camaraLenta ? "activada" : "apagada"); }
+            bool genero = g_cfg.mostrarGenero != 0;
+            if (PanelSwitch(S(STR_GENERO), &genero, H)) { g_cfg.mostrarGenero = genero ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("genero en la rueda: %s", g_cfg.mostrarGenero ? "visible" : "oculto"); }
+            bool fIco = g_cfg.fondoIcono != 0;
+            if (PanelSwitch(S(STR_FONDOICONO), &fIco, H)) { g_cfg.fondoIcono = fIco ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); ReloadIcons(); Log("fondo del icono: %s", g_cfg.fondoIcono ? "activado" : "apagado"); }
         }
-    }
-    if (PanelSlider(S(STR_BTN_SIZE), &g_cfg.btnTam, 50, 150, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
-    if (PanelSlider(S(STR_BTN_OPAC), &g_cfg.btnOpac, 30, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
-    // v1.9.60: controles propios del boton de la rueda (tamano, opacidad y
-    // bloqueo de posicion, separados del boton flotante).
-    if (PanelSlider(S(STR_BTN_RUEDA_SIZE), &g_cfg.btnRuedaTam, 50, 200, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
-    if (PanelSlider(S(STR_BTN_RUEDA_OPAC), &g_cfg.btnRuedaOpac, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
-    // v2.0.8: opacidad del engranaje de ajustes (solo sale con el boton flotante oculto).
-    if (PanelSlider(S(STR_ENGRANAJE_OPAC), &g_cfg.engranajeOpac, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
-    {
-        bool bloqR = g_cfg.btnRuedaBloq != 0;
-        if (PanelSwitch(S(STR_BTN_RUEDA_LOCK), &bloqR, H)) { g_cfg.btnRuedaBloq = bloqR ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("boton de la rueda: %s", g_cfg.btnRuedaBloq ? "bloqueado" : "libre"); }
-    }
-    // v1.9.84: el interruptor "Mostrar boton de la rueda" se quito del panel
-    // (Daniel); el boton queda siempre visible. La clave botonRuedaVisible
-    // del .ini sigue funcionando por si se quiere ocultar a mano.
-    {
-        // v2.23: el bloqueo es un interruptor (no un boton con ON/OFF)
-        bool bloq = g_cfg.btnBloq != 0;
-        if (PanelSwitch(S(STR_BTN_LOCK), &bloq, H)) { g_cfg.btnBloq = bloq ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("boton flotante: %s", g_cfg.btnBloq ? "bloqueado" : "libre"); }
-    }
-    {
-        // v2.55: solo los interruptores del boton (los de la rueda estan en
-        // su seccion; el de iconos propios se quito).
-        // v2.56: "Ocultar ventana de emisora" va aqui (la ventana es la
-        // etiqueta junto al boton chiquito, no de la rueda).
-        // v1.9.99: el interruptor "Mostrar boton flotante" vuelve al panel
-        // (Daniel): al ocultarlo, el panel se abre desde el engranaje de la
-        // esquina de la rueda (no como antes, que no habia forma de abrirlo).
-        bool btnVis = g_cfg.botonVisible != 0;
-        if (PanelSwitch(S(STR_BOTONVIS), &btnVis, H)) { g_cfg.botonVisible = btnVis ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("boton flotante: %s", g_cfg.botonVisible ? "visible" : "oculto"); }
-        bool ocNom = g_cfg.ocultarNombre != 0;
-        if (PanelSwitch(S(STR_OCULTARNOMBRE), &ocNom, H)) { g_cfg.ocultarNombre = ocNom ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("ventana de emisora: %s", g_cfg.ocultarNombre ? "oculta" : "visible"); }
-        bool popIco = g_cfg.popupIcono != 0;  // v1.9.73: icono en el aviso de emisora
-        if (PanelSwitch(S(STR_POPUPICONO), &popIco, H)) { g_cfg.popupIcono = popIco ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("aviso de emisora: icono %s", g_cfg.popupIcono ? "visible" : "oculto"); }
-        bool popTxt = g_cfg.popupTexto != 0;  // v1.9.73: texto en el aviso de emisora
-        if (PanelSwitch(S(STR_POPUPTEXTO), &popTxt, H)) { g_cfg.popupTexto = popTxt ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("aviso de emisora: texto %s", g_cfg.popupTexto ? "visible" : "oculto"); }
+        // Vista previa (azul) + Restablecer (oscuro) de la pestana
+        {
+            float bw = (ImGui::GetContentRegionAvail().x - H*0.010f) * 0.5f;
+            if (PanelButtonIcon(S(STR_PREVIEW), H, bw, IC_EYE)) {
+                g_preview = true; g_open = true; g_wheelAnimStart = std::chrono::steady_clock::now(); g_selected = g_current; g_settings = false;
+                PlayClick(false);
+                Log("vista previa de la rueda");
+            }
+            ImGui::SameLine(0, H*0.010f);
+            if (PanelButtonAlt(S(STR_RESET_TAB), H, bw, false)) {
+                g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.blur = 0; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255;
+                g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80;
+                g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.mostrarGenero = 1; g_cfg.fondoIcono = 0;
+                g_pickTarget = -1; g_cfgDirty = false; SaveCfg(); PlayClick(false);
+                Log("rueda: ajustes restablecidos");
+            }
+        }
+    } else if (g_panelTab == 1) {
+        // BOTON (plantilla: tamano, opacidad en reposo, opacidad al tocar,
+        // tamano del boton central, mostrar y bloquear)
+        if (PanelSlider(S(STR_BTN_SIZE), &g_cfg.btnTam, 50, 150, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
+        if (PanelSlider(S(STR_BTN_OPAC), &g_cfg.btnOpac, 30, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
+        if (PanelSlider(S(STR_BTN_OPAC_TOCAR), &g_cfg.btnOpacTocar, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
+        if (PanelSlider(S(STR_BTN_RUEDA_SIZE), &g_cfg.btnRuedaTam, 50, 200, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
+        if (PanelSlider(S(STR_BTN_RUEDA_OPAC), &g_cfg.btnRuedaOpac, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
+        {
+            bool btnVis = g_cfg.botonVisible != 0;
+            if (PanelSwitch(S(STR_BOTONVIS), &btnVis, H)) { g_cfg.botonVisible = btnVis ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("boton flotante: %s", g_cfg.botonVisible ? "visible" : "oculto"); }
+            bool bloq = g_cfg.btnBloq != 0;
+            if (PanelSwitch(S(STR_BTN_LOCK), &bloq, H)) { g_cfg.btnBloq = bloq ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("boton flotante: %s", g_cfg.btnBloq ? "bloqueado" : "libre"); }
+            bool bloqR = g_cfg.btnRuedaBloq != 0;
+            if (PanelSwitch(S(STR_BTN_RUEDA_LOCK), &bloqR, H)) { g_cfg.btnRuedaBloq = bloqR ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("boton de la rueda: %s", g_cfg.btnRuedaBloq ? "bloqueado" : "libre"); }
+        }
+        // Vista previa (azul) + Restablecer (oscuro) de la pestana
+        {
+            float bw = (ImGui::GetContentRegionAvail().x - H*0.010f) * 0.5f;
+            if (PanelButtonIcon(S(STR_PREVIEW), H, bw, IC_EYE)) {
+                g_preview = true; g_open = true; g_wheelAnimStart = std::chrono::steady_clock::now(); g_selected = g_current; g_settings = false;
+                PlayClick(false);
+                Log("vista previa de la rueda");
+            }
+            ImGui::SameLine(0, H*0.010f);
+            if (PanelButtonAlt(S(STR_RESET_TAB), H, bw, false)) {
+                g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnOpacTocar = 100; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100;
+                g_cfg.btnBloq = 0; g_cfg.btnRuedaBloq = 0; g_cfg.botonVisible = 1;
+                g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f;
+                g_cfgDirty = false; SaveCfg(); PlayClick(false);
+                Log("boton: ajustes restablecidos");
+            }
+        }
+    } else if (g_panelTab == 2) {
+        // AVISO (plantilla: icono, texto, tamano, se oculta tras, ocultar ventana)
+        {
+            bool popIco = g_cfg.popupIcono != 0;  // v1.9.73: icono en el aviso de emisora
+            if (PanelSwitch(S(STR_POPUPICONO), &popIco, H)) { g_cfg.popupIcono = popIco ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("aviso de emisora: icono %s", g_cfg.popupIcono ? "visible" : "oculto"); }
+            bool popTxt = g_cfg.popupTexto != 0;  // v1.9.73: texto en el aviso de emisora
+            if (PanelSwitch(S(STR_POPUPTEXTO), &popTxt, H)) { g_cfg.popupTexto = popTxt ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("aviso de emisora: texto %s", g_cfg.popupTexto ? "visible" : "oculto"); }
+        }
         if (PanelSlider(S(STR_POPUPTAM), &g_cfg.popupTam, 50, 200, "%d%%", H, IC_SIZE)) { g_cfgDirty = true; Log("aviso de emisora: tamano %d%%", g_cfg.popupTam); }  // v1.9.74: barra de tamano (vale con y sin AdvancedSettings)
-    }
-    // v2.23: botones en rejilla de 2 columnas con icono (como la imagen)
-    {
-        float bw = (ImGui::GetContentRegionAvail().x - H*0.010f) * 0.5f;
-        if (PanelButtonIcon(S(STR_BTN_RESET_POS), H, bw, IC_RESET)) { g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("posicion del boton restablecida"); }
-        ImGui::SameLine(0, H*0.010f);
-        if (PanelButtonIcon(S(STR_PREVIEW), H, bw, IC_EYE)) {
-            g_preview = true; g_open = true; g_wheelAnimStart = std::chrono::steady_clock::now(); g_selected = g_current; g_settings = false;
-            PlayClick(false);
-            Log("vista previa de la rueda");
+        if (PanelSlider(S(STR_POPUP_DUR), &g_cfg.popupDur, 1, 10, "%ds", H, IC_NONE)) g_cfgDirty = true;  // 2.0.12: segundos que se muestra el aviso
+        {
+            bool ocNom = g_cfg.ocultarNombre != 0;
+            if (PanelSwitch(S(STR_OCULTARNOMBRE), &ocNom, H)) { g_cfg.ocultarNombre = ocNom ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("ventana de emisora: %s", g_cfg.ocultarNombre ? "oculta" : "visible"); }
         }
-    }
-    ImGui::Separator();
-    if (PanelButtonIcon(S(STR_RESET), H, 0.0f, IC_RESET)) {
-        g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255;
-        g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0;
-        g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.engranajeOpac = 100;
-        g_cfgDirty = false; SaveCfg();
-        Log("ajustes restablecidos");
+        // Vista previa (azul) + Restablecer (oscuro) de la pestana
+        {
+            float bw = (ImGui::GetContentRegionAvail().x - H*0.010f) * 0.5f;
+            if (PanelButtonIcon(S(STR_PREVIEW), H, bw, IC_EYE)) {
+                g_preview = true; g_open = true; g_wheelAnimStart = std::chrono::steady_clock::now(); g_selected = g_current; g_settings = false;
+                PlayClick(false);
+                Log("vista previa de la rueda");
+            }
+            ImGui::SameLine(0, H*0.010f);
+            if (PanelButtonAlt(S(STR_RESET_TAB), H, bw, false)) {
+                g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.popupDur = 3; g_cfg.ocultarNombre = 0;
+                g_cfgDirty = false; SaveCfg(); PlayClick(false);
+                Log("aviso: ajustes restablecidos");
+            }
+        }
+    } else {
+        // AVANZADO (plantilla: idioma, opacidad del engranaje, animacion,
+        // bloquear juego, restablecer todo)
+        ImGui::Text("%s", S(STR_LANG));
+        ImGui::SameLine(0, H*0.012f);
+        {
+            int langIdx = g_cfg.idioma;
+            if (ImGui::Combo("##idioma", &langIdx, kLangNames, L_COUNT)) {
+                g_cfg.idioma = langIdx; g_cfgDirty = false; SaveCfg();
+                Log("idioma: %s", kLangCodes[g_cfg.idioma]);
+            }
+        }
+        if (PanelSlider(S(STR_ENGRANAJE_OPAC), &g_cfg.engranajeOpac, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
+        {
+            bool anim = g_cfg.animacion != 0;
+            if (PanelSwitch(S(STR_ANIMACION), &anim, H)) { g_cfg.animacion = anim ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("animacion de la rueda: %s", g_cfg.animacion ? "activada" : "apagada"); }
+            bool bloqJ = g_cfg.bloquearJuego != 0;
+            if (PanelSwitch(S(STR_BLOQUEARJUEGO), &bloqJ, H)) { g_cfg.bloquearJuego = bloqJ ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("bloquear juego con la rueda abierta: %s", g_cfg.bloquearJuego ? "activado" : "apagado"); }
+        }
+        // Restablecer todo... (borde rojo, todo el ancho)
+        if (PanelButtonAlt(S(STR_RESET), H, 0.0f, true)) {
+            g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255;
+            g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0;
+            g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.btnOpacTocar = 100; g_cfg.popupDur = 3;
+            g_pickTarget = -1; g_cfgDirty = false; SaveCfg(); PlayClick(false);
+            Log("ajustes restablecidos");
+        }
     }
     // v2.24: credito al final del contenido (abajo del todo, como el
     // "By Hunter09" del menu de ARCX) - v2.26: cambia con el idioma
@@ -5663,22 +5732,30 @@ static void DrawSettings(float W, float H) {
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (ImGui::GetContentRegionAvail().x - cw) * 0.5f);
         ImGui::TextColored(ImVec4(0.55f, 0.60f, 0.75f, 1.0f), "%s", credit);
     }
-    // v2.23: sin boton Cerrar abajo (se cierra con la X de arriba)
     // guardar al soltar (por si se arrastro el color o un deslizador y no se pulso Cerrar)
     if (g_cfgDirty && io.MouseReleased[0]) { SaveCfg(); g_cfgDirty = false; }
-    ImGui::Dummy(ImVec2(0, H*0.035f));  // v2.18: espacio para la esquina de redimensionado (el grip se dibuja en primer plano, en la esquina de la ventana)
+    ImGui::Dummy(ImVec2(0, H*0.035f));  // espacio abajo
     // borde en degradado azul alrededor de toda la ventana
     ImDrawList* fg = ImGui::GetForegroundDrawList();
     AddGradientBorder(fg, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), H*0.015f, H*0.004f, PanelGradL(), PanelGradR());
-    // v2.22: cabecera fija en primer plano (titulo + subtitulo + X, como ARCX):
+    // v2.22: cabecera fija en primer plano (titulo + pestanas + X, como ARCX):
     // no se desplaza con el contenido; el contenido se desliza por debajo
-    // v2.23: fondo opaco de la cabecera (tapa el contenido que se desplaza
-    // por debajo; sin esto las funciones se veian detras del titulo)
     fg->AddRectFilled(ImVec2(wp.x, wp.y), ImVec2(wp.x + ws.x, wp.y + headerH), IM_COL32(5, 13, 33, 255), H*0.015f, ImDrawFlags_RoundCornersTop);
-    fg->AddText(ImVec2(wp.x + pad + (titleW - ts.x) * 0.5f, titleY), ImGui::GetColorU32(titleCol), title);
-    fg->AddRectFilledMultiColor(ImVec2(wp.x + pad, gradY), ImVec2(wp.x + ws.x - pad, gradY + H*0.003f), IM_COL32(20, 110, 255, 255), IM_COL32(10, 200, 255, 255), IM_COL32(10, 200, 255, 255), IM_COL32(20, 110, 255, 255));
-    fg->AddText(ImVec2(wp.x + pad, subY), ImGui::GetColorU32(subCol), S(STR_HINT));
-    fg->AddLine(ImVec2(wp.x + pad, subY + ImGui::GetTextLineHeight() + H*0.006f), ImVec2(wp.x + ws.x - pad, subY + ImGui::GetTextLineHeight() + H*0.006f), ImGui::GetColorU32(ImVec4(0.10f, 0.45f, 1.0f, 0.5f)), H*0.0015f);
+    fg->AddText(ImVec2(wp.x + pad, titleY), ImGui::GetColorU32(titleCol), title);
+    // pestanas (la activa en blanco con subrayado azul, las demas en gris)
+    {
+        const char* tabLbl[4] = { S(STR_TAB_RUEDA), S(STR_TAB_BOTON), S(STR_TAB_AVISO), S(STR_TAB_AVANZADO) };
+        float tabW = (ws.x - 2.0f * pad) / 4.0f;
+        for (int i = 0; i < 4; i++) {
+            ImVec2 t0(wp.x + pad + i * tabW, tabBarY);
+            ImVec2 tc = ImGui::CalcTextSize(tabLbl[i]);
+            ImVec2 tp(t0.x + (tabW - tc.x) * 0.5f, tabBarY + H*0.002f);
+            bool act = (g_panelTab == i);
+            fg->AddText(tp, ImGui::GetColorU32(act ? ImVec4(1, 1, 1, 1) : ImVec4(0.55f, 0.60f, 0.75f, 1.0f)), tabLbl[i]);
+            if (act) fg->AddRectFilled(ImVec2(t0.x + H*0.008f, tabBarY + tabH - H*0.004f), ImVec2(t0.x + tabW - H*0.008f, tabBarY + tabH), IM_COL32(20, 110, 255, 255), H*0.002f);
+        }
+        fg->AddLine(ImVec2(wp.x + pad, tabBarY + tabH), ImVec2(wp.x + ws.x - pad, tabBarY + tabH), ImGui::GetColorU32(ImVec4(0.10f, 0.45f, 1.0f, 0.5f)), H*0.0015f);
+    }
     // X de cerrar (circulo oscuro con anillo azul y X blanca, como ARCX)
     {
         bool xAct = xPressed && io.MouseDown[0];
@@ -5686,32 +5763,6 @@ static void DrawSettings(float W, float H) {
         fg->AddCircle(xc, xr, IM_COL32(20, 110, 255, 255), 32, H*0.003f);
         fg->AddLine(ImVec2(xc.x - xr * 0.34f, xc.y - xr * 0.34f), ImVec2(xc.x + xr * 0.34f, xc.y + xr * 0.34f), IM_COL32(255, 255, 255, 255), H*0.003f);
         fg->AddLine(ImVec2(xc.x + xr * 0.34f, xc.y - xr * 0.34f), ImVec2(xc.x - xr * 0.34f, xc.y + xr * 0.34f), IM_COL32(255, 255, 255, 255), H*0.003f);
-    }
-    // v2.18: esquina de redimensionado en la esquina de la ventana (como en ARCX):
-    // se dibuja en primer plano y se arrastra a mano para que nunca se pierda
-    // al hacer scroll (el alto es ajustable y el contenido puede ser mas alto
-    // que el panel). Cambia el ancho Y el alto (la v2.17 solo cambiaba el ancho).
-    {
-        float gripS = H * 0.035f;
-        ImVec2 gp(wp.x + ws.x - gripS, wp.y + ws.y - gripS);
-        if (!panelResizing && io.MouseClicked[0] && io.MousePos.x >= gp.x && io.MousePos.x <= gp.x + gripS && io.MousePos.y >= gp.y && io.MousePos.y <= gp.y + gripS) {
-            panelResizing = true;
-            gripOff = ImVec2(wp.x + ws.x - io.MousePos.x, wp.y + ws.y - io.MousePos.y);
-        }
-        if (panelResizing) {
-            if (io.MouseDown[0]) {
-                g_cfg.panelAncho = Clampf((io.MousePos.x + gripOff.x - wp.x) / W, 0.36f, 0.70f);
-                g_cfg.panelAlto = Clampf((io.MousePos.y + gripOff.y - wp.y) / H, 0.30f, 0.95f);
-            } else {
-                panelResizing = false; SaveCfg(); Log("panel: ancho=%.2f alto=%.2f", g_cfg.panelAncho, g_cfg.panelAlto);
-            }
-        }
-        const ImU32 gc = panelResizing ? IM_COL32(10, 200, 255, 255) : IM_COL32(190, 192, 205, 200);
-        const float e = gripS * 0.82f;
-        for (int k = 0; k < 3; k++) {
-            const float o = e * (0.30f + 0.28f * (float)k);
-            fg->AddLine(ImVec2(gp.x + gripS - H*0.006f, gp.y + gripS - o), ImVec2(gp.x + gripS - o, gp.y + gripS - H*0.006f), gc, H*0.003f);
-        }
     }
     // v2.21: "Desliza para ver mas" (como ARCX) - si el contenido no cabe y
     // queda mas abajo, se avisa en la parte inferior del panel (solo arriba;
@@ -5887,6 +5938,22 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
     bool wasPaused = g_paused;
     g_paused = MenuActive() || (g_userPause && *g_userPause) || (g_codePause && *g_codePause) || fe;
     if (g_paused != wasPaused) { Log("menu de pausa: %s (byte=%d user=%d code=%d frontEnd=%d)", g_paused ? "abierto (UI oculta)" : "cerrado", MenuActive() ? 1 : 0, (g_userPause && *g_userPause) ? 1 : 0, (g_codePause && *g_codePause) ? 1 : 0, fe ? 1 : 0); if (g_menuCheck == 0) g_menuCheck = 1; }  // v2.4: el byte cambio: el offset es valido
+    // 2.0.12: al pausar se cierra TODO (rueda, vista previa, panel, lista).
+    // Antes solo se ocultaban (no se dibujaban) pero el estado quedaba
+    // abierto: la camara lenta se seguia forzando a 0.3 en cada cuadro y
+    // el menu de pausa iba lento / sus botones no respondian (Daniel
+    // 2026-12-01: "se bloquea y no hacen que no funcionen bien los
+    // botones"). Al cerrar, la ralentizacion se restaura sola en el
+    // bloque de abajo (g_open y g_wheelClosing en false) y al reanudar
+    // el mod vuelve limpio (solo los botones). El panel guarda los
+    // ajustes al cerrarse, como con la X.
+    if (g_paused && !wasPaused) {
+        if (g_settings) { g_settings = false; g_cfgDirty = false; SaveCfg(); Log("pausa: panel cerrado (ajustes guardados)"); }
+        if (g_open || g_preview || g_trackList) Log("pausa: rueda/lista cerradas");
+        g_open = false; g_preview = false; g_trackList = false; g_wheelClosing = false;
+        g_btnDrag = false; g_wheelBtnDown = false; g_wheelTouch = false;
+        g_trackBtn = 0; g_listBtnTap = false; g_wheelCenterTap = false;
+    }
     // v2.7: ralentizacion estilo GTA V - la v2.6 solo escribia los valores al
     // abrir/cerrar y el juego los borraba en el siguiente frame (el log decia
     // "activada" pero no se veia nada). Ahora se escriben EN CADA FRAME
@@ -6205,13 +6272,13 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
         if (!firstSeen && !g_advSettings) g_advSettings = (dlopen("libAdvancedSettings.SA64.so", RTLD_NOLOAD | RTLD_NOW) != nullptr);
         if (!firstSeen && g_current >= 1 && g_current <= 13 && (g_cfg.popupIcono || g_cfg.popupTexto) && !g_cfg.ocultarNombre) {
             if (g_open) g_popupPending = true;
-            else g_popupUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(2500);
+            else g_popupUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(g_cfg.popupDur * 1000);  // 2.0.12: duracion configurable (antes 2500 ms fijos)
         }
     }
     if (g_popupPending && !g_open) {  // v1.9.80: rueda cerrada -> armar el aviso pendiente
         g_popupPending = false;
         if (g_current >= 1 && g_current <= 13 && (g_cfg.popupIcono || g_cfg.popupTexto) && !g_cfg.ocultarNombre)
-            g_popupUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(2500);
+            g_popupUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(g_cfg.popupDur * 1000);  // 2.0.12: duracion configurable
     }
     // v1.9.63: boton nativo de la rueda (widget del juego via SAUtils):
     // se crea/mueve/muestra aqui, antes de decidir que dibujar, para que
