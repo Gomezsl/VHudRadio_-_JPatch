@@ -1482,6 +1482,7 @@ static void PillMarkChange() {
     g_logoPulseStart = now;
     g_pillAnimInit = true;
 }
+static int MixCurrentIdx();  // 2.0.21: se define en el bloque Mixtape (mas abajo); PillTick lo usa antes
 // Detecta un cambio de emisora o de cancion y reinicia la pastilla. Se
 // llama al empezar a dibujar el boton flotante (GL e ImGui).
 static void PillTick() {
@@ -2451,6 +2452,10 @@ static const char kWheelIconB64[] =
     "BfT/ARHK4jZPsuvzAAAAAElFTkSuQmCC";
 static GLuint g_texWheel = 0;  // textura GL del icono del boton de la rueda
 static GLuint g_texGear = 0;   // v1.9.102: textura GL del engranaje de ajustes (PNG de Daniel)
+static GLuint g_texGlyphGoTo = 0;   // 2.0.21: glifo ir-a-la-actual (lista)
+static GLuint g_texGlyphNext = 0;   // 2.0.21: glifo siguiente (pastilla y rueda)
+static GLuint g_texGlyphLock = 0;   // 2.0.21: glifo candado (boton bloqueado)
+static GLuint g_texGlyphMusic = 0;  // 2.0.21: glifo nota musical (sin logo de emisora)
 // v1.9.102: engranaje de ajustes (PNG de Daniel, 128x128 con transparencia).
 static const char kGearIconB64[] =
     "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAABgWklEQVR42u19d3wVVdr/95wzc/u9aaRREhJCCKGXANICUkRRXEuw"
@@ -2784,6 +2789,106 @@ static const char kGearIconB64[] =
     "T77barXK+G5XFEVmZGQECgoKXr/yyivPklJa/2+3nyTzYLPZcOWVV44pKip6q3v37iumTZv2F0IITubAyPYaasaMGVRKmTxixIgF"
     "Ho9H5ubm7h4/fvzDTzzxRJ9DbLtyon2Rk3H8P4Y+gOX7EfMjAAAAAElFTkSuQmCC";
 
+// 2.0.21: glifos del kit de Daniel (SVG rasterizados a PNG 128x128,
+// blancos sobre transparente) para el boton flotante y la lista.
+static const char kGlyphGoToB64[] =
+    "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAADTUlE"
+    "QVR4nO3dP05UURTH8XMhEzfAAihpLFkCOwCCxobOtVCyCajUwhXYsgBKG0uSMSHRRIM/C85LTESZ"
+    "d9/9896c7yexmbx3750530xmYjKYAQAAAAAAAAAAAAAAAAAAYPFS7wP0IGnPzM7M7NAfujGz65TS"
+    "Xb9ToQlJp5LW+tta0mnv86EiSeeSHp4Y/uBB0nnvc6KCDYZPBNtqxPCJYNtkDJ8ItsWE4Q9+SXrb"
+    "+3kgQ4HhE8FSFRw+ESxNheEP+EwwdxWHP+CdYK4aDJ8I5qrh8IlgbjoMf8Bngt46Dn/AO0EvMxj+"
+    "gAha03yGPyCCVjS/4Q+IoDZNG/6XStf+iQ+GtWja8D9KejPi+teS3mXuxTtBaZo+/BeSTkbccyJp"
+    "JSLoTwWG7+uMCsDvIYKeVGj4vtboAPw+IuhBBYfv62UF4PcSQUsqPHxfMzsAv58IWlCF4fu6kwLw"
+    "NYigJlUavq89OQBfhwhqUMXh+/pFAvC1iKAkVR6+71EsAF+PCEpQg+H7PkUD8DWJYAo1Gr7vVTwA"
+    "X5cIcqjh8H2/KgH42kQwhhoP3/esFoCvTwSb0LThv5e0yty3agC+x8rPmGP7/ytZ0pE6DN/3rh6A"
+    "7zM1gqPcvXPstNpIUjKzy8w9P5jZaUrpZ9lTlednPLXHM4+1Y2aX/lo10SwAM3tpZgcZ9y1m+IOJ"
+    "ERzY42vVRMsA9jPuWdzwBxMj2C97mn9rGcDXkdcvdviDCRGMfa2ytQzgxszuN7x28cMfZERwb4+v"
+    "VRPNAkgpfTeziw0u3ZrhD0ZGcOGv1faRtCvp6j9fg66mfNV7Zu8mXwOfOcNqg+e/W2Pv2ZCUJL2S"
+    "9EnSN//3yR+r9vVnDgH4Obo8//DmEsDctPwQiBkigOAIIDgCCI4AgiOA4AggOAIIjgCCI4DgCCA4"
+    "AgiOAIIjgOAIIDgCCI4AgiOA4AggOAIIjgCCI4DgCCA4AgiOAIIjgOAIIDgCCI4AgiOA4AggOAII"
+    "jgCCI4DgCCA4AgguUgA/Kl27aJEC+FzpWiyB/z7f7QY/EXfL7/VtKT3/Byua/8EGNCbpWNL6ieGv"
+    "JR33Pl9rId/qJO2Z2ZmZHfpDN2Z2nVK663cqAAAAAAAAAAAAAAAAAAAAINNvO7TA/AwZ+h4AAAAA"
+    "SUVORK5CYII=";
+
+static const char kGlyphNextB64[] =
+    "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA/wD/AP+gvaeTAAADdUlE"
+    "QVR4nO3dv2oUURTH8d8VK/88QBIxFj6ApjWgELD2GcRCwV4fwQcQfItgLUmhYhtIYWeRiGifiF3y"
+    "s3BGJzGbzMzOzN177/fTbWDZc2bP+e0s2Z2VAAAAAAAAAAAAAAAAAAAAAAAAAKQnxHpg28uS1qqb"
+    "OyGE77FqiaHY/m2v2N60feR/jqq/rcaub2wX9L8Su75R2V62ve/ZDmw/tR0tmcbUov/9KhnyVE15"
+    "G1u2b8Wud2gt+9+MXecobC/ZPm45AHZmadCh/2PbS1PVdWmqB5J0V91OOq9LeiPpg+3b45Q0qbb9"
+    "B0l3Rq7lrykH4GrP+61L2rX9wvaU9Q6tS//XRqvilFQO6BVJryS9zyQNFkYqA1DLJQ0WRooHkTQY"
+    "UIoDUFuXtJPTO4UYUh4AKb93CpNLfQBqnBv0lNPB4tygh5wGoEYadJDrAarT4J0z/J/CkHIdgNqG"
+    "pM+kwWwlHBTODc5RwgDUODc4Q2kHgjQ4pbQBqJEGlZKbJw1U9gDUik6D4hqeodg0YABOKi4Nimiy"
+    "o6LSgAGYrYg0yLaxgWSfBgxAO9mmQVbNjCzLNGAAussqDZJvIJJs0oABmE/yaZBk0Qum+emjG7GL"
+    "6YoBGM6GpE9O7Pv9DMCwbkp6HbuILhiA4T2a8vv982IAhjfp9/vnxQCMw7ELaIsBGJ4l7cYuoi0G"
+    "YHhvQwg/YhfRFgMwrK+SnscuogsGYDjbku6ldsVPBmB+vyS9lPQwhPAtdjFdXY5dQOI+SnocQvgS"
+    "u5C+SIB+6q1/kPKTL5EAfSS/9U0kQHvZbH0TCdBOVlvfRAKcL8utbyIBZst265tIgP9lv/VNJMBJ"
+    "RWx9EwnwR1Fb30QCFLj1TSUnQLFb31RqAhS99U2lJQBbf0pJCcDWn6GEBGDrz5F7AmxLehJC2Itd"
+    "yKLKNQGan9LZi1zLQssxAXit7yCnBOC1vodcEoCt7yn1BDiU9EzSfZ78flJOALZ+ACkmAK/1A0ot"
+    "Adj6gaWSAGz9SKZMgJ8975fL1nfp/3C0KmKxvWT72O0d5PTD0B36P07pEjOd2N5s+eRvOcMffGzZ"
+    "/2bsOkdje9n2/jnNZ7X1p7Xof9+JXWauM9sr1SYcNRo/qv62Gru+sV3Q/8rU9UTbtGrS16qbO6ld"
+    "WGFepfcPAAAAAAAAAAAAAAAAAAAAAAAAYB6/AZdooZdnFaU6AAAAAElFTkSuQmCC";
+
+static const char kGlyphLockB64[] =
+    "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"
+    "rdB4asUAAAAASUVORK5CYII=";
+
+static const char kGlyphMusicB64[] =
+    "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";
+
 static bool g_texTried = false;
 // v2.29: decodifica base64 (los PNG incrustados vienen en base64)
 static int B64Val(char c) {
@@ -3060,6 +3165,18 @@ static void LoadRadioTextures() {
         std::vector<unsigned char> raw = B64Decode(kGearIconB64);
         if (!raw.empty()) g_texGear = LoadPngFromMemory(raw.data(), raw.size(), false, false);
         Log("  engranaje: %s", g_texGear ? "ok (textura incrustada)" : "FALTA (se dibuja a mano)");
+    }
+    // 2.0.21: glifos del kit (SVG de Daniel rasterizados a PNG).
+    {
+        std::vector<unsigned char> raw = B64Decode(kGlyphGoToB64);
+        if (!raw.empty()) g_texGlyphGoTo = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        raw = B64Decode(kGlyphNextB64);
+        if (!raw.empty()) g_texGlyphNext = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        raw = B64Decode(kGlyphLockB64);
+        if (!raw.empty()) g_texGlyphLock = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        raw = B64Decode(kGlyphMusicB64);
+        if (!raw.empty()) g_texGlyphMusic = LoadPngFromMemory(raw.data(), raw.size(), false, false);
+        Log("  glifos: ir=%s sig=%s cand=%s nota=%s", g_texGlyphGoTo ? "ok" : "FALTA", g_texGlyphNext ? "ok" : "FALTA", g_texGlyphLock ? "ok" : "FALTA", g_texGlyphMusic ? "ok" : "FALTA");
     }
 }
 // v2.55: recargar iconos (al cambiar el interruptor de fondo de color):
@@ -4449,12 +4566,12 @@ static bool DrawButtonGL(float W, float H) {
     }
     float bsP = bs * pulseF;  // logo con pulso
     ImVec2 bpP(bp.x + (bs - bsP) * 0.5f + shakeX, bp.y + (bs - bsP) * 0.5f);
-    std::vector<GLBtnVert> vBg, vTxt, vIco, vTrk, vWheel;  // v1.3: vTrk = nombre de la cancion (se dibuja con tijera); v1.9.54: vWheel = icono del boton de la rueda
+    std::vector<GLBtnVert> vBg, vTxt, vIco, vTrk, vWheel, vGlyphNext, vGlyphMusic;  // v1.3: vTrk = nombre de la cancion (se dibuja con tijera); v1.9.54: vWheel = icono del boton de la rueda; 2.0.21: vGlyphNext/vGlyphMusic = glifos del kit (cada uno con su textura)
     // v1.9.60 (optimizar): reservar capacidad para no realocar los vectores
     // varias veces por cuadro al ir anadiendo vertices; y la geometria del
     // boton de la rueda se calcula UNA vez aqui (antes se calculaba 2 veces
     // por cuadro: disco/icono y contorno).
-    vBg.reserve(256); vTxt.reserve(64); vIco.reserve(12); vTrk.reserve(64); vWheel.reserve(12);
+    vBg.reserve(256); vTxt.reserve(64); vIco.reserve(12); vTrk.reserve(64); vWheel.reserve(12); vGlyphNext.reserve(6); vGlyphMusic.reserve(6);
     ImVec2 wp; float ws;
     WheelBtnGeom(W, H, wp, ws);
     float trkSubY = 0;  // v1.3: Y de la linea de la cancion (para la tijera)
@@ -4603,6 +4720,9 @@ static bool DrawButtonGL(float W, float H) {
         // el camino ImGui; el boton que se ve en el juego es este camino GL.)
         float fi = (g_cfg.iconosColor && g_cfg.fondoIcono) ? bsP * 0.15f : 0.0f;
         quadTo(vIco, bpP.x + fi, bpP.y + fi, bpP.x + bsP - fi, bpP.y + bsP - fi, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, logoA);
+    } else if (g_texGlyphMusic) {  // 2.0.21: sin logo, nota musical del kit sobre el disco
+        float ms = bsP * 0.55f;
+        quadTo(vGlyphMusic, bpP.x + (bsP - ms) * 0.5f, bpP.y + (bsP - ms) * 0.5f, bpP.x + (bsP + ms) * 0.5f, bpP.y + (bsP + ms) * 0.5f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, logoA);
     }
     // v1.9.54: boton propio de la rueda (encima del flotante): disco negro +
     // icono de rueda incrustado (si no cargo, el icono de la emisora).
@@ -4625,9 +4745,14 @@ static bool DrawButtonGL(float W, float H) {
         ImVec2 an = g_lblNextC;
         float ar = g_lblArrowR;
         float tr = ar * 0.68f;
-        vBg.push_back({an.x + tr*0.4f, an.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
-        vBg.push_back({an.x + tr*0.4f, an.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
-        vBg.push_back({an.x - tr*0.6f, an.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
+        if (g_texGlyphNext) {  // 2.0.21: glifo next.svg del kit
+            float gs = tr * 2.0f;
+            quadTo(vGlyphNext, an.x - gs * 0.5f, an.y - gs * 0.5f, an.x + gs * 0.5f, an.y + gs * 0.5f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f);
+        } else {
+            vBg.push_back({an.x + tr*0.4f, an.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
+            vBg.push_back({an.x + tr*0.4f, an.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
+            vBg.push_back({an.x - tr*0.6f, an.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
+        }
     }
     // v1.9.73: aviso de emisora (icono + nombre) en el camino GL (cuando
     // solo esta el boton, el cuadro ImGui no corre). El icono va en vIco
@@ -4709,6 +4834,8 @@ static bool DrawButtonGL(float W, float H) {
         glDisable(GL_SCISSOR_TEST);
     }
     drawVerts(vIco, it ? it : g_glBtnWhite);
+    if (!vGlyphNext.empty()) drawVerts(vGlyphNext, g_texGlyphNext);  // 2.0.21: glifo > del kit
+    if (!vGlyphMusic.empty()) drawVerts(vGlyphMusic, g_texGlyphMusic);  // 2.0.21: nota musical del kit
     if (!vWheel.empty()) drawVerts(vWheel, g_texWheel ? g_texWheel : (it ? it : g_glBtnWhite));  // v1.9.54: icono del boton de la rueda
     // 2.0.21: circulo blanco de 3 px alrededor del icono (kit UI), con
     // pulso (bpP/bsP) y opacidad logoA. El anillo del boton > (2 px) va
@@ -5109,6 +5236,7 @@ static void GearGeom(float W, float H, float& cx, float& cy, float& r) {
     cy = H * 0.065f;
 }
 
+static std::string TruncEllipsis(ImFont* font, float size, const char* txt, float maxW);  // 2.0.21: se define antes de DrawTrackList; drawFloatBtn lo usa antes
 static void DrawWheel(float W, float H) {
     ImDrawList* dl = ImGui::GetForegroundDrawList();
     ImFont* font = g_fontTitle ? g_fontTitle : ImGui::GetFont();
@@ -5215,7 +5343,7 @@ static void DrawWheel(float W, float H) {
                     }
                 }
             }
-            { GLuint it = IconTex(g_current); if (it) { dl->AddCircleFilled(ImVec2(bpP.x + bsP/2, bpP.y + bsP/2), bsP/2, IM_COL32(10, 10, 15, (int)(255.0f * logoA))); if (g_cfg.iconosColor && g_cfg.fondoIcono) { float fi = bsP * 0.15f; dl->AddImage((ImTextureID)(uintptr_t)it, ImVec2(bpP.x + fi, bpP.y + fi), ImVec2(bpP.x + bsP - fi, bpP.y + bsP - fi), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(255.0f * logoA))); } else dl->AddImageRounded((ImTextureID)(uintptr_t)it, bpP, ImVec2(bpP.x + bsP, bpP.y + bsP), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(255.0f * logoA)), bsP/2); } else dl->AddCircleFilled(ImVec2(bpP.x + bsP/2, bpP.y + bsP/2), bsP/2, IM_COL32(30,30,40,(int)(220.0f * logoA))); }
+            { GLuint it = IconTex(g_current); if (it) { dl->AddCircleFilled(ImVec2(bpP.x + bsP/2, bpP.y + bsP/2), bsP/2, IM_COL32(10, 10, 15, (int)(255.0f * logoA))); if (g_cfg.iconosColor && g_cfg.fondoIcono) { float fi = bsP * 0.15f; dl->AddImage((ImTextureID)(uintptr_t)it, ImVec2(bpP.x + fi, bpP.y + fi), ImVec2(bpP.x + bsP - fi, bpP.y + bsP - fi), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(255.0f * logoA))); } else dl->AddImageRounded((ImTextureID)(uintptr_t)it, bpP, ImVec2(bpP.x + bsP, bpP.y + bsP), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(255.0f * logoA)), bsP/2); } else { dl->AddCircleFilled(ImVec2(bpP.x + bsP/2, bpP.y + bsP/2), bsP/2, IM_COL32(30,30,40,(int)(220.0f * logoA))); if (g_texGlyphMusic) { float ms = bsP * 0.55f; dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphMusic, ImVec2(bpP.x + (bsP - ms) * 0.5f, bpP.y + (bsP - ms) * 0.5f), ImVec2(bpP.x + (bsP + ms) * 0.5f, bpP.y + (bsP + ms) * 0.5f), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(220.0f * logoA))); } } }
             dl->AddCircle(ImVec2(bpP.x + bsP/2, bpP.y + bsP/2), bsP/2, IM_COL32(255,255,255,(int)(200.0f * logoA)), 0, 3.0f);
             // 2.0.21: boton circular > de la 12 (anillo blanco 2 px + triangulo).
             if (g_lblArrows && pillOp > 0.01f) {
@@ -5223,14 +5351,24 @@ static void DrawWheel(float W, float H) {
                 float ar = g_lblArrowR;
                 dl->AddCircle(an, ar, IM_COL32(255,255,255,(int)(200.0f * pillOp)), 0, 2.0f);
                 float tr = ar * 0.68f;
-                dl->AddTriangleFilled(ImVec2(an.x + tr*0.4f, an.y - tr), ImVec2(an.x + tr*0.4f, an.y + tr), ImVec2(an.x - tr*0.6f, an.y), IM_COL32(255,255,255,(int)(230.0f * pillOp)));
+                if (g_texGlyphNext) {  // 2.0.21: glifo next.svg del kit
+                    float gs = tr * 2.0f;
+                    dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphNext, ImVec2(an.x - gs * 0.5f, an.y - gs * 0.5f), ImVec2(an.x + gs * 0.5f, an.y + gs * 0.5f), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(230.0f * pillOp)));
+                } else {
+                    dl->AddTriangleFilled(ImVec2(an.x + tr*0.4f, an.y - tr), ImVec2(an.x + tr*0.4f, an.y + tr), ImVec2(an.x - tr*0.6f, an.y), IM_COL32(255,255,255,(int)(230.0f * pillOp)));
+                }
             }
             // 2.0.21: candado si esta bloqueado y se intento mover (1 s).
             if (showLock) {
                 float lcX = bpP.x + bsP * 0.5f, lcY = bpP.y - H * 0.012f;
                 float lw2 = H * 0.012f, lh2 = H * 0.014f;
-                dl->AddCircle(ImVec2(lcX, lcY - lh2 * 0.4f), lw2 * 0.45f, IM_COL32(255,255,255,230), 16, 2.0f);
-                dl->AddRectFilled(ImVec2(lcX - lw2 * 0.5f, lcY - lh2 * 0.4f), ImVec2(lcX + lw2 * 0.5f, lcY + lh2 * 0.6f), IM_COL32(255,255,255,230), H * 0.004f);
+                if (g_texGlyphLock) {  // 2.0.21: glifo lock.svg del kit
+                    float ls = lh2 * 1.6f;
+                    dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphLock, ImVec2(lcX - ls * 0.5f, lcY - ls), ImVec2(lcX + ls * 0.5f, lcY), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 230));
+                } else {
+                    dl->AddCircle(ImVec2(lcX, lcY - lh2 * 0.4f), lw2 * 0.45f, IM_COL32(255,255,255,230), 16, 2.0f);
+                    dl->AddRectFilled(ImVec2(lcX - lw2 * 0.5f, lcY - lh2 * 0.4f), ImVec2(lcX + lw2 * 0.5f, lcY + lh2 * 0.6f), IM_COL32(255,255,255,230), H * 0.004f);
+                }
             }
         }
 
@@ -6084,6 +6222,7 @@ static void DrawTrackList(float W, float H) {
     // Ir a la actual: centra la fila que suena (si el buscador la oculta, el boton limpia la busqueda)
     if (s_gotoCur) {
         s_gotoCur = false;
+        listScrollVel = 0.0f;  // 2.0.21: matar la inercia, si no la velocidad residual vuelve a alejar la lista
         int pos = -1;
         for (int i = 0; i < (int)vis.size(); i++) if (vis[i] == cur) { pos = i; break; }
         if (pos >= 0) {
@@ -6191,19 +6330,30 @@ static void DrawTrackList(float W, float H) {
         if (g_fontUI) ImGui::PushFont(g_fontUI);
         const char* gt = S(STR_TL_GOTO);
         ImVec2 gtSz = ImGui::CalcTextSize(gt);
-        float gW = gtSz.x + H * 0.028f + H * 0.016f;
-        float gH = H * 0.044f;
+        float gIco = H * 0.020f;  // 2.0.21: glifo go-to-current.svg del kit
+        float gW = gIco + H * 0.006f + gtSz.x + H * 0.028f;
+        float gH = fmaxf(H * 0.044f, 44.0f);  // 2.0.21: area tactil minima 44 px (kit de Daniel)
         ImGui::SetNextWindowPos(ImVec2(wp.x + ws.x - H * 0.016f - gW, wp.y + ws.y - footH - H * 0.012f - gH), ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(gW, gH), ImGuiCond_Always);
         ImGui::Begin("##vhudgoto", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
-        char gLabel[64];
-        snprintf(gLabel, sizeof gLabel, "↑ %s", gt);
-        if (ImGui::Button(gLabel, ImVec2(gW, gH))) {
+        ImVec2 bPos = ImGui::GetCursorScreenPos();
+        if (ImGui::Button("##gotoBtn", ImVec2(gW, gH))) {
             bool inVis = false;
             for (int v : vis) if (v == cur) { inVis = true; break; }
             if (!inVis) s_search[0] = '\0';
             s_gotoCur = true;
             Log("lista: ir a la actual (cancion %d)", cur + 1);
+        }
+        // Contenido del boton: glifo del kit + texto, centrados (sin glifo, solo texto).
+        {
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            float contentW = (g_texGlyphGoTo ? gIco + H * 0.006f : 0.0f) + gtSz.x;
+            float cx = bPos.x + (gW - contentW) * 0.5f;
+            if (g_texGlyphGoTo) {
+                dl->AddImage((ImTextureID)(uintptr_t)g_texGlyphGoTo, ImVec2(cx, bPos.y + (gH - gIco) * 0.5f), ImVec2(cx + gIco, bPos.y + (gH + gIco) * 0.5f), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, 255));
+                cx += gIco + H * 0.006f;
+            }
+            dl->AddText(ImVec2(cx, bPos.y + (gH - gtSz.y) * 0.5f), IM_COL32(255, 255, 255, 255), gt);
         }
         ImGui::End();
         if (g_fontUI) ImGui::PopFont();
