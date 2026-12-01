@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.20-beta: centro de la rueda centrado verticalmente (antes colgaba ~0.05-0.07H y tocaba las emisoras de abajo) + menu de lista redisenado (buscador, contador actual/total, ecualizador, boton Ir a la actual). 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.21-beta: boton flotante redisenado (pastilla #080E20 con barra de acento, logo #0A0A0F borde 3 px, ocultar a los 3 s, entrada desde abajo + pulso, titulo/artista separados en la 12, boton > circular 44/40 px, compacto tras 3 s, temblor + candado al bloquear) + boton Ir a la actual arreglado (ventana propia, 44 px, solo si te alejas) y recorte con … en la lista. 2.0.20-beta: centro de la rueda centrado verticalmente (antes colgaba ~0.05-0.07H y tocaba las emisoras de abajo) + menu de lista redisenado (buscador, contador actual/total, ecualizador, boton Ir a la actual). 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.20-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.21-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.20-beta"
+#define VHUDRADIO_VERSION "2.0.21-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1419,8 +1419,85 @@ static bool g_wheelClosing = false;  // v1.9.55: la rueda se esta cerrando con a
 static std::chrono::steady_clock::time_point g_wheelCloseStart = std::chrono::steady_clock::now();  // v1.9.55: cuando empezo a cerrarse
 static bool g_btnPending = false;  // v2.1: un toque al boton flotante esperando (siguiente estacion si no hay segundo toque)
 static std::chrono::steady_clock::time_point g_btnPendingAt;
+// 2.0.21: estado del boton flotante redisenado (plantilla de Daniel + kit UI).
+// La pastilla (aviso) se oculta a los 3 s (design tokens: ocultar_aviso_s=3):
+// en la 12 pasa a compacto (48 px, una linea, 50%); en las demas desaparece
+// y queda solo el logo al 50%. Al cambiar de emisora/cancion o al tocar la
+// pastilla, vuelve a completo (100%). La animacion de entrada dura 0.25 s
+// (la pastilla entra desde abajo y se desvanece al entrar) y el pulso del
+// logo 150 ms (design tokens: pulso_toque_ms=150).
+static std::chrono::steady_clock::time_point g_pillLastChange = std::chrono::steady_clock::now();
+static std::chrono::steady_clock::time_point g_pillAnimStart = std::chrono::steady_clock::now();
+static std::chrono::steady_clock::time_point g_logoPulseStart = std::chrono::steady_clock::now();
+static bool g_pillAnimInit = false;
+static std::chrono::steady_clock::time_point g_lockShakeStart = std::chrono::steady_clock::now();
+static bool g_lockShakeInit = false;
+// Color de acento de la emisora (barra izquierda de la pastilla): K-Rose
+// verde y User tracks cian (fijos, piezas.md); el resto usa el color del
+// anillo elegido por Daniel.
+static ImU32 StationAccentCol(int st, int alpha) {
+    if (st == 2) return IM_COL32(43, 217, 106, alpha);   // K-Rose #2BD96A
+    if (st == 12) return IM_COL32(31, 210, 255, alpha);  // User tracks #1FD2FF
+    return IM_COL32(g_cfg.ringR, g_cfg.ringG, g_cfg.ringB, alpha);
+}
+// 0..1: cuanto se ve la pastilla (1 = completa). A los 3 s del ultimo cambio
+// se desvanece en 0.3 s: en la 12 queda en 0.5 (compacto), en las demas en 0.
+static float PillAlphaF() {
+    if (!g_pillAnimInit) return 1.0f;
+    float dt = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_pillLastChange).count();
+    float target = (g_current == 12) ? 0.5f : 0.0f;
+    if (dt < 3.0f) return 1.0f;
+    if (dt >= 3.3f) return target;
+    float t = (dt - 3.0f) / 0.3f;
+    return 1.0f + (target - 1.0f) * t;
+}
+// true si la pastilla de la 12 esta en compacto (mas de 3 s sin cambio).
+static bool PillCompact() {
+    if (g_current != 12) return false;
+    if (!g_pillAnimInit) return false;
+    float dt = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_pillLastChange).count();
+    return dt >= 3.0f;
+}
+// 0..1: progreso de la animacion de entrada de la pastilla (0.25 s).
+static float PillEnterF() {
+    if (!g_pillAnimInit) return 1.0f;
+    float dt = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_pillAnimStart).count();
+    if (dt >= 0.25f) return 1.0f;
+    if (dt <= 0.0f) return 0.0f;
+    return dt / 0.25f;
+}
+// 1.0..1.12: pulso del logo al cambiar/tocar (150 ms).
+static float LogoPulseF() {
+    if (!g_pillAnimInit) return 1.0f;
+    float dt = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_logoPulseStart).count();
+    if (dt >= 0.15f || dt <= 0.0f) return 1.0f;
+    return 1.0f + 0.12f * sinf(3.14159265f * dt / 0.15f);
+}
+// Marca un cambio de emisora/cancion (o un toque que reabre la pastilla):
+// reinicia el temporizador de ocultar y la animacion de entrada + pulso.
+static void PillMarkChange() {
+    auto now = std::chrono::steady_clock::now();
+    g_pillLastChange = now;
+    g_pillAnimStart = now;
+    g_logoPulseStart = now;
+    g_pillAnimInit = true;
+}
+// Detecta un cambio de emisora o de cancion y reinicia la pastilla. Se
+// llama al empezar a dibujar el boton flotante (GL e ImGui).
+static void PillTick() {
+    static int s_lastStation = -1;
+    static int s_lastTrack = -2;
+    int cur = MixCurrentIdx();
+    if (g_current != s_lastStation || cur != s_lastTrack) {
+        s_lastStation = g_current;
+        s_lastTrack = cur;
+        PillMarkChange();
+    }
+}
 static bool g_btnDrag = false;   // v2.16: el toque actual empezo en el boton flotante (puede ser arrastre)
 static bool g_btnMoved = false;  // v2.16: el arrastre supero el umbral (ya no es un toque)
+static std::chrono::steady_clock::time_point g_btnDragStart = std::chrono::steady_clock::now();  // 2.0.21: inicio del toque en el boton (para el temblor del candado)
+static bool g_lockShook = false;  // 2.0.21: el temblor del candado ya se disparo en esta pulsacion
 static bool g_wheelBtnDown = false;  // v1.9.54: el toque actual empezo en el boton propio de la rueda
 static float g_wheelBtnSX = 0.0f, g_wheelBtnSY = 0.0f;  // v1.9.54: posicion inicial del toque en el boton de la rueda
 static bool g_wheelBtnMoved = false;  // v1.9.55: el arrastre del boton de la rueda supero el umbral (ya no es un toque)
@@ -3421,6 +3498,17 @@ static void BtnLabelSizes(float H, float& ns, float& ts) {
 }
 // v2.2: geometria del boton flotante (icono + etiqueta con estacion y genero).
 // El toque vale en todo el conjunto (icono o etiqueta).
+// Titulo y artista de la cancion actual de la 12 (para la pastilla).
+static void PillSongParts(std::string& artist, std::string& title) {
+    artist.clear(); title.clear();
+    if (g_current != 12 || g_mixTracks.empty()) return;
+    int cur = MixCurrentIdx();
+    if (cur < 0) return;
+    std::string base = MixTrackBase(cur);
+    MixSplitArtistTitle(base, artist, title);
+    if (title.empty()) { title = base; artist.clear(); }
+}
+
 static void FloatBtnGeom(float W, float H, ImVec2& iconPos, ImVec2& labelPos, ImVec2& labelSize, float& bs) {
     bs = BtnSize(H);
     iconPos = BtnPos(W, H, bs);
@@ -3429,49 +3517,59 @@ static void FloatBtnGeom(float W, float H, ImVec2& iconPos, ImVec2& labelPos, Im
     BtnLabelSizes(H, ns, ts);
     ImVec2 nsz = font->CalcTextSizeA(ns, FLT_MAX, 0.0f, kStationName[g_current], nullptr);
     ImVec2 tsz = font->CalcTextSizeA(ts, FLT_MAX, 0.0f, BtnSubLine(), nullptr);
-    // v1.7: "Ocultar genero" solo quita la SEGUNDA linea (genero/cancion);
-    // la ventana (nombre de la emisora) sigue. Antes ocultaba toda la
-    // ventana; para eso ya esta "Ocultar ventana de emisora" (ocultarNombre).
-    // v1.8: en la 12 la 2a linea es el NOMBRE DE LA CANCION (no un genero) y
-    // las flechas cambian de cancion: "Ocultar genero" NO quita nada en la
-    // 12 (ni el nombre ni las flechas). Solo quita el genero en la 1-11.
-    bool showSub = BtnShowSub();  // 2.0.10: en la 12 la 2a linea (cancion) se muestra siempre (v1.8)
-    float subW = 0.0f;
-    float arrowW = 0.0f;
-    float ar = ts * 0.8f;
-    float agap = H * 0.008f;
-    // 2.0.10: en la 12 la etiqueta lleva la flecha > (solo siguiente):
-    // se reserva su hueco en el ancho para que no tape el nombre.
-    bool lblArrow = (g_current == 12 && !g_mixTracks.empty() && !g_cfg.ocultarNombre);
-    if (lblArrow) arrowW = 2.0f * ar + 2.0f * agap;
-    if (showSub) {
-        subW = tsz.x;
+    bool showSub = BtnShowSub();
+    bool is12 = (g_current == 12 && !g_mixTracks.empty() && !g_cfg.ocultarNombre);
+    bool compact = PillCompact();  // 2.0.21: la 12 en compacto (una linea) tras 3 s
+    float btnD = 0.0f;  // diametro del boton circular > (solo en la 12)
+    float lw = 0.0f, lh = 0.0f;
+    if (is12 && compact) {
+        // Compacto: una linea ("Artista - Titulo") + boton > de 40 px.
+        btnD = bs * 0.625f;
         float cap = H * 0.22f * (g_cfg.btnTam / 100.0f);
-        if (subW > cap) subW = cap;  // 2.0.10: el nombre largo se desplaza (marquesina), no ensancha la etiqueta
+        float subW = tsz.x;
+        if (subW > cap) subW = cap;
+        lw = subW + btnD + H * 0.012f + H * 0.02f;
+        lh = ts + H * 0.02f;
+    } else if (is12) {
+        // Completo: nombre + titulo + artista (3 lineas) + boton > de 44 px.
+        btnD = bs * 0.69f;
+        std::string pArtist, pTitle;
+        PillSongParts(pArtist, pTitle);
+        ImVec2 tiSz = font->CalcTextSizeA(ns, FLT_MAX, 0.0f, pTitle.c_str(), nullptr);
+        ImVec2 arSz = font->CalcTextSizeA(ts, FLT_MAX, 0.0f, pArtist.c_str(), nullptr);
+        float cap = H * 0.22f * (g_cfg.btnTam / 100.0f);
+        float tw = tiSz.x; if (tw > cap) tw = cap;
+        float aw = arSz.x; if (aw > cap) aw = cap;
+        float txtW = nsz.x;
+        if (tw > txtW) txtW = tw;
+        if (aw > txtW) txtW = aw;
+        lw = txtW + btnD + H * 0.012f + H * 0.02f;
+        lh = ns + ns + ts + H * 0.02f;
+    } else {
+        // Emisora normal: nombre + genero (2 lineas), sin boton.
+        float subW = 0.0f;
+        if (showSub) subW = tsz.x;
+        lw = (nsz.x > subW ? nsz.x : subW) + H * 0.02f;
+        lh = ns + (showSub ? ts : 0.0f) + H * 0.02f;
     }
-    float lw = (nsz.x > subW + arrowW ? nsz.x : subW + arrowW) + H * 0.02f;
-    float lh = ns + (showSub ? ts : 0.0f) + H * 0.02f;
     labelSize = ImVec2(lw, lh);
     if (iconPos.x < W * 0.5f) labelPos = ImVec2(iconPos.x + bs + H * 0.015f, iconPos.y + bs * 0.5f - lh * 0.5f);
     else labelPos = ImVec2(iconPos.x - H * 0.015f - lw, iconPos.y + bs * 0.5f - lh * 0.5f);
-    // Geometria de las flechas dentro de la etiqueta (para dibujarlas y tocarlas).
-    // v1.9.88 (Daniel): igual que el centro de la rueda, las flechas de la
-    // etiqueta aparecen en cuanto la carpeta esta escaneada, sin esperar a
-    // que el reproductor este activo.
-    // 2.0.10: solo la flecha SIGUIENTE (>) en la 12 con Mixtape (no hay
-    // anterior: la cola solo avanza). El nombre se recorta entre el borde
-    // izquierdo de la etiqueta y la flecha.
-    g_lblArrows = lblArrow && BtnShowSub();
+    // Geometria del boton circular > (para dibujarlo y tocarlo). Solo en la 12.
+    g_lblArrows = is12;
     if (g_lblArrows) {
-        g_lblArrowR = ar;
-        float subY = labelPos.y + H * 0.008f + ns;  // Y de la linea 2 (la cancion)
-        float cy = subY + ts * 0.5f;
+        g_lblArrowR = btnD * 0.5f;
         float pad = H * 0.01f;
-        g_lblPrevC = ImVec2(-1000.0f, -1000.0f);  // sin anterior
-        g_lblNextC = ImVec2(labelPos.x + lw - pad - ar, cy);
+        float cy = labelPos.y + lh * 0.5f;
+        g_lblPrevC = ImVec2(-1000.0f, -1000.0f);  // sin anterior (la cola solo avanza)
+        g_lblNextC = ImVec2(labelPos.x + lw - pad - g_lblArrowR, cy);
         g_lblClipL = labelPos.x + H * 0.01f;
-        g_lblClipR = g_lblNextC.x - ar - agap;
-        g_lblTrackY = subY;
+        g_lblClipR = g_lblNextC.x - g_lblArrowR - H * 0.008f;
+        if (compact) {
+            g_lblTrackY = labelPos.y + H * 0.008f;  // la unica linea
+        } else {
+            g_lblTrackY = labelPos.y + H * 0.008f + ns + ns;  // la linea del artista (la que se desplaza)
+        }
     }
 }
 static bool FloatBtnHit(float x, float y, float W, float H) {
@@ -3479,6 +3577,9 @@ static bool FloatBtnHit(float x, float y, float W, float H) {
     ImVec2 ip, lp, ls; float bs;
     FloatBtnGeom(W, H, ip, lp, ls, bs);
     if (x >= ip.x && x <= ip.x + bs && y >= ip.y && y <= ip.y + bs) return true;
+    // 2.0.21: con la pastilla oculta (reposo tras 3 s) los gestos solo
+    // cuentan en el logo (piezas.md); la pastilla invisible no se toca.
+    if (PillAlphaF() <= 0.0f) return false;
     if (x >= lp.x && x <= lp.x + ls.x && y >= lp.y && y <= lp.y + ls.y) return true;
     return false;
 }
@@ -4331,6 +4432,23 @@ static bool DrawButtonGL(float W, float H) {
     int op = g_cfg.btnOpac * 255 / 100;
     float opF = op / 255.0f;
     float opRuedaF = g_cfg.btnRuedaOpac / 100.0f;  // v1.9.60: opacidad PROPIA del boton de la rueda (10..100%), separada de la del flotante
+    // 2.0.21: estado de la pastilla (ocultar a los 3 s, animacion de entrada,
+    // pulso del logo). PillTick detecta cambios de emisora/cancion.
+    PillTick();
+    float pillA = PillAlphaF();
+    float enterF = PillEnterF();
+    float pulseF = LogoPulseF();
+    float pillOp = opF * pillA * enterF;  // opacidad de la pastilla
+    float logoA = opF * (pillA > 0.5f ? pillA : 0.5f);  // el logo queda al 50% en reposo
+    float pillDy = (1.0f - enterF) * H * 0.02f;  // la pastilla entra desde abajo
+    // Temblor del logo si esta bloqueado y se intento mover (candado).
+    float shakeX = 0.0f;
+    if (g_lockShakeInit) {
+        float dt = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_lockShakeStart).count();
+        if (dt < 0.35f) shakeX = sinf(dt * 90.0f) * H * 0.004f;
+    }
+    float bsP = bs * pulseF;  // logo con pulso
+    ImVec2 bpP(bp.x + (bs - bsP) * 0.5f + shakeX, bp.y + (bs - bsP) * 0.5f);
     std::vector<GLBtnVert> vBg, vTxt, vIco, vTrk, vWheel;  // v1.3: vTrk = nombre de la cancion (se dibuja con tijera); v1.9.54: vWheel = icono del boton de la rueda
     // v1.9.60 (optimizar): reservar capacidad para no realocar los vectores
     // varias veces por cuadro al ir anadiendo vertices; y la geometria del
@@ -4360,11 +4478,61 @@ static bool DrawButtonGL(float W, float H) {
             dst.push_back({cx + cosf(a1) * rr, cy + sinf(a1) * rr, 0.0f, 0.0f, r, g, b, a});
         }
     };
-    // Fondo de la etiqueta (negro semitransparente, textura blanca 1x1).
-    // v2.54: el recuadro entero se oculta como en ImGui (ver DrawWheel).
-    // v1.7: "Ocultar genero" ya no oculta la ventana (solo la 2a linea);
-    // la ventana la oculta "Ocultar ventana de emisora" (ocultarNombre).
-    if (!g_cfg.ocultarNombre) quadTo(vBg, lp.x, lp.y, lp.x + ls.x, lp.y + ls.y, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 140.0f * opF / 255.0f);
+    // 2.0.21: rectangulo redondeado relleno (para la pastilla): banda central
+    // + bandas superior/inferior + 4 abanicos de cuarto de circulo en las
+    // esquinas (el camino GL no tiene AddRectFilled con radio). Y va hacia
+    // abajo, asi que los angulos se miden con sin positivo = abajo.
+    auto roundRectTo = [&](std::vector<GLBtnVert>& dst, float x0, float y0, float x1, float y1, float rr, float r, float g, float b, float a) {
+        if (rr <= 0.0f) { quadTo(dst, x0, y0, x1, y1, 0.0f, 0.0f, 1.0f, 1.0f, r, g, b, a); return; }
+        float cx0 = x0 + rr, cx1 = x1 - rr, cy0 = y0 + rr, cy1 = y1 - rr;
+        if (cx1 < cx0) { cx0 = cx1 = (x0 + x1) * 0.5f; }
+        if (cy1 < cy0) { cy0 = cy1 = (y0 + y1) * 0.5f; }
+        quadTo(dst, x0, cy0, x1, cy1, 0.0f, 0.0f, 1.0f, 1.0f, r, g, b, a);
+        quadTo(dst, cx0, y0, cx1, cy0, 0.0f, 0.0f, 1.0f, 1.0f, r, g, b, a);
+        quadTo(dst, cx0, cy1, cx1, y1, 0.0f, 0.0f, 1.0f, 1.0f, r, g, b, a);
+        const int SEG = 8;
+        const float PI = 3.14159265f;
+        auto fan = [&](float ccx, float ccy, float a0, float a1) {
+            for (int i = 0; i < SEG; i++) {
+                float t0 = a0 + (a1 - a0) * (float)i / SEG;
+                float t1 = a0 + (a1 - a0) * (float)(i + 1) / SEG;
+                dst.push_back({ccx, ccy, 0.0f, 0.0f, r, g, b, a});
+                dst.push_back({ccx + cosf(t0) * rr, ccy + sinf(t0) * rr, 0.0f, 0.0f, r, g, b, a});
+                dst.push_back({ccx + cosf(t1) * rr, ccy + sinf(t1) * rr, 0.0f, 0.0f, r, g, b, a});
+            }
+        };
+        fan(cx0, cy0, PI, PI * 1.5f);        // superior izquierda
+        fan(cx1, cy0, PI * 1.5f, PI * 2.0f); // superior derecha
+        fan(cx1, cy1, 0.0f, PI * 0.5f);      // inferior derecha
+        fan(cx0, cy1, PI * 0.5f, PI);        // inferior izquierda
+    };
+    // 2.0.21: recorta un texto al ancho con "…" (mide con la fuente del boton).
+    auto truncGL = [&](const char* str, float size, float maxW) {
+        std::string out(str ? str : "");
+        if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, out.c_str(), nullptr).x <= maxW) return out;
+        const char* ell = "…";
+        while (!out.empty()) {
+            size_t n = out.size();
+            while (n > 0 && (out[n - 1] & 0xC0) == 0x80) n--;
+            if (n > 0) n--;
+            out.resize(n);
+            if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, (out + ell).c_str(), nullptr).x <= maxW) return out + ell;
+            if (out.empty()) return std::string(ell);
+        }
+        return std::string(ell);
+    };
+    // 2.0.21: pastilla redisenada (plantilla + kit UI): fondo #080E20 al 88%,
+    // esquinas redondeadas, barra de acento de 4 px a la izquierda (color de
+    // la emisora). Se oculta a los 3 s (pillA) y entra desde abajo al cambiar
+    // (enterF). Solo si no esta oculta por "Ocultar ventana de emisora".
+    if (!g_cfg.ocultarNombre && pillOp > 0.01f) {
+        float rC = H * 0.008f;
+        roundRectTo(vBg, lp.x, lp.y + pillDy, lp.x + ls.x, lp.y + pillDy + ls.y, rC, 8.0f/255.0f, 14.0f/255.0f, 32.0f/255.0f, 225.0f * pillOp / 255.0f);
+        ImU32 acc = StationAccentCol(g_current, 255);
+        float accR = (float)(acc & 0xFF) / 255.0f, accG = (float)((acc >> 8) & 0xFF) / 255.0f, accB = (float)((acc >> 16) & 0xFF) / 255.0f;
+        float barW = H * 0.004f;
+        quadTo(vBg, lp.x, lp.y + pillDy + rC, lp.x + barW, lp.y + pillDy + ls.y - rC, 0.0f, 0.0f, 1.0f, 1.0f, accR, accG, accB, 230.0f * pillOp / 255.0f);
+    }
     // Texto: nombre y genero con los glifos del atlas de ImGui (UTF-8).
     auto drawTextTo = [&](std::vector<GLBtnVert>& dst, const char* str, float x, float y, float size, float r, float g, float b, float a) {
         float scale = size / font->FontSize;
@@ -4386,38 +4554,46 @@ static bool DrawButtonGL(float W, float H) {
     auto drawText = [&](const char* str, float x, float y, float size, float r, float g, float b, float a) {
         drawTextTo(vTxt, str, x, y, size, r, g, b, a);
     };
-    if (!g_cfg.ocultarNombre) {
-        drawText(kStationName[g_current], lp.x + H * 0.01f, lp.y + H * 0.008f, ns, 1.0f, 1.0f, 1.0f, opF);
-        // v1.3: en la 12, el nombre de la cancion se desplaza si no cabe en la etiqueta.
-        // v1.5: el nombre va ENTRE las flechas (dentro de la etiqueta) y la
-        // tijera recorta solo ese hueco (antes era toda la etiqueta).
-        // v1.7: la 2a linea (genero/cancion) solo se dibuja si mostrarGenero;
-        // la ventana y el nombre quedan aunque el genero este oculto.
-        // v1.8: en la 12 la 2a linea es el nombre de la cancion (no genero):
-        // se dibuja siempre, aunque mostrarGenero este apagado.
-        if (!BtnShowSub()) {  // 2.0.10: en la 12 la 2a linea (cancion) se muestra siempre (v1.8)
-            // Solo el nombre de la emisora.
-        } else {
-        const char* sub = BtnSubLine();
-        float subX = lp.x + H * 0.01f;
-        float subY = lp.y + H * 0.008f + ns;
-        if (g_lblArrows) {  // 2.0.10: con flecha > en la etiqueta, el nombre se desplaza entre el borde y la flecha
+    // 2.0.21: texto de la pastilla (3 disenios). El titulo se queda fijo
+    // (recortado con "…" si no cabe); solo la linea del artista (o la unica
+    // linea en compacto) se desplaza (marquesina, tijera vTrk).
+    if (!g_cfg.ocultarNombre && pillOp > 0.01f) {
+        float tx0 = lp.x + H * 0.01f;
+        float ty0 = lp.y + pillDy + H * 0.008f;
+        bool is12 = (g_current == 12 && !g_mixTracks.empty());
+        bool compact = PillCompact();
+        if (is12 && compact) {
+            const char* sub = BtnSubLine();
             float subW = font->CalcTextSizeA(ts, FLT_MAX, 0.0f, sub, nullptr).x;
             float availW = g_lblClipR - g_lblClipL;
             float off = MarqueeOff(sub, subW, availW);
-            trkSubY = subY;
-            drawTextTo(vTrk, sub, g_lblClipL - off, subY, ts, 200.0f/255.0f, 225.0f/255.0f, 235.0f/255.0f, 230.0f * opF / 255.0f);
-            if (off > 0) drawTextTo(vTrk, sub, g_lblClipL - off + subW + 60.0f, subY, ts, 200.0f/255.0f, 225.0f/255.0f, 235.0f/255.0f, 230.0f * opF / 255.0f);
+            trkSubY = g_lblTrackY + pillDy;
+            drawTextTo(vTrk, sub, g_lblClipL - off, g_lblTrackY + pillDy, ts, 200.0f/255.0f, 225.0f/255.0f, 235.0f/255.0f, 230.0f * pillOp / 255.0f);
+            if (off > 0) drawTextTo(vTrk, sub, g_lblClipL - off + subW + 60.0f, g_lblTrackY + pillDy, ts, 200.0f/255.0f, 225.0f/255.0f, 235.0f/255.0f, 230.0f * pillOp / 255.0f);
+        } else if (is12) {
+            std::string pArtist, pTitle;
+            PillSongParts(pArtist, pTitle);
+            drawText(kStationName[g_current], tx0, ty0, ns, 1.0f, 1.0f, 1.0f, pillOp);
+            std::string tTitle = truncGL(pTitle.c_str(), ns, g_lblClipR - g_lblClipL);
+            drawText(tTitle.c_str(), tx0, ty0 + ns, ns, 1.0f, 1.0f, 1.0f, pillOp);
+            float artW = font->CalcTextSizeA(ts, FLT_MAX, 0.0f, pArtist.c_str(), nullptr).x;
+            float availW = g_lblClipR - g_lblClipL;
+            float off = MarqueeOff(pArtist.c_str(), artW, availW);
+            trkSubY = g_lblTrackY + pillDy;
+            drawTextTo(vTrk, pArtist.c_str(), g_lblClipL - off, g_lblTrackY + pillDy, ts, 200.0f/255.0f, 225.0f/255.0f, 235.0f/255.0f, 230.0f * pillOp / 255.0f);
+            if (off > 0) drawTextTo(vTrk, pArtist.c_str(), g_lblClipL - off + artW + 60.0f, g_lblTrackY + pillDy, ts, 200.0f/255.0f, 225.0f/255.0f, 235.0f/255.0f, 230.0f * pillOp / 255.0f);
         } else {
-            drawText(sub, subX, subY, ts, 200.0f/255.0f, 225.0f/255.0f, 235.0f/255.0f, 230.0f * opF / 255.0f);
-        }
+            drawText(kStationName[g_current], tx0, ty0, ns, 1.0f, 1.0f, 1.0f, pillOp);
+            if (BtnShowSub()) {
+                const char* sub = BtnSubLine();
+                drawText(sub, tx0, ty0 + ns, ts, 200.0f/255.0f, 225.0f/255.0f, 235.0f/255.0f, 230.0f * pillOp / 255.0f);
+            }
         }
     }
     // Icono de la estacion.
-    // v2.55: fondo negro detras del icono (como en ImGui: el fondo negro que
-    // siempre tuvo el boton; el icono puede ser transparente con el fondo de
-    // color encendido). v2.56: DISCO negro (no cuadro: se notaba el cuadrado).
-    circleTo(vBg, bp.x + bs / 2, bp.y + bs / 2, bs / 2, 0.0f, 0.0f, 0.0f, opF);
+    // 2.0.21: fondo #0A0A0F (kit UI) en vez de negro puro; con pulso (bsP) y
+    // opacidad logoA (queda al 50% en reposo). El temblor (shakeX) va en bpP.
+    circleTo(vBg, bpP.x + bsP / 2, bpP.y + bsP / 2, bsP / 2, 10.0f/255.0f, 10.0f/255.0f, 15.0f/255.0f, logoA);
     GLuint it = IconTex(g_current);
     if (it) {
         // v1.9.85: el icono Void es un logo cuadrado sin fondo; a tamano
@@ -4425,8 +4601,8 @@ static bool DrawButtonGL(float W, float H) {
         // el disco solo tiene 0.5x bs). Al 70% cabe dentro del disco
         // (esquinas a 0.495x bs) y ya no se sale. (La 1.9.84 arreglo solo
         // el camino ImGui; el boton que se ve en el juego es este camino GL.)
-        float fi = (g_cfg.iconosColor && g_cfg.fondoIcono) ? bs * 0.15f : 0.0f;
-        quadTo(vIco, bp.x + fi, bp.y + fi, bp.x + bs - fi, bp.y + bs - fi, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, opF);
+        float fi = (g_cfg.iconosColor && g_cfg.fondoIcono) ? bsP * 0.15f : 0.0f;
+        quadTo(vIco, bpP.x + fi, bpP.y + fi, bpP.x + bsP - fi, bpP.y + bsP - fi, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, logoA);
     }
     // v1.9.54: boton propio de la rueda (encima del flotante): disco negro +
     // icono de rueda incrustado (si no cargo, el icono de la emisora).
@@ -4441,25 +4617,17 @@ static bool DrawButtonGL(float W, float H) {
         GLuint wt = g_texWheel ? g_texWheel : it;
         if (wt) quadTo(vWheel, wp.x, wp.y, wp.x + ws, wp.y + ws, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, opRuedaF);
     }
-    // v1.5: flechas anterior/siguiente DENTRO de la etiqueta (solo en la 12),
-    // a los lados del nombre de la cancion. 2.0.10: solo la siguiente (>);
-    // la anterior esta fuera de pantalla (-1000,-1000) y no se dibuja.
-    // 2.0.11: la flecha > va SOLA, sin circulo (Daniel: el circulo
-    // arruinaba el diseno). El triangulo es un poco mas grande.
+    // 2.0.21: la flecha > de la 12 ahora es un BOTON circular (plantilla:
+    // botones de 44 px en completo, 40 px en compacto). El triangulo va en
+    // vBg; el anillo blanco del circulo se dibuja al final (linea, 2 px).
+    // Sin anterior (la cola solo avanza).
     if (g_lblArrows) {
-        ImVec2 ap = g_lblPrevC, an = g_lblNextC;
+        ImVec2 an = g_lblNextC;
         float ar = g_lblArrowR;
-        if (ap.x >= 0.0f) {
-            circleTo(vBg, ap.x, ap.y, ar, 1.0f, 1.0f, 1.0f, 60.0f * opF / 255.0f);
-            float tr = ar * 0.55f;
-            vBg.push_back({ap.x - tr*0.4f, ap.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
-            vBg.push_back({ap.x - tr*0.4f, ap.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
-            vBg.push_back({ap.x + tr*0.6f, ap.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
-        }
         float tr = ar * 0.68f;
-        vBg.push_back({an.x + tr*0.4f, an.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
-        vBg.push_back({an.x + tr*0.4f, an.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
-        vBg.push_back({an.x - tr*0.6f, an.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * opF / 255.0f});
+        vBg.push_back({an.x + tr*0.4f, an.y - tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
+        vBg.push_back({an.x + tr*0.4f, an.y + tr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
+        vBg.push_back({an.x - tr*0.6f, an.y, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 230.0f * pillOp / 255.0f});
     }
     // v1.9.73: aviso de emisora (icono + nombre) en el camino GL (cuando
     // solo esta el boton, el cuadro ImGui no corre). El icono va en vIco
@@ -4491,6 +4659,7 @@ static bool DrawButtonGL(float W, float H) {
     GLboolean prevScissor = glIsEnabled(GL_SCISSOR_TEST);
     GLboolean prevDepth = glIsEnabled(GL_DEPTH_TEST);
     GLint vp[4]; glGetIntegerv(GL_VIEWPORT, vp);
+    GLfloat prevLineW = 1.0f; glGetFloatv(GL_LINE_WIDTH, &prevLineW);  // 2.0.21: el borde del logo es de 3 px
     // Proyeccion ortografica (pixeles -> NDC, Y hacia abajo).
     float proj[16] = {0};
     proj[0] = 2.0f / W; proj[5] = -2.0f / H; proj[10] = -1.0f; proj[12] = -1.0f; proj[13] = 1.0f; proj[15] = 1.0f;
@@ -4541,16 +4710,34 @@ static bool DrawButtonGL(float W, float H) {
     }
     drawVerts(vIco, it ? it : g_glBtnWhite);
     if (!vWheel.empty()) drawVerts(vWheel, g_texWheel ? g_texWheel : (it ? it : g_glBtnWhite));  // v1.9.54: icono del boton de la rueda
-    // Circulo blanco alrededor del icono (linea).
+    // 2.0.21: circulo blanco de 3 px alrededor del icono (kit UI), con
+    // pulso (bpP/bsP) y opacidad logoA. El anillo del boton > (2 px) va
+    // despues, con la opacidad de la pastilla.
     {
         const int SEG = 40;
         std::vector<GLBtnVert> circ;
-        float cx = bp.x + bs / 2, cy = bp.y + bs / 2, rr = bs / 2;
+        float cx = bpP.x + bsP / 2, cy = bpP.y + bsP / 2, rr = bsP / 2;
         for (int i = 0; i <= SEG; i++) {
             float a = (float)i / SEG * 2.0f * 3.14159265f;
-            circ.push_back({cx + cosf(a) * rr, cy + sinf(a) * rr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 200.0f * opF / 255.0f});
+            circ.push_back({cx + cosf(a) * rr, cy + sinf(a) * rr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 200.0f * logoA / 255.0f});
         }
         if (!circ.empty()) {
+            glLineWidth(3.0f);
+            glBindTexture(GL_TEXTURE_2D, g_glBtnWhite);
+            glBufferData(GL_ARRAY_BUFFER, circ.size() * sizeof(GLBtnVert), circ.data(), GL_STREAM_DRAW);
+            glDrawArrays(GL_LINE_STRIP, 0, (GLsizei)circ.size());
+        }
+    }
+    if (g_lblArrows && pillOp > 0.01f) {
+        const int SEG = 32;
+        std::vector<GLBtnVert> circ;
+        float cx = g_lblNextC.x, cy = g_lblNextC.y, rr = g_lblArrowR;
+        for (int i = 0; i <= SEG; i++) {
+            float a = (float)i / SEG * 2.0f * 3.14159265f;
+            circ.push_back({cx + cosf(a) * rr, cy + sinf(a) * rr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 200.0f * pillOp / 255.0f});
+        }
+        if (!circ.empty()) {
+            glLineWidth(2.0f);
             glBindTexture(GL_TEXTURE_2D, g_glBtnWhite);
             glBufferData(GL_ARRAY_BUFFER, circ.size() * sizeof(GLBtnVert), circ.data(), GL_STREAM_DRAW);
             glDrawArrays(GL_LINE_STRIP, 0, (GLsizei)circ.size());
@@ -4588,6 +4775,7 @@ static bool DrawButtonGL(float W, float H) {
     if (prevScissor) glEnable(GL_SCISSOR_TEST); else glDisable(GL_SCISSOR_TEST);
     if (prevDepth) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST);
     glViewport(vp[0], vp[1], vp[2], vp[3]);
+    glLineWidth(prevLineW);
     return true;
 }
 
@@ -4951,64 +5139,98 @@ static void DrawWheel(float W, float H) {
     // fondo y los segmentos, para que lo que suena NO se quite ni lo tape
     // el fondo oscuro o el desenfoque.
     auto drawFloatBtn = [&]() {
-        // v2.2: boton flotante + etiqueta con estacion y genero; v2.16: sin radio
-        // el boton no se ve (y el panel tampoco se puede abrir); con opacidad ajustable
+        // 2.0.21: boton flotante redisenado (plantilla + kit UI), mismo
+        // disenio que el camino GL: pastilla #080E20 con barra de acento,
+        // logo #0A0A0F con borde blanco de 3 px, ocultar a los 3 s, entrada
+        // desde abajo + pulso del logo, titulo/artista separados en la 12.
         if (g_hasRadio && g_cfg.botonVisible) {
+            PillTick();
+            float pillA = PillAlphaF();
+            float enterF = PillEnterF();
+            float pulseF = LogoPulseF();
             ImVec2 bp, lp, ls; float bs;
             FloatBtnGeom(W, H, bp, lp, ls, bs);
             float ns, ts;
-            BtnLabelSizes(H, ns, ts);  // v1.5: la etiqueta escala con el tamano del boton
-            // 2.0.12: al tocar el boton usa la opacidad "al tocar"; en reposo, btnOpac.
+            BtnLabelSizes(H, ns, ts);
             int op = g_cfg.btnOpac * 255 / 100;
-            // v2.54: el recuadro ENTERO (fondo + estacion + genero) se oculta si
-            // esta activa "Ocultar ventana de emisora".
-            // v1.7: "Ocultar genero" ya no oculta la ventana (solo la 2a linea).
-            if (!g_cfg.ocultarNombre) {
-                dl->AddRectFilled(lp, ImVec2(lp.x + ls.x, lp.y + ls.y), IM_COL32(0, 0, 0, 140 * op / 255), H * 0.01f);
-                dl->AddText(font, ns, ImVec2(lp.x + H * 0.01f, lp.y + H * 0.008f), IM_COL32(255,255,255,op), kStationName[g_current]);
-                // v1.3: en la 12, el nombre de la cancion se desplaza si no cabe en la etiqueta.
-                // v1.5: el nombre va ENTRE las flechas (dentro de la etiqueta).
-                // v1.7: la 2a linea (genero/cancion) solo si mostrarGenero.
-                // v1.8: en la 12 la 2a linea es el nombre de la cancion: siempre.
-                if (BtnShowSub()) {  // 2.0.10: en la 12 la 2a linea (cancion) se muestra siempre (v1.8)
-                const char* sub = BtnSubLine();
-                float subX = lp.x + H * 0.01f;
-                float subY = lp.y + H * 0.008f + ns;
-                if (g_lblArrows) {  // 2.0.10: con flecha > en la etiqueta, el nombre se desplaza entre el borde y la flecha
+            float opF = op / 255.0f;
+            float pillOp = opF * pillA * enterF;
+            float logoA = opF * (pillA > 0.5f ? pillA : 0.5f);
+            float pillDy = (1.0f - enterF) * H * 0.02f;
+            float shakeX = 0.0f;
+            bool showLock = false;
+            if (g_lockShakeInit) {
+                float dt = std::chrono::duration<float>(std::chrono::steady_clock::now() - g_lockShakeStart).count();
+                if (dt < 0.35f) shakeX = sinf(dt * 90.0f) * H * 0.004f;
+                if (dt < 1.0f) showLock = true;
+            }
+            float bsP = bs * pulseF;
+            ImVec2 bpP(bp.x + (bs - bsP) * 0.5f + shakeX, bp.y + (bs - bsP) * 0.5f);
+            if (!g_cfg.ocultarNombre && pillOp > 0.01f) {
+                float rC = H * 0.008f;
+                dl->AddRectFilled(ImVec2(lp.x, lp.y + pillDy), ImVec2(lp.x + ls.x, lp.y + pillDy + ls.y), IM_COL32(8, 14, 32, (int)(225.0f * pillOp)), rC);
+                ImU32 acc = StationAccentCol(g_current, 255);
+                float barW = H * 0.004f;
+                dl->AddRectFilled(ImVec2(lp.x, lp.y + pillDy + rC), ImVec2(lp.x + barW, lp.y + pillDy + ls.y - rC), IM_COL32((acc & 0xFF), ((acc >> 8) & 0xFF), ((acc >> 16) & 0xFF), (int)(230.0f * pillOp)));
+                float tx0 = lp.x + H * 0.01f;
+                float ty0 = lp.y + pillDy + H * 0.008f;
+                bool is12 = (g_current == 12 && !g_mixTracks.empty());
+                bool compact = PillCompact();
+                int pA = (int)(255.0f * pillOp);
+                if (is12 && compact) {
+                    const char* sub = BtnSubLine();
                     float subW = font->CalcTextSizeA(ts, FLT_MAX, 0.0f, sub, nullptr).x;
                     float availW = g_lblClipR - g_lblClipL;
                     float off = MarqueeOff(sub, subW, availW);
-                    dl->PushClipRect(ImVec2(g_lblClipL, subY), ImVec2(g_lblClipR, subY + ts * 1.2f), true);
+                    dl->PushClipRect(ImVec2(g_lblClipL, g_lblTrackY + pillDy), ImVec2(g_lblClipR, g_lblTrackY + pillDy + ts * 1.2f), true);
                     if (off <= 0.0f) {
-                        dl->AddText(font, ts, ImVec2(g_lblClipL, subY), IM_COL32(200,225,235,230 * op / 255), sub);
+                        dl->AddText(font, ts, ImVec2(g_lblClipL, g_lblTrackY + pillDy), IM_COL32(200,225,235,(int)(230.0f * pillOp)), sub);
                     } else {
-                        dl->AddText(font, ts, ImVec2(g_lblClipL - off, subY), IM_COL32(200,225,235,230 * op / 255), sub);
-                        dl->AddText(font, ts, ImVec2(g_lblClipL - off + subW + 60.0f, subY), IM_COL32(200,225,235,230 * op / 255), sub);
+                        dl->AddText(font, ts, ImVec2(g_lblClipL - off, g_lblTrackY + pillDy), IM_COL32(200,225,235,(int)(230.0f * pillOp)), sub);
+                        dl->AddText(font, ts, ImVec2(g_lblClipL - off + subW + 60.0f, g_lblTrackY + pillDy), IM_COL32(200,225,235,(int)(230.0f * pillOp)), sub);
+                    }
+                    dl->PopClipRect();
+                } else if (is12) {
+                    std::string pArtist, pTitle;
+                    PillSongParts(pArtist, pTitle);
+                    dl->AddText(font, ns, ImVec2(tx0, ty0), IM_COL32(255,255,255,pA), kStationName[g_current]);
+                    std::string tTitle = TruncEllipsis(font, ns, pTitle.c_str(), g_lblClipR - g_lblClipL);
+                    dl->AddText(font, ns, ImVec2(tx0, ty0 + ns), IM_COL32(255,255,255,pA), tTitle.c_str());
+                    float artW = font->CalcTextSizeA(ts, FLT_MAX, 0.0f, pArtist.c_str(), nullptr).x;
+                    float availW = g_lblClipR - g_lblClipL;
+                    float off = MarqueeOff(pArtist.c_str(), artW, availW);
+                    dl->PushClipRect(ImVec2(g_lblClipL, g_lblTrackY + pillDy), ImVec2(g_lblClipR, g_lblTrackY + pillDy + ts * 1.2f), true);
+                    if (off <= 0.0f) {
+                        dl->AddText(font, ts, ImVec2(g_lblClipL, g_lblTrackY + pillDy), IM_COL32(200,225,235,(int)(230.0f * pillOp)), pArtist.c_str());
+                    } else {
+                        dl->AddText(font, ts, ImVec2(g_lblClipL - off, g_lblTrackY + pillDy), IM_COL32(200,225,235,(int)(230.0f * pillOp)), pArtist.c_str());
+                        dl->AddText(font, ts, ImVec2(g_lblClipL - off + artW + 60.0f, g_lblTrackY + pillDy), IM_COL32(200,225,235,(int)(230.0f * pillOp)), pArtist.c_str());
                     }
                     dl->PopClipRect();
                 } else {
-                    dl->AddText(font, ts, ImVec2(subX, subY), IM_COL32(200,225,235,230 * op / 255), sub);
-                }
+                    dl->AddText(font, ns, ImVec2(tx0, ty0), IM_COL32(255,255,255,pA), kStationName[g_current]);
+                    if (BtnShowSub()) {
+                        const char* sub = BtnSubLine();
+                        dl->AddText(font, ts, ImVec2(tx0, ty0 + ns), IM_COL32(200,225,235,(int)(230.0f * pillOp)), sub);
+                    }
                 }
             }
-            // v2.55: disco negro detras del icono de la emisora (el fondo negro
-            // que siempre tuvo el boton; con el fondo de color encendido el icono
-            // queda transparente y sin esto se veria el fondo del boton).
-            { GLuint it = IconTex(g_current); if (it) { dl->AddCircleFilled(ImVec2(bp.x + bs/2, bp.y + bs/2), bs/2, IM_COL32(0, 0, 0, op)); if (g_cfg.iconosColor && g_cfg.fondoIcono) { float fi = bs * 0.15f; dl->AddImage((ImTextureID)(uintptr_t)it, ImVec2(bp.x + fi, bp.y + fi), ImVec2(bp.x + bs - fi, bp.y + bs - fi), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, op)); } else dl->AddImageRounded((ImTextureID)(uintptr_t)it, bp, ImVec2(bp.x + bs, bp.y + bs), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, op), bs/2); } else dl->AddCircleFilled(ImVec2(bp.x + bs/2, bp.y + bs/2), bs/2, IM_COL32(30,30,40,220 * op / 255)); }  // v1.9.84: el Void sin recorte circular (le cortaba las esquinas, como en la rueda) y al 70% para que el cuadrado quepa dentro del disco negro (esquinas a 0.495x bs)
-            dl->AddCircle(ImVec2(bp.x + bs/2, bp.y + bs/2), bs/2, IM_COL32(255,255,255,200 * op / 255), 0, 2.0f);
-            // v1.5: flechas anterior/siguiente DENTRO de la etiqueta (solo en la 12),
-            // a los lados del nombre de la cancion. 2.0.10: solo la siguiente (>).
-            // 2.0.11: la flecha > va SOLA, sin circulo (Daniel: el circulo
-            // arruinaba el diseno). El triangulo es un poco mas grande.
-            if (g_lblArrows) {
-                ImVec2 ap = g_lblPrevC, an = g_lblNextC;
+            { GLuint it = IconTex(g_current); if (it) { dl->AddCircleFilled(ImVec2(bpP.x + bsP/2, bpP.y + bsP/2), bsP/2, IM_COL32(10, 10, 15, (int)(255.0f * logoA))); if (g_cfg.iconosColor && g_cfg.fondoIcono) { float fi = bsP * 0.15f; dl->AddImage((ImTextureID)(uintptr_t)it, ImVec2(bpP.x + fi, bpP.y + fi), ImVec2(bpP.x + bsP - fi, bpP.y + bsP - fi), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(255.0f * logoA))); } else dl->AddImageRounded((ImTextureID)(uintptr_t)it, bpP, ImVec2(bpP.x + bsP, bpP.y + bsP), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, (int)(255.0f * logoA)), bsP/2); } else dl->AddCircleFilled(ImVec2(bpP.x + bsP/2, bpP.y + bsP/2), bsP/2, IM_COL32(30,30,40,(int)(220.0f * logoA))); }
+            dl->AddCircle(ImVec2(bpP.x + bsP/2, bpP.y + bsP/2), bsP/2, IM_COL32(255,255,255,(int)(200.0f * logoA)), 0, 3.0f);
+            // 2.0.21: boton circular > de la 12 (anillo blanco 2 px + triangulo).
+            if (g_lblArrows && pillOp > 0.01f) {
+                ImVec2 an = g_lblNextC;
                 float ar = g_lblArrowR;
+                dl->AddCircle(an, ar, IM_COL32(255,255,255,(int)(200.0f * pillOp)), 0, 2.0f);
                 float tr = ar * 0.68f;
-                if (ap.x >= 0.0f) {
-                    dl->AddCircleFilled(ap, ar, IM_COL32(255,255,255,(int)(60 * op / 255)), 24);
-                    dl->AddTriangleFilled(ImVec2(ap.x - tr*0.4f, ap.y - tr), ImVec2(ap.x - tr*0.4f, ap.y + tr), ImVec2(ap.x + tr*0.6f, ap.y), IM_COL32(255,255,255,(int)(230 * op / 255)));
-                }
-                dl->AddTriangleFilled(ImVec2(an.x + tr*0.4f, an.y - tr), ImVec2(an.x + tr*0.4f, an.y + tr), ImVec2(an.x - tr*0.6f, an.y), IM_COL32(255,255,255,(int)(230 * op / 255)));
+                dl->AddTriangleFilled(ImVec2(an.x + tr*0.4f, an.y - tr), ImVec2(an.x + tr*0.4f, an.y + tr), ImVec2(an.x - tr*0.6f, an.y), IM_COL32(255,255,255,(int)(230.0f * pillOp)));
+            }
+            // 2.0.21: candado si esta bloqueado y se intento mover (1 s).
+            if (showLock) {
+                float lcX = bpP.x + bsP * 0.5f, lcY = bpP.y - H * 0.012f;
+                float lw2 = H * 0.012f, lh2 = H * 0.014f;
+                dl->AddCircle(ImVec2(lcX, lcY - lh2 * 0.4f), lw2 * 0.45f, IM_COL32(255,255,255,230), 16, 2.0f);
+                dl->AddRectFilled(ImVec2(lcX - lw2 * 0.5f, lcY - lh2 * 0.4f), ImVec2(lcX + lw2 * 0.5f, lcY + lh2 * 0.6f), IM_COL32(255,255,255,230), H * 0.004f);
             }
         }
 
@@ -5710,6 +5932,27 @@ static void SplitArtistTitle(const char* name, char* artist, size_t aCap, char* 
 // suena va marcada con SONANDO. Es SOLO informativa: tocar una pista NO
 // salta a ella (el juego no tiene play-track-N); para cambiar se usa la
 // flecha > de la rueda. La X de arriba a la derecha la cierra.
+// 2.0.21: recorta un texto a un ancho maximo con "…" (plantilla de Daniel:
+// "texto largo cortado con …"). Usa la fuente actual de ImGui. No parte
+// secuencias UTF-8: al quitar el ultimo caracter retrocede sobre los bytes
+// de continuacion (0x80-0xBF) hasta el byte inicial.
+static std::string TruncEllipsis(ImFont* font, float size, const char* txt, float maxW) {
+    if (!txt || !*txt) return std::string();
+    if (!font) font = ImGui::GetFont();
+    if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, txt, nullptr).x <= maxW) return std::string(txt);
+    std::string out(txt);
+    const char* ell = "…";
+    while (!out.empty()) {
+        size_t n = out.size();
+        while (n > 0 && (out[n - 1] & 0xC0) == 0x80) n--;
+        if (n > 0) n--;
+        out.resize(n);
+        if (font->CalcTextSizeA(size, FLT_MAX, 0.0f, (out + ell).c_str(), nullptr).x <= maxW) return out + ell;
+        if (out.empty()) return std::string(ell);
+    }
+    return std::string(ell);
+}
+
 // 2.0.20: menu de lista redisenado (plantilla de Daniel): cabecera con
 // contador "actual / total" + X, buscador "Buscar titulo o artista" que
 // filtra en vivo, filas numeradas con titulo/artista, la que suena con
@@ -5766,6 +6009,7 @@ static void DrawTrackList(float W, float H) {
     // --- Buscador (filtra en vivo, sin distinguir mayusculas ASCII) ---
     static char s_search[128] = "";
     static bool s_gotoCur = false;
+    static bool s_gotoVisible = false;  // 2.0.21: la cancion que suena esta fuera de la vista (el boton solo aparece entonces)
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.07f, 0.09f, 0.20f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.09f, 0.12f, 0.26f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.10f, 0.14f, 0.30f, 1.0f));
@@ -5873,8 +6117,17 @@ static void DrawTrackList(float W, float H) {
         float tx = rMin.x + H * 0.012f;
         float ty = rMin.y + H * 0.010f;
         dlc->AddText(ImVec2(tx, ty), isCur ? IM_COL32(255, 200, 40, 255) : IM_COL32(150, 150, 150, 255), num);
-        dlc->AddText(ImVec2(tx + numW, ty), IM_COL32(255, 255, 255, 255), title);
-        if (artist[0]) dlc->AddText(ImVec2(tx + numW, ty + H * 0.030f), IM_COL32(165, 165, 165, 255), artist);
+        // 2.0.21: el titulo y el artista se recortan con "…" si no caben
+        // (antes se salian de la fila y tapaban el ecualizador).
+        float textR = rMax.x - H * 0.012f;
+        if (isCur) textR -= (H * 0.004f * 4.0f + H * 0.003f * 3.0f + H * 0.012f);
+        float availW = textR - (tx + numW);
+        std::string tTitle = TruncEllipsis(ImGui::GetFont(), ImGui::GetFont()->FontSize, title, availW);
+        dlc->AddText(ImVec2(tx + numW, ty), IM_COL32(255, 255, 255, 255), tTitle.c_str());
+        if (artist[0]) {
+            std::string tArtist = TruncEllipsis(ImGui::GetFont(), ImGui::GetFont()->FontSize, artist, availW);
+            dlc->AddText(ImVec2(tx + numW, ty + H * 0.030f), IM_COL32(165, 165, 165, 255), tArtist.c_str());
+        }
         if (isCur) {
             // ecualizador (4 barras) a la derecha, en vez de la pastilla SONANDO
             float eqH = H * 0.022f, eqW = H * 0.004f, eqGap = H * 0.003f;
@@ -5890,6 +6143,22 @@ static void DrawTrackList(float W, float H) {
         dlc->AddLine(ImVec2(rMin.x + H * 0.004f, rMax.y), ImVec2(rMax.x - H * 0.004f, rMax.y), IM_COL32(255, 255, 255, 35));
     }
     }
+    // 2.0.21: el boton "Ir a la actual" solo aparece si la cancion que
+    // suena esta fuera de la vista (si ya se ve, no hace falta). Se calcula
+    // aqui, con el scroll y la altura del hijo ya conocidos.
+    {
+        int pos = -1;
+        for (int i = 0; i < (int)vis.size(); i++) if (vis[i] == cur) { pos = i; break; }
+        if (pos < 0) s_gotoVisible = false;
+        else {
+            float sp = ImGui::GetStyle().ItemSpacing.y;
+            float sy = ImGui::GetScrollY();
+            float ch = ImGui::GetWindowHeight();
+            float rTop = pos * (rowH + sp);
+            float rBot = rTop + rowH;
+            s_gotoVisible = (rBot < sy + 1.0f) || (rTop > sy + ch - 1.0f);
+        }
+    }
     ImGui::EndChild();
     ImGui::PopStyleVar();
     // --- Pie informativo (centrado) ---
@@ -5904,18 +6173,29 @@ static void DrawTrackList(float W, float H) {
         ImGui::Text("%s", foot);
         ImGui::PopStyleColor();
     }
-    // --- Boton flotante "Ir a la actual" (abajo a la derecha, sobre la lista) ---
-    if (cur >= 0 && total > 0) {
+    ImGui::End();
+    // 2.0.21: el boton "Ir a la actual" va en su PROPIA ventana flotante,
+    // encima de la lista. En la 2.0.20 estaba en la ventana padre sobre el
+    // hijo desplazable y el hijo interceptaba el toque (por eso no
+    // funcionaba o costaba pulsarlo). Ahora es una ventana aparte (la mas
+    // reciente = la de arriba) y el toque llega al boton. Solo aparece si
+    // la cancion que suena esta fuera de la vista. Alto 44 px (area tactil
+    // minima, design tokens) para que sea facil de pulsar.
+    if (cur >= 0 && total > 0 && s_gotoVisible) {
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.10f, 0.45f, 1.0f, 1.0f));
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.15f, 0.55f, 1.0f, 1.0f));
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.05f, 0.35f, 0.85f, 1.0f));
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, H * 0.014f);
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(H * 0.014f, H * 0.008f));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+        if (g_fontUI) ImGui::PushFont(g_fontUI);
         const char* gt = S(STR_TL_GOTO);
         ImVec2 gtSz = ImGui::CalcTextSize(gt);
         float gW = gtSz.x + H * 0.028f + H * 0.016f;
-        float gH = gtSz.y + H * 0.016f;
-        ImGui::SetCursorScreenPos(ImVec2(wp.x + ws.x - H * 0.016f - gW, wp.y + ws.y - footH - H * 0.012f - gH));
+        float gH = H * 0.044f;
+        ImGui::SetNextWindowPos(ImVec2(wp.x + ws.x - H * 0.016f - gW, wp.y + ws.y - footH - H * 0.012f - gH), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(gW, gH), ImGuiCond_Always);
+        ImGui::Begin("##vhudgoto", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar);
         char gLabel[64];
         snprintf(gLabel, sizeof gLabel, "↑ %s", gt);
         if (ImGui::Button(gLabel, ImVec2(gW, gH))) {
@@ -5923,11 +6203,13 @@ static void DrawTrackList(float W, float H) {
             for (int v : vis) if (v == cur) { inVis = true; break; }
             if (!inVis) s_search[0] = '\0';
             s_gotoCur = true;
+            Log("lista: ir a la actual (cancion %d)", cur + 1);
         }
-        ImGui::PopStyleVar(2);
+        ImGui::End();
+        if (g_fontUI) ImGui::PopFont();
+        ImGui::PopStyleVar(3);
         ImGui::PopStyleColor(3);
     }
-    ImGui::End();
     if (g_fontUI) ImGui::PopFont();
     ImGui::PopStyleColor(6);
     ImGui::PopStyleVar(4);
@@ -6729,7 +7011,7 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
                 if (LblNextArrowAt(g_touchX, g_touchY)) {
                     UT_SkipNext(); PlayClick(true); Log("etiqueta: siguiente cancion");
                 } else if (FloatBtnHit(g_touchX, g_touchY, (float)w, (float)h)) {
-                    g_btnDrag = true; g_btnMoved = false;
+                    g_btnDrag = true; g_btnMoved = false; g_btnDragStart = std::chrono::steady_clock::now(); g_lockShook = false;
                     g_dragSX = g_touchX; g_dragSY = g_touchY;
                     ImVec2 ip, lp, ls; float bs;
                     FloatBtnGeom((float)w, (float)h, ip, lp, ls, bs);
@@ -6760,8 +7042,10 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
                     FloatBtnGeom((float)w, (float)h, ip, lp, ls, bs);
                     bool onLabel = (!g_cfg.ocultarNombre &&
                         g_touchX >= lp.x && g_touchX <= lp.x + ls.x && g_touchY >= lp.y && g_touchY <= lp.y + ls.y);
-                    if (false && onLabel) {  // 2.0: sin reproductor propio
-                        // Nada: el nombre es informativo; las flechas cambian la cancion.
+                    if (onLabel && PillCompact()) {  // 2.0.21: tocar la pastilla compacta la vuelve a completo (100%) sin cambiar de emisora (plantilla de Daniel)
+                        PillMarkChange();
+                        PlayClick(false);
+                        Log("pastilla: vuelta a completo");
                     } else {
                         static auto lastBtnTap = std::chrono::steady_clock::now() - std::chrono::seconds(5);
                         auto now = std::chrono::steady_clock::now();
@@ -6790,6 +7074,18 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
             mouseDown = false; }
     }
     // v2.1: un solo toque al boton flotante = siguiente estacion (si no llega un segundo toque en 600 ms)
+    // 2.0.21: boton bloqueado + mantener 400 ms sin mover = temblor del logo
+    // y candado 1 s (plantilla: "Posición bloqueada: el logo tiembla y
+    // aparece el candado"). Se comprueba aqui (cada cuadro) porque mantener
+    // el dedo quieto no genera eventos de mover.
+    if (g_btnDrag && g_cfg.btnBloq && !g_btnMoved && !g_lockShook) {
+        if (std::chrono::steady_clock::now() - g_btnDragStart > std::chrono::milliseconds(400)) {
+            g_lockShook = true;
+            g_lockShakeStart = std::chrono::steady_clock::now();
+            g_lockShakeInit = true;
+            Log("boton flotante: bloqueado (candado)");
+        }
+    }
     if (g_btnPending) {
         if (g_open || g_settings || g_trackList || g_paused || !g_hasRadio || !g_cfg.botonVisible) g_btnPending = false;  // rueda, panel, pausa, sin radio o boton oculto: no cambiar de estacion
         else if (std::chrono::steady_clock::now() - g_btnPendingAt > std::chrono::milliseconds(600)) {
