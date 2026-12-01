@@ -3144,6 +3144,16 @@ static int g_trackBtn = 0;  // -1 anterior, +1 siguiente (toque en curso)
 // v1.4: boton "Lista de canciones" en el centro de la rueda (solo en la 12).
 static bool g_listBtn = false;
 static ImVec4 g_listBtnRect = ImVec4(0, 0, 0, 0);  // x, y, ancho, alto
+// v1.5: flechas anterior/siguiente DENTRO de la ventana de la etiqueta (solo
+// en la 12): van a los lados del nombre de la cancion, dentro de la etiqueta
+// (antes iban fuera, a los lados del icono y la etiqueta, y quedaban mal).
+// 2.0.10: declaradas ANTES de LblNextArrowAt (la usa); antes estaban despues
+// y el build #12 fallo con "use of undeclared identifier".
+static ImVec2 g_lblPrevC, g_lblNextC;
+static float g_lblArrowR = 0;
+static bool g_lblArrows = false;
+static float g_lblClipL = 0, g_lblClipR = 0;  // hueco del nombre entre las flechas
+static float g_lblTrackY = 0;  // Y de la linea de la cancion en la etiqueta
 static int TrackArrowAt(float x, float y) {
     if (!g_trkArrows) return 0;
     float rr = g_trkArrowR * 1.2f;  // 20% de margen para el dedo
@@ -3169,14 +3179,6 @@ static void BtnLabelSizes(float H, float& ns, float& ts) {
     ns = H * 0.022f * sc;
     ts = H * 0.018f * sc;
 }
-// v1.5: flechas anterior/siguiente DENTRO de la ventana de la etiqueta (solo
-// en la 12): van a los lados del nombre de la cancion, dentro de la etiqueta
-// (antes iban fuera, a los lados del icono y la etiqueta, y quedaban mal).
-static ImVec2 g_lblPrevC, g_lblNextC;
-static float g_lblArrowR = 0;
-static bool g_lblArrows = false;
-static float g_lblClipL = 0, g_lblClipR = 0;  // hueco del nombre entre las flechas
-static float g_lblTrackY = 0;  // Y de la linea de la cancion en la etiqueta
 // v2.2: geometria del boton flotante (icono + etiqueta con estacion y genero).
 // El toque vale en todo el conjunto (icono o etiqueta).
 static void FloatBtnGeom(float W, float H, ImVec2& iconPos, ImVec2& labelPos, ImVec2& labelSize, float& bs) {
