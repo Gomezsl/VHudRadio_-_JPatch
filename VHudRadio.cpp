@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.17-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.18-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.17-beta"
+#define VHUDRADIO_VERSION "2.0.18-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1075,14 +1075,14 @@ static const char* kStationProgram[14] = { "", "Forth Right MC", "Mary-Beth Mayb
 enum LangId { L_ES = 0, L_EN, L_ID, L_PT, L_FR, L_DE, L_COUNT };
 static const char* kLangNames[L_COUNT] = { "Español", "English", "Bahasa Indonesia", "Portugues (BR)", "Francais", "Deutsch" };
 static const char* kLangCodes[L_COUNT] = { "es", "en", "id", "pt", "fr", "de" };
-enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_TAB_RUEDA, STR_TAB_BOTON, STR_TAB_AVISO, STR_TAB_AVANZADO, STR_PANEL_TAM, STR_PANELCOLOR, STR_RESET_TAB, STR_COUNT };  // 2.0.12: pestanas del panel (Rueda/Boton/Aviso/Avanzado) + opacidad al tocar + duracion del aviso + restablecer de pestana
+enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_TAB_RUEDA, STR_TAB_BOTON, STR_TAB_AVISO, STR_TAB_AVANZADO, STR_PANEL_TAM, STR_PANELCOLOR, STR_RESET_TAB, STR_EN_VIVO, STR_COUNT };  // 2.0.12: pestanas del panel (Rueda/Boton/Aviso/Avanzado) + opacidad al tocar + duracion del aviso + restablecer de pestana
 static const char* kUI[L_COUNT][STR_COUNT] = {
-    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje", "Rueda", "Botón", "Aviso", "Avanzado", "Tamaño del panel", "Color del panel", "Restablecer" },
-    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity", "Wheel", "Button", "Notice", "Advanced", "Panel size", "Panel color", "Reset" },
-    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks", "Opasitas roda gigi", "Roda", "Tombol", "Pemberitahuan", "Lanjutan", "Ukuran panel", "Warna panel", "Atur ulang" },
-    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks", "Opacidade da engrenagem", "Roda", "Botão", "Aviso", "Avançado", "Tamanho do painel", "Cor do painel", "Redefinir" },
-    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks", "Opacité de l'engrenage", "Roue", "Bouton", "Avis", "Avancé", "Taille du panneau", "Couleur du panneau", "Réinitialiser" },
-    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke", "Deckkraft des Zahnrads", "Rad", "Button", "Hinweis", "Erweitert", "Panelgröße", "Panel-Farbe", "Zurücksetzen" },
+    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje", "Rueda", "Botón", "Aviso", "Avanzado", "Tamaño del panel", "Color del panel", "Restablecer", "EN VIVO" },
+    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity", "Wheel", "Button", "Notice", "Advanced", "Panel size", "Panel color", "Reset", "LIVE" },
+    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks", "Opasitas roda gigi", "Roda", "Tombol", "Pemberitahuan", "Lanjutan", "Ukuran panel", "Warna panel", "Atur ulang", "LANGSUNG" },
+    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks", "Opacidade da engrenagem", "Roda", "Botão", "Aviso", "Avançado", "Tamanho do painel", "Cor do painel", "Redefinir", "AO VIVO" },
+    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks", "Opacité de l'engrenage", "Roue", "Bouton", "Avis", "Avancé", "Taille du panneau", "Couleur du panneau", "Réinitialiser", "EN DIRECT" },
+    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke", "Deckkraft des Zahnrads", "Rad", "Button", "Hinweis", "Erweitert", "Panelgröße", "Panel-Farbe", "Zurücksetzen", "LIVE" },
 };
 // v2.0: genero de cada estacion, para el centro de la rueda estilo GTA V
 static const char* kGenre[L_COUNT][14] = {
@@ -1661,6 +1661,210 @@ static void MixSplitArtistTitle(const std::string& base, std::string& artist, st
 // TM+0xE9 = 8 en la 8, 7 en la 7, 9 en la 9). Respaldo: +0xdc (la pista
 // que se esta empezando, copiada de +0xc4 en StartTrackPlayback) y +0xc4
 // (la siguiente elegida). -1 si ninguna trae un ID valido de user track.
+// 2.0.18: canciones de las emisoras normales (1-11). El juego da el ID de
+// la pista (TM+0xd8/dc/c4, el mismo que para la 12); el titulo sale de esta
+// tabla fija (emisora, ID) -> "Artista - Titulo", con los mismos IDs que el
+// tracks.txt de Pocket Radio (cheeseburger). El juego no da el titulo, la
+// tabla si. 170 canciones.
+struct RadioSong { int station; int trackId; const char* title; };
+static const RadioSong kRadioSongs[] = {
+    {1, 231, "Masta Ace - Me and the Biz"},
+    {1, 238, "Big Daddy Kane - Warm It Up, Kane"},
+    {1, 245, "Kool G Rap & DJ Polo - Road to the Riches"},
+    {1, 252, "Public Enemy - Rebel Without a Pause"},
+    {1, 259, "Rob Base and DJ E-Z Rock - It Takes Two"},
+    {1, 266, "Eric B. & Rakim - I Know You Got Soul"},
+    {1, 273, "Brand Nubian - Brand Nubian"},
+    {1, 280, "Slick Rick - Children's Story"},
+    {1, 287, "Gang Starr - B.Y.S."},
+    {1, 294, "Ultramagnetic MCs - Critical Beatdown"},
+    {1, 301, "Biz Markie - The Vapors"},
+    {1, 308, "Spoonie Gee - The Godfather"},
+    {2, 365, "Jerry Reed - Amos Moses"},
+    {2, 372, "Conway Twitty and Loretta Lynn - Louisiana Woman, Mississippi Man"},
+    {2, 379, "The Desert Rose Band - One Step Forward"},
+    {2, 386, "Statler Brothers - New York City"},
+    {2, 393, "Statler Brothers - Bed of Rose's"},
+    {2, 400, "Asleep At The Wheel - The Letter That Johnny Walker Read"},
+    {2, 407, "Juice Newton - Queen of Hearts"},
+    {2, 414, "Hank Williams - Hey Good Lookin'"},
+    {2, 421, "Patsy Cline - Three Cigarettes in an Ashtray"},
+    {2, 428, "Eddie Rabbitt - I Love a Rainy Night"},
+    {2, 435, "Willie Nelson - Crazy (1961 Demo)"},
+    {2, 442, "Mickey Gilley - Make the World Go Away"},
+    {2, 449, "Ed Bruce - Mammas Don't Let Your Babies Grow Up to Be Cowboys"},
+    {2, 456, "Merle Haggard - Always Wanting You"},
+    {2, 463, "Whitey Shafer - All My Ex's Live in Texas"},
+    {3, 513, "Tom Petty - Runnin' Down a Dream"},
+    {3, 520, "Heart - Barracuda"},
+    {3, 527, "Joe Cocker - Woman to Woman"},
+    {3, 534, "Rod Stewart - Young Turks"},
+    {3, 541, "David Bowie - Somebody Up There Likes Me"},
+    {3, 547, "Grand Funk Railroad - Some Kind of Wonderful"},
+    {3, 554, "Kiss - Strutter"},
+    {3, 561, "Toto - Hold the Line"},
+    {3, 564, "Creedence Clearwater Revival - Green River"},
+    {3, 570, "The Who - Eminence Front"},
+    {3, 577, "America - A Horse with No Name"},
+    {3, 584, "Foghat - Slow Ride"},
+    {3, 591, "Billy Idol - White Wedding"},
+    {3, 598, "Humble Pie - Get Down to It"},
+    {3, 605, "Eddie Money - Two Tickets to Paradise"},
+    {3, 612, "Boston - Smokin'"},
+    {3, 619, "Lynyrd Skynyrd - Free Bird"},
+    {4, 827, "Ohio Players - Love Rollercoaster"},
+    {4, 834, "George Clinton - Loopzilla"},
+    {4, 841, "Cameo - Candy"},
+    {4, 848, "Gap Band - You Dropped a Bomb on Me"},
+    {4, 855, "Rick James - Cold Blooded"},
+    {4, 862, "Zapp - I Can Make You Dance"},
+    {4, 869, "Kool & The Gang - Hollywood Swinging"},
+    {4, 876, "Maze - Twilight"},
+    {4, 883, "Fatback Band - Yum Yum (Gimme Some)"},
+    {4, 890, "Ronnie Hudson and The Street People - West Coast Poplock"},
+    {4, 897, "Lakeside - Fantastic Voyage"},
+    {4, 904, "Dazz Band - Let It Whip"},
+    {4, 911, "The Isley Brothers - Between The Sheets"},
+    {4, 918, "MFSB feat. The Three Degrees - Love Is The Message (Love Groove Bonus)"},
+    {4, 925, "Ohio Players - Funky Worm"},
+    {4, 932, "Roy Ayers - Running Away"},
+    {4, 939, "Johnny Harris - Odyssey"},
+    {5, 981, "Joe Smooth (feat. Anthony Thomas) - Promised Land (Club Mix)"},
+    {5, 986, "808 State - Pacific 202"},
+    {5, 991, "A Guy Called Gerald - Voodoo Ray"},
+    {5, 996, "Frankie Knuckles (feat. Jamie Principle) - Your Love"},
+    {5, 1001, "Raze - Break 4 Love"},
+    {5, 1006, "Cultural Vibe - Ma Foom Bey (Love Chant Version)"},
+    {5, 1011, "Jomanda - Make My Body Rock (The Basic Mix)"},
+    {5, 1016, "CeCe Rogers - Someday"},
+    {5, 1021, "The Night Writers - Let The Music Use You"},
+    {5, 1026, "Mr. Fingers - Can You Feel It? (Chuck D. Mix)"},
+    {5, 1031, "Marshall Jefferson - Move Your Body"},
+    {5, 1036, "Maurice - This Is Acid (K & T Mix)"},
+    {5, 1041, "The Todd Terry Project - Weekend"},
+    {5, 1046, "Fallout - The Morning After (Sunrise Mix)"},
+    {5, 1051, "Robert Owens - I'll Be Your Friend (Original DEF Mix)"},
+    {5, 1056, "The 28th Street Crew - I Need A Rhythm"},
+    {6, 1111, "Dr. Dre feat. (Snoop Dogg) - Fuck wit Dre Day (And Everybody's Celebratin')"},
+    {6, 1118, "2Pac (feat. Pogo) - I Don't Give a Fuck"},
+    {6, 1125, "Dr. Dre feat. (Snoop Dogg) - Nuthin' But A 'G' Thang"},
+    {6, 1132, "Compton's Most Wanted - Hood Took Me Under"},
+    {6, 1139, "The D.O.C. - It's Funky Enough"},
+    {6, 1146, "N.W.A. - Alwayz into Somethin'"},
+    {6, 1152, "N.W.A. - Express Yourself"},
+    {6, 1158, "Kid Frost - La Raza"},
+    {6, 1164, "Cypress Hill - How I Could Just Kill a Man"},
+    {6, 1169, "Above the Law - Murder Rap"},
+    {6, 1176, "Eazy-E - Eazy-Er Said Than Dunn"},
+    {6, 1183, "Da Lench Mob (feat. Ice Cube) - Guerillas in tha Mist"},
+    {6, 1190, "Ice Cube - It Was a Good Day"},
+    {6, 1195, "Ice Cube (feat. Das EFX) - Check Yo Self (The Message Remix)"},
+    {6, 1202, "Dr. Dre (feat. Snoop Dogg) - Deep Cover"},
+    {6, 1208, "Too $hort - The Ghetto"},
+    {7, 1259, "Faith No More - Midlife Crisis"},
+    {7, 1266, "Primal Scream - Movin' on Up"},
+    {7, 1273, "Depeche Mode - Personal Jesus"},
+    {7, 1280, "Danzig - Mother"},
+    {7, 1287, "Helmet - Unsung"},
+    {7, 1294, "Living Colour - Cult of Personality"},
+    {7, 1301, "Ozzy Osbourne - Hellraiser"},
+    {7, 1308, "Rage Against the Machine - Killing in the Name"},
+    {7, 1315, "Guns N' Roses - Welcome to the Jungle"},
+    {7, 1322, "Jane's Addiction - Been Caught Stealing"},
+    {7, 1329, "Soundgarden - Rusty Cage"},
+    {7, 1336, "L7 - Pretend We're Dead"},
+    {7, 1343, "The Stone Roses - Fools Gold"},
+    {7, 1350, "Alice in Chains - Them Bones"},
+    {7, 1357, "Stone Temple Pilots - Plush"},
+    {8, 1399, "Soul II Soul - Keep On Movin'"},
+    {8, 1406, "Samuelle - So You Like What You See"},
+    {8, 1413, "Ralph Tresvant - Sensitivity"},
+    {8, 1420, "En Vogue - My Lovin' (You're Never Gonna Get It)"},
+    {8, 1427, "SWV - I'm So Into You"},
+    {8, 1434, "Guy - Groove Me"},
+    {8, 1441, "Johnny Gill - Rub You the Right Way"},
+    {8, 1448, "Boyz II Men - Motownphilly"},
+    {8, 1455, "Bobby Brown - Don't Be Cruel"},
+    {8, 1462, "Aaron Hall - Don't Be Afraid (Jazz You Up)"},
+    {8, 1469, "Bell Biv DeVoe - Poison"},
+    {8, 1476, "Wreckx-n-Effect - New Jack Swing"},
+    {8, 1483, "Today - I Got the Feeling"},
+    {9, 1542, "Augustus Pablo - King Tubby Meets Rockers Uptown"},
+    {9, 1549, "Toots & The Maytals - Funky Kingston"},
+    {9, 1556, "Blood Sisters - Ring My Bell"},
+    {9, 1563, "Black Harmony - Don't Let It Go to Your Head"},
+    {9, 1570, "Dennis Brown - Revolution"},
+    {9, 1577, "I-Roy - Sidewalk Killer"},
+    {9, 1584, "Shabba Ranks - Wicked Inna Bed"},
+    {9, 1591, "Buju Banton - Batty Rider"},
+    {9, 1598, "Dillinger - Cokane in My Brain"},
+    {9, 1605, "Willi Williams - Armagideon Time"},
+    {9, 1612, "Barrington Levy - Here I Come"},
+    {9, 1619, "Black Uhuru - Great Train Robbery"},
+    {9, 1625, "Reggie Stepper - Drum Pan Sound"},
+    {9, 1632, "Toots & The Maytals - Pressure Drop"},
+    {9, 1639, "Max Romeo & The Upsetters - Chase The Devil"},
+    {9, 1645, "Pliers - Bam Bam"},
+    {10, 1706, "Charles Wright & the Watts 103rd Street Rhythm Band - Express Yourself"},
+    {10, 1713, "Booker T. & the MG's - Green Onions"},
+    {10, 1720, "Maceo & The Macks - Cross The Tracks (We Better Go Back)"},
+    {10, 1727, "Bobby Byrd - Hot Pants - I'm Coming, I'm Coming, I'm Coming"},
+    {10, 1734, "Lyn Collins - Think (About It)"},
+    {10, 1741, "The Blackbyrds - Rock Creek Park"},
+    {10, 1748, "Bob James - Nautilus"},
+    {10, 1754, "James Brown - Funky President"},
+    {10, 1761, "The JB's - The Grunt"},
+    {10, 1768, "The Chakachas - Jungle Fever"},
+    {10, 1775, "War - Low Rider"},
+    {10, 1782, "Maceo & The Macks - Soul Power '74"},
+    {10, 1787, "Gloria Jones - Tainted Love"},
+    {10, 1790, "Sir Joe Quarterman & Free Soul - (I Got) So Much Trouble In My Mind"},
+    {10, 1796, "Lyn Collins - Rock Me Again And Again"},
+    {10, 1803, "Bobby Byrd - I Know You Got Soul"},
+    {10, 1809, "James Brown - The Payback"},
+    {10, 1814, "Harlem Underground Band - Smokin' Cheeba Cheeba"},
+    {11, 1829, "Area 53: A Coast to Coast AM"},
+    {11, 1835, "Area 53: A Coast to Coast AM"},
+    {11, 1844, "Entertaining America with Lazlow"},
+    {11, 1850, "I Say & You Say"},
+    {11, 1853, "I Say & You Say"},
+    {11, 1856, "Lonely Hearts"},
+    {11, 1862, "Lonely Hearts"},
+    {11, 1865, "Gardening with Maurice"},
+    {11, 1874, "Entertaining America"},
+    {11, 1877, "WCTR News"},
+    {11, 1907, "WCTR News"},
+    {11, 1910, "The Tight End Zone"},
+    {11, 1913, "The Tight End Zone"},
+    {11, 1916, "The Wild Traveler"},
+    {11, 1919, "The Wild Traveler"},
+};
+
+// ID de la pista que suena en una emisora normal (1-11): el primer valor
+// valido de TM+0xd8/dc/c4 que sea un ID pequeno (< 1297612800). Para la 12
+// los IDs son 1297612800+n y los da MixCurrentTrackId. -1 si no hay ninguno.
+// (El log de la 2.0.10 lo confirma: en la 2, d8=407, c4=407; 407 es
+// "Juice Newton - Queen of Hearts" en la tabla de abajo.)
+static int RadioTrackId() {
+    if (!g_trackManager) return -1;
+    const char* tm = (const char*)g_trackManager;
+    int d8 = *(const int*)(tm + 0xd8);
+    int dc = *(const int*)(tm + 0xdc);
+    int c4 = *(const int*)(tm + 0xc4);
+    if (d8 >= 0 && d8 < 1297612800) return d8;
+    if (dc >= 0 && dc < 1297612800) return dc;
+    if (c4 >= 0 && c4 < 1297612800) return c4;
+    return -1;
+}
+// Titulo "Artista - Titulo" de la cancion que suena en una emisora normal,
+// por (emisora, ID de pista). nullptr si no esta en la tabla.
+static const char* RadioSongTitle(int station, int trackId) {
+    if (station < 1 || station > 11 || trackId < 0) return nullptr;
+    for (size_t i = 0; i < sizeof(kRadioSongs)/sizeof(kRadioSongs[0]); ++i)
+        if (kRadioSongs[i].station == station && kRadioSongs[i].trackId == trackId)
+            return kRadioSongs[i].title;
+    return nullptr;
+}
 static int MixCurrentTrackId() {
     if (!g_trackManager) return -1;
     const char* tm = (const char*)g_trackManager;
@@ -4910,10 +5114,24 @@ static void DrawWheel(float W, float H) {
     // UT_TrackDisplayName (la que suena, o la siguiente si aun no arranco).
     bool showTrack = (g_selected == 12 && !g_mixTracks.empty());  // 2.0.9: lista Mixtape escaneada (informativa)
     bool showProg = (g_selected >= 1 && g_selected <= 11 && g_cfg.mostrarGenero);
+    // 2.0.18: en las emisoras normales (1-11), la cancion que suena (de la
+    // tabla fija emisora+ID -> titulo, como el tracks.txt de Pocket Radio).
+    // Si hay titulo, se muestra la tarjeta con titulo/artista + EN VIVO en
+    // vez de la linea del programa. La pastilla "Now playing" de la captura
+    // de Daniel es de Pocket Radio, que usa esa misma tabla; VHudRadio no la
+    // tenia (solo mostraba el programa/locutor), no es que se quitara.
+    const char* songTitle = nullptr;
+    if (g_selected >= 1 && g_selected <= 11) {
+        int rtid = RadioTrackId();
+        if (rtid >= 0) songTitle = RadioSongTitle(g_selected, rtid);
+    }
+    bool showSong = (songTitle != nullptr);
+    if (showSong) showProg = false;
     float nameDy = 0.0f;
     if (g_cfg.mostrarGenero) nameDy -= H*0.015f;
     if (showProg) nameDy -= H*0.012f;
     if (showTrack) nameDy -= H*0.015f;
+    if (showSong) nameDy -= H*0.015f;
     dl->AddText(font, nameSize, ImVec2(c.x - nsz.x*0.5f, c.y - nsz.y*0.5f + nameDy), txtCol, name);
     if (g_cfg.mostrarGenero) dl->AddText(font, tagSize, ImVec2(c.x - tsz.x*0.5f, c.y + nsz.y*0.5f + H*0.005f), tagCol, tag);
     if (showProg) {
@@ -5023,6 +5241,52 @@ static void DrawWheel(float W, float H) {
             float tr = ar * 0.68f;
             dl->AddTriangleFilled(ImVec2(g_trkNextC.x + tr*0.4f, ay - tr), ImVec2(g_trkNextC.x + tr*0.4f, ay + tr), ImVec2(g_trkNextC.x - tr*0.6f, ay), IM_COL32(255,255,255,(int)(230 * anim)));
         }
+    }
+    if (showSong) {
+        // 2.0.18: tarjeta en las emisoras normales (1-11) con la cancion que
+        // suena, como la plantilla de Daniel: titulo + artista + EN VIVO.
+        // Sin barra de progreso (es radio en vivo) y sin [Lista] ni > (son
+        // solo de la 12). Si el titulo no tiene " - ", todo es titulo.
+        static std::string sgArtist, sgTitle;
+        MixSplitArtistTitle(std::string(songTitle), sgArtist, sgTitle);
+        float barW = H * 0.34f;
+        float barL = c.x - barW * 0.5f, barR = c.x + barW * 0.5f;
+        auto drawSongMarquee = [&](const char* txt, float sz, float y, ImU32 col) {
+            ImVec2 mSz = font->CalcTextSizeA(sz, FLT_MAX, 0.0f, txt, nullptr);
+            float off = MarqueeOff(txt, mSz.x, barW);
+            dl->PushClipRect(ImVec2(barL, y), ImVec2(barR, y + mSz.y), true);
+            if (off <= 0.0f) {
+                dl->AddText(font, sz, ImVec2(barL + (barW - mSz.x) * 0.5f, y), col, txt);
+            } else {
+                float x0 = barL - off;
+                dl->AddText(font, sz, ImVec2(x0, y), col, txt);
+                dl->AddText(font, sz, ImVec2(x0 + mSz.x + 60.0f, y), col, txt);
+            }
+            dl->PopClipRect();
+        };
+        float ty = c.y + nsz.y*0.5f + H*0.005f;
+        if (g_cfg.mostrarGenero) ty += tsz.y + H*0.024f;  // 2.0.17: aire entre genero y tarjeta
+        float titleSize = H * 0.024f;
+        float artSize = H * 0.017f;
+        float liveSize = H * 0.017f;
+        bool hasArtist = !sgArtist.empty();
+        float artistY = ty + titleSize + H*0.004f;
+        float liveY = artistY + (hasArtist ? artSize + H*0.006f : H*0.002f);
+        float contentBot = liveY + liveSize;
+        float cardTop = ty - H*0.010f;
+        float cardBot = contentBot + H*0.010f;
+        float cardPad = H * 0.012f;
+        dl->AddRectFilled(ImVec2(barL - cardPad, cardTop), ImVec2(barR + cardPad, cardBot), IM_COL32(18, 20, 28, (int)(190 * anim)), H*0.010f);
+        dl->AddRect(ImVec2(barL - cardPad, cardTop), ImVec2(barR + cardPad, cardBot), IM_COL32(255, 255, 255, (int)(70 * anim)), H*0.010f, 0, 1.5f);
+        drawSongMarquee(sgTitle.c_str(), titleSize, ty, txtCol);
+        if (hasArtist) drawSongMarquee(sgArtist.c_str(), artSize, artistY, tagCol);
+        // EN VIVO en verde, con un punto verde delante (como la plantilla)
+        const char* live = S(STR_EN_VIVO);
+        ImVec2 lsz = font->CalcTextSizeA(liveSize, FLT_MAX, 0.0f, live, nullptr);
+        float dotR = H * 0.005f;
+        float tx = c.x - lsz.x * 0.5f;
+        dl->AddCircleFilled(ImVec2(tx - dotR - H*0.008f, liveY + liveSize * 0.5f), dotR, IM_COL32(0, 255, 120, (int)(230 * anim)));
+        dl->AddText(font, liveSize, ImVec2(tx, liveY), IM_COL32(0, 255, 120, (int)(230 * anim)), live);
     }
     // v2.2: marca de vista previa
     if (g_preview) {
