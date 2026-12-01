@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.12-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.13-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.12-beta"
+#define VHUDRADIO_VERSION "2.0.13-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1075,14 +1075,14 @@ static const char* kStationProgram[14] = { "", "Forth Right MC", "Mary-Beth Mayb
 enum LangId { L_ES = 0, L_EN, L_ID, L_PT, L_FR, L_DE, L_COUNT };
 static const char* kLangNames[L_COUNT] = { "Español", "English", "Bahasa Indonesia", "Portugues (BR)", "Francais", "Deutsch" };
 static const char* kLangCodes[L_COUNT] = { "es", "en", "id", "pt", "fr", "de" };
-enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_TAB_RUEDA, STR_TAB_BOTON, STR_TAB_AVISO, STR_TAB_AVANZADO, STR_BTN_OPAC_TOCAR, STR_POPUP_DUR, STR_RESET_TAB, STR_COUNT };  // 2.0.12: pestanas del panel (Rueda/Boton/Aviso/Avanzado) + opacidad al tocar + duracion del aviso + restablecer de pestana
+enum StrId { STR_TITLE, STR_HINT, STR_FONDO, STR_TAMANO, STR_ANILLO, STR_TEXTO, STR_PREVIEW, STR_RESET, STR_CLOSE, STR_PREVIEW_LABEL, STR_LANG, STR_BTN_SIZE, STR_BTN_OPAC, STR_BTN_LOCK, STR_BTN_RESET_POS, STR_FONDO_LBL, STR_DESLIZA, STR_CREDIT, STR_ICONOSCOLOR, STR_CAMARALENTA, STR_BOTONVIS, STR_SEC_RUEDA, STR_SEC_BOTON, STR_GENERO, STR_OCULTARNOMBRE, STR_POPUPICONO, STR_POPUPTEXTO, STR_POPUPTAM, STR_FONDOICONO, STR_ANIMACION, STR_BLUR, STR_BLOQUEARJUEGO, STR_TL_BTN, STR_TL_TITLE, STR_TL_PLAYING, STR_TL_NOTE, STR_BTN_RUEDA_SIZE, STR_BTN_RUEDA_OPAC, STR_BTN_RUEDA_LOCK, STR_BOTONRUEDAVIS, STR_VOLUT, STR_ENGRANAJE_OPAC, STR_TAB_RUEDA, STR_TAB_BOTON, STR_TAB_AVISO, STR_TAB_AVANZADO, STR_PANEL_TAM, STR_PANELCOLOR, STR_RESET_TAB, STR_COUNT };  // 2.0.12: pestanas del panel (Rueda/Boton/Aviso/Avanzado) + opacidad al tocar + duracion del aviso + restablecer de pestana
 static const char* kUI[L_COUNT][STR_COUNT] = {
-    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje", "Rueda", "Botón", "Aviso", "Avanzado", "Opacidad al tocar", "Se oculta tras", "Restablecer" },
-    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity", "Wheel", "Button", "Notice", "Advanced", "Opacity when touched", "Hides after", "Reset" },
-    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks", "Opasitas roda gigi", "Roda", "Tombol", "Pemberitahuan", "Lanjutan", "Opasitas saat disentuh", "Sembunyi setelah", "Atur ulang" },
-    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks", "Opacidade da engrenagem", "Roda", "Botão", "Aviso", "Avançado", "Opacidade ao tocar", "Oculta após", "Redefinir" },
-    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks", "Opacité de l'engrenage", "Roue", "Bouton", "Avis", "Avancé", "Opacité au toucher", "Se cache après", "Réinitialiser" },
-    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke", "Deckkraft des Zahnrads", "Rad", "Button", "Hinweis", "Erweitert", "Deckkraft beim Berühren", "Blendet aus nach", "Zurücksetzen" },
+    { "Personalizar rueda de radio", "Fondo, tamano y colores. Se guardan en configs/VHudRadio.ini", "Oscuridad del fondo", "Tamano de la rueda", "Anillo", "Texto del centro", "Vista previa de la rueda", "Restablecer todo", "Cerrar", "VISTA PREVIA", "Idioma", "Tamano del boton", "Opacidad del boton", "Bloquear posicion del boton", "Restablecer posicion del boton", "Fondo", "Desliza para ver más", "rueda de radio GTAV de Hunter09", "Iconos de las emisoras a color", "Camara lenta al abrir la rueda", "Mostrar boton flotante", "Rueda de radio", "Boton flotante", "Mostrar género en la rueda", "Ocultar ventana de emisora", "Icono en el aviso de emisora", "Texto en el aviso de emisora", "Tamaño del aviso de emisora", "Fondo de color del icono", "Animación al abrir la rueda", "Desenfoque de fondo", "Bloquear juego con la rueda abierta", "Lista de canciones", "LISTA DE CANCIONES", "SONANDO", "Solo informativa: usa la flecha > de la rueda para cambiar de cancion", "Tamano del boton de la rueda", "Opacidad del boton de la rueda", "Bloquear posicion del boton de la rueda", "Mostrar botón de la rueda", "Volumen de User Tracks", "Opacidad del engranaje", "Rueda", "Botón", "Aviso", "Avanzado", "Tamaño del panel", "Color del panel", "Restablecer" },
+    { "Customize radio wheel", "Background, size and colors. Saved in configs/VHudRadio.ini", "Background darkness", "Wheel size", "Ring", "Center text", "Preview the wheel", "Reset all", "Close", "PREVIEW", "Language", "Button size", "Button opacity", "Lock button position", "Reset button position", "Background", "Swipe to see more", "GTAV radio wheel by Hunter09", "Color radio station icons", "Slow motion when opening the wheel", "Show floating button", "Radio wheel", "Floating button", "Show genre on the wheel", "Hide station pop-up", "Icon in the station pop-up", "Text in the station pop-up", "Station pop-up size", "Icon background color", "Wheel open animation", "Background blur", "Block game input while wheel is open", "Song list", "TRACK LIST", "PLAYING", "Info only: use the > arrow on the wheel to change track", "Wheel button size", "Wheel button opacity", "Lock wheel button position", "Show wheel button", "User Tracks volume", "Gear opacity", "Wheel", "Button", "Notice", "Advanced", "Panel size", "Panel color", "Reset" },
+    { "Sesuaikan roda radio", "Latar, ukuran dan warna. Disimpan di configs/VHudRadio.ini", "Kegelapan latar", "Ukuran roda", "Cincin", "Teks tengah", "Pratinjau roda", "Atur ulang semua", "Tutup", "PRATINJAU", "Bahasa", "Ukuran tombol", "Opasitas tombol", "Kunci posisi tombol", "Atur ulang posisi tombol", "Latar", "Geser untuk melihat lebih banyak", "roda radio GTAV oleh Hunter09", "Ikon stasiun radio berwarna", "Gerakan lambat saat membuka roda", "Tampilkan tombol melayang", "Roda radio", "Tombol melayang", "Tampilkan genre di roda", "Sembunyikan jendela stasiun", "Ikon di pop-up stasiun", "Teks di pop-up stasiun", "Ukuran pop-up stasiun", "Warna latar ikon", "Animasi buka roda", "Blur latar belakang", "Blokir input game saat roda terbuka", "Daftar lagu", "DAFTAR LAGU", "MEMUTAR", "Hanya info: pakai panah > di roda untuk ganti lagu", "Ukuran tombol roda", "Opasitas tombol roda", "Kunci posisi tombol roda", "Tampilkan tombol roda", "Volume User Tracks", "Opasitas roda gigi", "Roda", "Tombol", "Pemberitahuan", "Lanjutan", "Ukuran panel", "Warna panel", "Atur ulang" },
+    { "Personalizar roda de radio", "Fundo, tamanho e cores. Salvo em configs/VHudRadio.ini", "Escuridao do fundo", "Tamanho da roda", "Anel", "Texto do centro", "Pre-visualizar a roda", "Redefinir tudo", "Fechar", "PREVIA", "Idioma", "Tamanho do botao", "Opacidade do botao", "Bloquear posicao do botao", "Redefinir posicao do botao", "Fundo", "Deslize para ver mais", "roda de rádio GTAV de Hunter09", "Icones coloridos das estacoes", "Camera lenta ao abrir a roda", "Mostrar botao flutuante", "Roda de radio", "Botao flutuante", "Mostrar gênero na roda", "Ocultar janela da estação", "Ícone no aviso da estação", "Texto no aviso da estação", "Tamanho do aviso da estação", "Cor de fundo do ícone", "Animação ao abrir a roda", "Desfoque de fundo", "Bloquear jogo com a roda aberta", "Lista de músicas", "LISTA DE MÚSICAS", "TOCANDO", "Só informativa: use a seta > da roda para trocar de música", "Tamanho do botao da roda", "Opacidade do botao da roda", "Bloquear posicao do botao da roda", "Mostrar botão da roda", "Volume do User Tracks", "Opacidade da engrenagem", "Roda", "Botão", "Aviso", "Avançado", "Tamanho do painel", "Cor do painel", "Redefinir" },
+    { "Personnaliser la roue radio", "Fond, taille et couleurs. Enregistre dans configs/VHudRadio.ini", "Obscurite du fond", "Taille de la roue", "Anneau", "Texte central", "Apercu de la roue", "Tout reinitialiser", "Fermer", "APERCU", "Langue", "Taille du bouton", "Opacite du bouton", "Verrouiller la position du bouton", "Reinitialiser la position du bouton", "Fond", "Faites glisser pour voir plus", "roue radio GTAV de Hunter09", "Icones de stations en couleur", "Ralenti a l'ouverture de la roue", "Afficher le bouton flottant", "Roue radio", "Bouton flottant", "Afficher le genre sur la roue", "Masquer la fenêtre de station", "Icône dans l'avis de station", "Texte dans l'avis de station", "Taille de l'avis de station", "Couleur de fond de l'icône", "Animation d'ouverture de la roue", "Flou d'arrière-plan", "Bloquer le jeu quand la roue est ouverte", "Liste des chansons", "LISTE DES CHANSONS", "EN LECTURE", "Info seulement : utilisez la fleche > de la roue pour changer de piste", "Taille du bouton de la roue", "Opacite du bouton de la roue", "Verrouiller la position du bouton de la roue", "Afficher le bouton de la roue", "Volume User Tracks", "Opacité de l'engrenage", "Roue", "Bouton", "Avis", "Avancé", "Taille du panneau", "Couleur du panneau", "Réinitialiser" },
+    { "Radiorad anpassen", "Hintergrund, Groesse und Farben. Gespeichert in configs/VHudRadio.ini", "Hintergrund-Dunkelheit", "Radgroesse", "Ring", "Mitteltext", "Rad-Vorschau", "Alles zuruecksetzen", "Schliessen", "VORSCHAU", "Sprache", "Buttongroesse", "Button-Deckkraft", "Buttonposition sperren", "Buttonposition zuruecksetzen", "Hintergrund", "Wischen, um mehr zu sehen", "GTAV-Radiorad von Hunter09", "Farbige Radiosender-Symbole", "Zeitlupe beim Oeffnen des Rades", "Schwebenden Button anzeigen", "Radiorad", "Schwebender Button", "Genre auf dem Rad anzeigen", "Stationsfenster ausblenden", "Symbol im Sender-Popup", "Text im Sender-Popup", "Größe des Sender-Popups", "Symbol-Hintergrundfarbe", "Animation beim Öffnen des Rads", "Hintergrundunschärfe", "Spiel sperren, während das Rad offen ist", "Songliste", "SONGLISTE", "LÄUFT", "Nur Info: Pfeil > auf dem Rad zum Wechseln des Titels", "Rad-Button-Grosse", "Rad-Button-Deckkraft", "Rad-Button-Position sperren", "Rad-Button anzeigen", "User-Tracks-Lautstärke", "Deckkraft des Zahnrads", "Rad", "Button", "Hinweis", "Erweitert", "Panelgröße", "Panel-Farbe", "Zurücksetzen" },
 };
 // v2.0: genero de cada estacion, para el centro de la rueda estilo GTA V
 static const char* kGenre[L_COUNT][14] = {
@@ -1181,7 +1181,7 @@ static void LoadHornPos() {
 //   (posicion del panel, fraccion de W/H; -1 = centrado) panelAncho=0.44
 //   (ancho del panel, fraccion de W, 0.36..0.70) (v2.17)
 // iconosColor=0 (0 = iconos normales de radio/, 1 = iconos a color de radio_color/) (v2.28)
-struct WheelCfg { int fondo = 30; int tamano = 36; int ringR = 0; int ringG = 210; int ringB = 255; int textoR = 255; int textoG = 255; int textoB = 255; int idioma = 0; float btnX = -1.0f; float btnY = -1.0f; float btnRuedaX = -1.0f; float btnRuedaY = -1.0f; int btnTam = 100; int btnOpac = 100; int btnBloq = 0; int btnRuedaTam = 100; int btnRuedaOpac = 100; int engranajeOpac = 100; int btnRuedaBloq = 0; int botonRuedaVisible = 1; int fondoR = 0; int fondoG = 0; int fondoB = 0; float panelX = -1.0f; float panelY = -1.0f; float panelAncho = 0.44f; float panelAlto = -1.0f; int iconosColor = 0; int camaraLenta = 1; int botonVisible = 1; int mostrarGenero = 1; int ocultarNombre = 0; int popupIcono = 1; int popupTexto = 1; int popupTam = 100; int fondoIcono = 0; int fondoIconoR = 20; int fondoIconoG = 40; int fondoIconoB = 80; int animacion = 1; int blur = 0; int bloquearJuego = 1; int modoCambio = 0; int btnOpacTocar = 100; int popupDur = 3; };  // 2.0.12: btnOpacTocar (10..100, opacidad del boton flotante al tocarlo) y popupDur (1..10 s, cuanto se muestra el aviso de emisora)
+struct WheelCfg { int fondo = 30; int tamano = 36; int ringR = 0; int ringG = 210; int ringB = 255; int textoR = 255; int textoG = 255; int textoB = 255; int idioma = 0; float btnX = -1.0f; float btnY = -1.0f; float btnRuedaX = -1.0f; float btnRuedaY = -1.0f; int btnTam = 100; int btnOpac = 100; int btnBloq = 0; int btnRuedaTam = 100; int btnRuedaOpac = 100; int engranajeOpac = 100; int btnRuedaBloq = 0; int botonRuedaVisible = 1; int fondoR = 0; int fondoG = 0; int fondoB = 0; float panelX = -1.0f; float panelY = -1.0f; float panelAncho = 0.44f; float panelAlto = -1.0f; int iconosColor = 0; int camaraLenta = 1; int botonVisible = 1; int mostrarGenero = 1; int ocultarNombre = 0; int popupIcono = 1; int popupTexto = 1; int popupTam = 100; int fondoIcono = 0; int fondoIconoR = 20; int fondoIconoG = 40; int fondoIconoB = 80; int animacion = 1; int blur = 0; int bloquearJuego = 1; int modoCambio = 0; int panelTam = 100; int panelR = 5; int panelG = 13; int panelB = 33; };  // 2.0.13: panelTam (70..150%, ancho del panel) y panelR/G/B (color de fondo del panel, azul oscuro por defecto); btnOpacTocar y popupDur eliminados (Daniel: innecesarios)
 static WheelCfg g_cfg;
 static const char* S(int id) { int l = g_cfg.idioma; if (l < 0 || l >= L_COUNT) l = 0; if (id < 0 || id >= STR_COUNT) return ""; return kUI[l][id]; }  // v2.16: texto del panel en el idioma elegido
 static const char* Genre(int id) { int l = g_cfg.idioma; if (l < 0 || l >= L_COUNT) l = 0; if (id < 1 || id > 13) return ""; return kGenre[l][id]; }  // v2.16: genero en el idioma elegido
@@ -1232,7 +1232,8 @@ static void SaveCfg() {
     fprintf(f, "botonRuedaY=%.3f\n", g_cfg.btnRuedaY);
     fprintf(f, "botonTam=%d\n", g_cfg.btnTam);
     fprintf(f, "botonOpac=%d\n", g_cfg.btnOpac);
-    fprintf(f, "botonOpacTocar=%d\n", g_cfg.btnOpacTocar);  // 2.0.12: opacidad del boton flotante al tocarlo
+    fprintf(f, "panelTam=%d\n", g_cfg.panelTam);  // 2.0.13: tamano del panel (70-150%)
+    fprintf(f, "panelColor=%d,%d,%d\n", g_cfg.panelR, g_cfg.panelG, g_cfg.panelB);  // 2.0.13: color de fondo del panel
     fprintf(f, "botonBloq=%d\n", g_cfg.btnBloq);
     fprintf(f, "botonRuedaTam=%d\n", g_cfg.btnRuedaTam);  // v1.9.60
     fprintf(f, "botonRuedaOpac=%d\n", g_cfg.btnRuedaOpac);
@@ -1252,7 +1253,6 @@ static void SaveCfg() {
     fprintf(f, "popupIcono=%d\n", g_cfg.popupIcono);  // v1.9.73
     fprintf(f, "popupTexto=%d\n", g_cfg.popupTexto);  // v1.9.73
     fprintf(f, "popupTam=%d\n", g_cfg.popupTam);  // v1.9.74: tamano del aviso (50-200%)
-    fprintf(f, "popupDur=%d\n", g_cfg.popupDur);  // 2.0.12: segundos que se muestra el aviso (1-10)
     fprintf(f, "fondoIcono=%d\n", g_cfg.fondoIcono);
     fprintf(f, "fondoIconoColor=%d,%d,%d\n", g_cfg.fondoIconoR, g_cfg.fondoIconoG, g_cfg.fondoIconoB);
     fprintf(f, "animacion=%d\n", g_cfg.animacion);
@@ -1262,7 +1262,7 @@ static void SaveCfg() {
     fclose(f);
 }
 static void LoadCfg() {
-    g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255; g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100; g_cfg.engranajeOpac = 100; g_cfg.btnRuedaBloq = 0; g_cfg.botonRuedaVisible = 1; g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.btnOpacTocar = 100; g_cfg.popupDur = 3;
+    g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255; g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100; g_cfg.engranajeOpac = 100; g_cfg.btnRuedaBloq = 0; g_cfg.botonRuedaVisible = 1; g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.panelTam = 100; g_cfg.panelR = 5; g_cfg.panelG = 13; g_cfg.panelB = 33;
     bool fromOld = false;
     FILE* f = fopen(CfgPath().c_str(), "r");
     if (!f) {
@@ -1308,7 +1308,7 @@ static void LoadCfg() {
         else if (strcmp(k, "botonRuedaY") == 0) g_cfg.btnRuedaY = (float)atof(v);
         else if (strcmp(k, "botonTam") == 0) g_cfg.btnTam = atoi(v);
         else if (strcmp(k, "botonOpac") == 0) g_cfg.btnOpac = atoi(v);
-        else if (strcmp(k, "botonOpacTocar") == 0) g_cfg.btnOpacTocar = atoi(v);  // 2.0.12
+        else if (strcmp(k, "panelTam") == 0) g_cfg.panelTam = atoi(v);  // 2.0.13
         else if (strcmp(k, "botonBloq") == 0) g_cfg.btnBloq = atoi(v);
         else if (strcmp(k, "botonRuedaTam") == 0) g_cfg.btnRuedaTam = atoi(v);  // v1.9.60
         else if (strcmp(k, "botonRuedaOpac") == 0) g_cfg.btnRuedaOpac = atoi(v);
@@ -1331,7 +1331,10 @@ static void LoadCfg() {
         else if (strcmp(k, "popupIcono") == 0) g_cfg.popupIcono = atoi(v);  // v1.9.73
         else if (strcmp(k, "popupTexto") == 0) g_cfg.popupTexto = atoi(v);  // v1.9.73
         else if (strcmp(k, "popupTam") == 0) g_cfg.popupTam = atoi(v);  // v1.9.74
-        else if (strcmp(k, "popupDur") == 0) g_cfg.popupDur = atoi(v);  // 2.0.12
+        else if (strcmp(k, "panelColor") == 0) {  // 2.0.13
+            int r, g, b;
+            if (sscanf(v, "%d,%d,%d", &r, &g, &b) == 3) { g_cfg.panelR = r; g_cfg.panelG = g; g_cfg.panelB = b; }
+        }
         else if (strcmp(k, "fondoIcono") == 0) g_cfg.fondoIcono = atoi(v);
         else if (strcmp(k, "fondoIconoColor") == 0) {
             int r = 20, g = 40, b = 80;
@@ -1358,7 +1361,7 @@ static void LoadCfg() {
     if (g_cfg.btnRuedaY < -1.0f) g_cfg.btnRuedaY = -1.0f; if (g_cfg.btnRuedaY > 1.0f) g_cfg.btnRuedaY = 1.0f;
     if (g_cfg.btnTam < 50) g_cfg.btnTam = 50; if (g_cfg.btnTam > 150) g_cfg.btnTam = 150;
     if (g_cfg.btnOpac < 30) g_cfg.btnOpac = 30; if (g_cfg.btnOpac > 100) g_cfg.btnOpac = 100;
-    if (g_cfg.btnOpacTocar < 10) g_cfg.btnOpacTocar = 10; if (g_cfg.btnOpacTocar > 100) g_cfg.btnOpacTocar = 100;  // 2.0.12
+    if (g_cfg.panelTam < 70) g_cfg.panelTam = 70; if (g_cfg.panelTam > 150) g_cfg.panelTam = 150;  // 2.0.13
     if (g_cfg.btnBloq != 0 && g_cfg.btnBloq != 1) g_cfg.btnBloq = 0;
     if (g_cfg.btnRuedaTam < 50) g_cfg.btnRuedaTam = 50; if (g_cfg.btnRuedaTam > 200) g_cfg.btnRuedaTam = 200;  // v1.9.60
     if (g_cfg.btnRuedaOpac < 10) g_cfg.btnRuedaOpac = 10; if (g_cfg.btnRuedaOpac > 100) g_cfg.btnRuedaOpac = 100;
@@ -1380,7 +1383,9 @@ static void LoadCfg() {
     if (g_cfg.popupIcono != 0 && g_cfg.popupIcono != 1) g_cfg.popupIcono = 1;  // v1.9.73
     if (g_cfg.popupTexto != 0 && g_cfg.popupTexto != 1) g_cfg.popupTexto = 1;  // v1.9.73
     if (g_cfg.popupTam < 50 || g_cfg.popupTam > 200) g_cfg.popupTam = 100;  // v1.9.74
-    if (g_cfg.popupDur < 1 || g_cfg.popupDur > 10) g_cfg.popupDur = 3;  // 2.0.12
+    if (g_cfg.panelR < 0) g_cfg.panelR = 0; if (g_cfg.panelR > 255) g_cfg.panelR = 255;
+    if (g_cfg.panelG < 0) g_cfg.panelG = 0; if (g_cfg.panelG > 255) g_cfg.panelG = 255;
+    if (g_cfg.panelB < 0) g_cfg.panelB = 0; if (g_cfg.panelB > 255) g_cfg.panelB = 255;  // 2.0.13
     if (g_cfg.fondoIcono != 0 && g_cfg.fondoIcono != 1) g_cfg.fondoIcono = 0;
     if (g_cfg.fondoIconoR < 0) g_cfg.fondoIconoR = 0; if (g_cfg.fondoIconoR > 255) g_cfg.fondoIconoR = 255;
     if (g_cfg.fondoIconoG < 0) g_cfg.fondoIconoG = 0; if (g_cfg.fondoIconoG > 255) g_cfg.fondoIconoG = 255;
@@ -4094,7 +4099,7 @@ static bool DrawButtonGL(float W, float H) {
     BtnLabelSizes(H, ns, ts);  // v1.5: la etiqueta escala con el tamano del boton
     // 2.0.12: al tocar el boton usa la opacidad "al tocar" (g_btnDrag es
     // true mientras el dedo esta sobre el boton); en reposo, btnOpac.
-    int op = (g_btnDrag ? g_cfg.btnOpacTocar : g_cfg.btnOpac) * 255 / 100;
+    int op = g_cfg.btnOpac * 255 / 100;
     float opF = op / 255.0f;
     float opRuedaF = g_cfg.btnRuedaOpac / 100.0f;  // v1.9.60: opacidad PROPIA del boton de la rueda (10..100%), separada de la del flotante
     std::vector<GLBtnVert> vBg, vTxt, vIco, vTrk, vWheel;  // v1.3: vTrk = nombre de la cancion (se dibuja con tijera); v1.9.54: vWheel = icono del boton de la rueda
@@ -4725,7 +4730,7 @@ static void DrawWheel(float W, float H) {
             float ns, ts;
             BtnLabelSizes(H, ns, ts);  // v1.5: la etiqueta escala con el tamano del boton
             // 2.0.12: al tocar el boton usa la opacidad "al tocar"; en reposo, btnOpac.
-            int op = (g_btnDrag ? g_cfg.btnOpacTocar : g_cfg.btnOpac) * 255 / 100;
+            int op = g_cfg.btnOpac * 255 / 100;
             // v2.54: el recuadro ENTERO (fondo + estacion + genero) se oculta si
             // esta activa "Ocultar ventana de emisora".
             // v1.7: "Ocultar genero" ya no oculta la ventana (solo la 2a linea).
@@ -4797,7 +4802,13 @@ static void DrawWheel(float W, float H) {
         bool sel = (i == g_selected);
         float si = sel ? s * 1.12f : s;
         GLuint it = IconTex(i);
-        if (g_cfg.fondoIcono) dl->AddCircleFilled(p, si, IM_COL32(g_cfg.fondoIconoR, g_cfg.fondoIconoG, g_cfg.fondoIconoB, (int)(255 * anim)));  // v2.53: fondo de color del icono
+        // 2.0.13: el disco de fondo se dibuja SIEMPRE (antes solo con fondoIcono):
+        // con fondoIcono es el color elegido, sin el es negro (el "fondo negro
+        // normal"). Asi el fondo ya no depende de como se creo la textura al
+        // cargarla: un cambio de interruptor o un Restablecer sin recarga ya no
+        // deja los iconos blancos "sin fondo" (eso paso una vez en la 2.0.12).
+        ImU32 discCol = g_cfg.fondoIcono ? IM_COL32(g_cfg.fondoIconoR, g_cfg.fondoIconoG, g_cfg.fondoIconoB, (int)(255 * anim)) : IM_COL32(0, 0, 0, (int)(255 * anim));
+        dl->AddCircleFilled(p, si, discCol);
         if (it) {
             ImVec4 tint = sel ? ImVec4(1, 1, 1, anim) : ImVec4(0.55f, 0.55f, 0.55f, 0.75f * anim);
             // v1.9.83: los iconos Void (color + fondoIcono) llenan casi todo
@@ -5012,6 +5023,7 @@ static void PickerSyncFromRGB() {
     if (g_pickTarget == 1) { r = g_cfg.textoR; g = g_cfg.textoG; b = g_cfg.textoB; }
     else if (g_pickTarget == 2) { r = g_cfg.fondoR; g = g_cfg.fondoG; b = g_cfg.fondoB; }  // v2.17: color del fondo
     else if (g_pickTarget == 3) { r = g_cfg.fondoIconoR; g = g_cfg.fondoIconoG; b = g_cfg.fondoIconoB; }  // v2.53: fondo del icono
+    else if (g_pickTarget == 4) { r = g_cfg.panelR; g = g_cfg.panelG; b = g_cfg.panelB; }  // 2.0.13: color del panel
     else { r = g_cfg.ringR; g = g_cfg.ringG; b = g_cfg.ringB; }
     float h, s, v;
     ImGui::ColorConvertRGBtoHSV(r / 255.0f, g / 255.0f, b / 255.0f, h, s, v);
@@ -5030,6 +5042,7 @@ static void PickerApplyToRGB() {
     if (g_pickTarget == 1) { g_cfg.textoR = ri; g_cfg.textoG = gi; g_cfg.textoB = bi; }
     else if (g_pickTarget == 2) { g_cfg.fondoR = ri; g_cfg.fondoG = gi; g_cfg.fondoB = bi; }  // v2.17: color del fondo
     else if (g_pickTarget == 3) { g_cfg.fondoIconoR = ri; g_cfg.fondoIconoG = gi; g_cfg.fondoIconoB = bi; }  // v2.53: fondo del icono
+    else if (g_pickTarget == 4) { g_cfg.panelR = ri; g_cfg.panelG = gi; g_cfg.panelB = bi; }  // 2.0.13: color del panel
     else { g_cfg.ringR = ri; g_cfg.ringG = gi; g_cfg.ringB = bi; }
 }
 // ---- controles propios del panel (no los de ImGui por defecto) ----------------
@@ -5397,6 +5410,80 @@ static void DrawTrackList(float W, float H) {
 }
 
 
+// 2.0.13: selector RGB tactil extraido a funcion (antes vivia solo en la
+// pestana Rueda): cuadro saturacion/valor + barra de tono, como ARCX 3.1.38.
+// Lo usan la pestana Rueda (objetivos 0-3: anillo/texto/fondo/fondoIcono) y
+// Avanzado (objetivo 4: color del panel). dl/io/titleCol vienen de DrawSettings.
+static void PanelColorPicker(ImDrawList* dl, ImGuiIO& io, float H, ImVec4 titleCol) {
+    ImGui::TextColored(titleCol, "%s", g_pickTarget == 1 ? S(STR_TEXTO) : (g_pickTarget == 2 ? S(STR_FONDO_LBL) : (g_pickTarget == 3 ? S(STR_FONDOICONO) : (g_pickTarget == 4 ? S(STR_PANELCOLOR) : S(STR_ANILLO)))));
+    // ---- panel RGB tactil (como ARCX 3.1.38): cuadro saturacion/valor + barra de tono ----
+    const float gap = H * 0.012f;
+    const float hueW = H * 0.045f;
+    float availW = ImGui::GetContentRegionAvail().x;
+    float sq = availW - hueW - gap;
+    if (sq > H * 0.20f) sq = H * 0.20f;   // que quepa el panel con el selector abierto
+    if (sq < H * 0.14f) sq = H * 0.14f;
+    float rowW = sq + gap + hueW;
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - rowW) * 0.5f);
+    ImVec2 sq0 = ImGui::GetCursorScreenPos();
+    ImGui::InvisibleButton("##sv", ImVec2(sq, sq));
+    bool svActive = ImGui::IsItemActive();
+    ImGui::SameLine(0, gap);
+    ImVec2 hue0 = ImGui::GetCursorScreenPos();
+    g_pickRect0 = sq0; g_pickRect1 = ImVec2(hue0.x + hueW, hue0.y + sq);  // v2.24: rect del selector para el desplazamiento
+    ImGui::InvisibleButton("##hue", ImVec2(hueW, sq));
+    bool hueActive = ImGui::IsItemActive();
+    bool dragging = (svActive || hueActive) && io.MouseDown[0];
+    if (!dragging) PickerSyncFromRGB();
+    if (svActive && io.MouseDown[0]) {
+        g_pickS = Clampf((io.MousePos.x - sq0.x) / sq, 0.0f, 1.0f);
+        g_pickV = Clampf(1.0f - (io.MousePos.y - sq0.y) / sq, 0.0f, 1.0f);
+        PickerApplyToRGB(); g_cfgDirty = true;
+    } else if (hueActive && io.MouseDown[0]) {
+        g_pickH = Clampf((io.MousePos.y - hue0.y) / sq, 0.0f, 1.0f);
+        // v2.24: con un color gris/blanco el tono no se ve (S=0); al
+        // mover la barra se pone saturado para que el color cambie
+        if (g_pickS < 0.05f) g_pickS = 1.0f;
+        PickerApplyToRGB(); g_cfgDirty = true;
+    }
+    float hr, hg, hb;
+    ImGui::ColorConvertHSVtoRGB(g_pickH, 1.0f, 1.0f, hr, hg, hb);
+    const ImU32 hueCol = IM_COL32((int)(hr * 255.0f), (int)(hg * 255.0f), (int)(hb * 255.0f), 255);
+    dl->AddRectFilledMultiColor(sq0, ImVec2(sq0.x + sq, sq0.y + sq),
+        IM_COL32(255, 255, 255, 255), hueCol, IM_COL32(0, 0, 0, 255), IM_COL32(0, 0, 0, 255));
+    dl->AddRect(sq0, ImVec2(sq0.x + sq, sq0.y + sq), IM_COL32(255, 255, 255, 60), H*0.006f, 0, H*0.0015f);
+    int cr, cg, cb;
+    if (g_pickTarget == 1) { cr = g_cfg.textoR; cg = g_cfg.textoG; cb = g_cfg.textoB; }
+    else if (g_pickTarget == 2) { cr = g_cfg.fondoR; cg = g_cfg.fondoG; cb = g_cfg.fondoB; }  // v2.17: color del fondo
+    else if (g_pickTarget == 3) { cr = g_cfg.fondoIconoR; cg = g_cfg.fondoIconoG; cb = g_cfg.fondoIconoB; }  // v2.53: fondo del icono
+    else if (g_pickTarget == 4) { cr = g_cfg.panelR; cg = g_cfg.panelG; cb = g_cfg.panelB; }  // 2.0.13: color del panel
+    else { cr = g_cfg.ringR; cg = g_cfg.ringG; cb = g_cfg.ringB; }
+    const ImU32 pickU = ImGui::GetColorU32(ImVec4(cr / 255.0f, cg / 255.0f, cb / 255.0f, 1.0f));
+    const ImVec2 mk(sq0.x + g_pickS * sq, sq0.y + (1.0f - g_pickV) * sq);
+    dl->AddCircleFilled(mk, H*0.011f, pickU, 24);
+    dl->AddCircle(mk, H*0.011f, IM_COL32(255, 255, 255, 255), 24, H*0.003f);
+    const float seg = sq / 24.0f;
+    for (int k = 0; k < 24; k++) {
+        float rr, gg, bb;
+        ImGui::ColorConvertHSVtoRGB((float)k / 24.0f, 1.0f, 1.0f, rr, gg, bb);
+        dl->AddRectFilled(ImVec2(hue0.x, hue0.y + k * seg), ImVec2(hue0.x + hueW, hue0.y + (k + 1) * seg + 0.5f),
+            IM_COL32((int)(rr * 255.0f), (int)(gg * 255.0f), (int)(bb * 255.0f), 255));
+    }
+    dl->AddRect(hue0, ImVec2(hue0.x + hueW, hue0.y + sq), IM_COL32(255, 255, 255, 60), H*0.006f, 0, H*0.0015f);
+    const float hy = hue0.y + g_pickH * sq;
+    dl->AddLine(ImVec2(hue0.x - H*0.004f, hy), ImVec2(hue0.x + hueW + H*0.004f, hy), IM_COL32(255, 255, 255, 255), H*0.003f);
+    // abajo: muestra del color + valores RGB y hexadecimal
+    const float readH = H * 0.045f;
+    ImVec2 sw0 = ImGui::GetCursorScreenPos();
+    ImGui::Dummy(ImVec2(H*0.040f, readH));
+    dl->AddRectFilled(sw0, ImVec2(sw0.x + H*0.040f, sw0.y + readH), pickU, H*0.008f);
+    dl->AddRect(sw0, ImVec2(sw0.x + H*0.040f, sw0.y + readH), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.002f);
+    ImGui::SameLine(0, H*0.016f);
+    ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (readH - ImGui::GetTextLineHeight()) * 0.5f);
+    char vals[64];
+    snprintf(vals, sizeof vals, "R %d   G %d   B %d    #%02X%02X%02X", cr, cg, cb, cr, cg, cb);
+    ImGui::Text("%s", vals);
+}
 static void DrawSettings(float W, float H) {
     // 2.0.12: panel redisenado segun la plantilla de Daniel (dos capturas):
     // pestanas Rueda/Boton/Aviso/Avanzado, estrecho y fijo a la izquierda
@@ -5409,7 +5496,8 @@ static void DrawSettings(float W, float H) {
     // antes); solo el contenido de la pestana se desplaza.
     const ImVec4 titleCol(0.75f, 0.85f, 1.0f, 1.0f);  // azul claro
     // --- geometria fija: estrecho a la izquierda, juego visible a la derecha ---
-    float pw = W * 0.40f;
+    // 2.0.13: el ancho se ajusta con panelTam (70-150%).
+    float pw = W * 0.40f * g_cfg.panelTam / 100.0f;
     float px = W * 0.01f;
     float py = H * 0.03f;
     float ph = H * 0.94f;
@@ -5419,7 +5507,7 @@ static void DrawSettings(float W, float H) {
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(H*0.010f, H*0.012f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, H*0.015f);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.02f, 0.05f, 0.13f, 0.97f));  // azul casi oscuro
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(g_cfg.panelR / 255.0f, g_cfg.panelG / 255.0f, g_cfg.panelB / 255.0f, 0.97f));  // 2.0.13: color del panel (antes azul fijo 5,13,33)
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1, 1, 1, 1));
     ImGui::PushStyleColor(ImGuiCol_Separator, ImVec4(0.10f, 0.45f, 1.0f, 0.5f));
     if (g_fontUI) ImGui::PushFont(g_fontUI);
@@ -5535,75 +5623,7 @@ static void DrawSettings(float W, float H) {
             float lblH = ImGui::GetTextLineHeight();
             ImGui::SetCursorScreenPos(ImVec2(row0.x, row0.y + sh + H*0.004f + lblH + H*0.008f));
         }
-        if (g_pickTarget >= 0) {
-            ImGui::TextColored(titleCol, "%s", g_pickTarget == 1 ? S(STR_TEXTO) : (g_pickTarget == 2 ? S(STR_FONDO_LBL) : (g_pickTarget == 3 ? S(STR_FONDOICONO) : S(STR_ANILLO))));
-            // ---- panel RGB tactil (como ARCX 3.1.38): cuadro saturacion/valor + barra de tono ----
-            const float gap = H * 0.012f;
-            const float hueW = H * 0.045f;
-            float availW = ImGui::GetContentRegionAvail().x;
-            float sq = availW - hueW - gap;
-            if (sq > H * 0.20f) sq = H * 0.20f;   // que quepa el panel con el selector abierto
-            if (sq < H * 0.14f) sq = H * 0.14f;
-            float rowW = sq + gap + hueW;
-            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availW - rowW) * 0.5f);
-            ImVec2 sq0 = ImGui::GetCursorScreenPos();
-            ImGui::InvisibleButton("##sv", ImVec2(sq, sq));
-            bool svActive = ImGui::IsItemActive();
-            ImGui::SameLine(0, gap);
-            ImVec2 hue0 = ImGui::GetCursorScreenPos();
-            g_pickRect0 = sq0; g_pickRect1 = ImVec2(hue0.x + hueW, hue0.y + sq);  // v2.24: rect del selector para el desplazamiento
-            ImGui::InvisibleButton("##hue", ImVec2(hueW, sq));
-            bool hueActive = ImGui::IsItemActive();
-            bool dragging = (svActive || hueActive) && io.MouseDown[0];
-            if (!dragging) PickerSyncFromRGB();
-            if (svActive && io.MouseDown[0]) {
-                g_pickS = Clampf((io.MousePos.x - sq0.x) / sq, 0.0f, 1.0f);
-                g_pickV = Clampf(1.0f - (io.MousePos.y - sq0.y) / sq, 0.0f, 1.0f);
-                PickerApplyToRGB(); g_cfgDirty = true;
-            } else if (hueActive && io.MouseDown[0]) {
-                g_pickH = Clampf((io.MousePos.y - hue0.y) / sq, 0.0f, 1.0f);
-                // v2.24: con un color gris/blanco el tono no se ve (S=0); al
-                // mover la barra se pone saturado para que el color cambie
-                if (g_pickS < 0.05f) g_pickS = 1.0f;
-                PickerApplyToRGB(); g_cfgDirty = true;
-            }
-            float hr, hg, hb;
-            ImGui::ColorConvertHSVtoRGB(g_pickH, 1.0f, 1.0f, hr, hg, hb);
-            const ImU32 hueCol = IM_COL32((int)(hr * 255.0f), (int)(hg * 255.0f), (int)(hb * 255.0f), 255);
-            dl->AddRectFilledMultiColor(sq0, ImVec2(sq0.x + sq, sq0.y + sq),
-                IM_COL32(255, 255, 255, 255), hueCol, IM_COL32(0, 0, 0, 255), IM_COL32(0, 0, 0, 255));
-            dl->AddRect(sq0, ImVec2(sq0.x + sq, sq0.y + sq), IM_COL32(255, 255, 255, 60), H*0.006f, 0, H*0.0015f);
-            int cr, cg, cb;
-            if (g_pickTarget == 1) { cr = g_cfg.textoR; cg = g_cfg.textoG; cb = g_cfg.textoB; }
-            else if (g_pickTarget == 2) { cr = g_cfg.fondoR; cg = g_cfg.fondoG; cb = g_cfg.fondoB; }  // v2.17: color del fondo
-            else if (g_pickTarget == 3) { cr = g_cfg.fondoIconoR; cg = g_cfg.fondoIconoG; cb = g_cfg.fondoIconoB; }  // v2.53: fondo del icono
-            else { cr = g_cfg.ringR; cg = g_cfg.ringG; cb = g_cfg.ringB; }
-            const ImU32 pickU = ImGui::GetColorU32(ImVec4(cr / 255.0f, cg / 255.0f, cb / 255.0f, 1.0f));
-            const ImVec2 mk(sq0.x + g_pickS * sq, sq0.y + (1.0f - g_pickV) * sq);
-            dl->AddCircleFilled(mk, H*0.011f, pickU, 24);
-            dl->AddCircle(mk, H*0.011f, IM_COL32(255, 255, 255, 255), 24, H*0.003f);
-            const float seg = sq / 24.0f;
-            for (int k = 0; k < 24; k++) {
-                float rr, gg, bb;
-                ImGui::ColorConvertHSVtoRGB((float)k / 24.0f, 1.0f, 1.0f, rr, gg, bb);
-                dl->AddRectFilled(ImVec2(hue0.x, hue0.y + k * seg), ImVec2(hue0.x + hueW, hue0.y + (k + 1) * seg + 0.5f),
-                    IM_COL32((int)(rr * 255.0f), (int)(gg * 255.0f), (int)(bb * 255.0f), 255));
-            }
-            dl->AddRect(hue0, ImVec2(hue0.x + hueW, hue0.y + sq), IM_COL32(255, 255, 255, 60), H*0.006f, 0, H*0.0015f);
-            const float hy = hue0.y + g_pickH * sq;
-            dl->AddLine(ImVec2(hue0.x - H*0.004f, hy), ImVec2(hue0.x + hueW + H*0.004f, hy), IM_COL32(255, 255, 255, 255), H*0.003f);
-            // abajo: muestra del color + valores RGB y hexadecimal
-            const float readH = H * 0.045f;
-            ImVec2 sw0 = ImGui::GetCursorScreenPos();
-            ImGui::Dummy(ImVec2(H*0.040f, readH));
-            dl->AddRectFilled(sw0, ImVec2(sw0.x + H*0.040f, sw0.y + readH), pickU, H*0.008f);
-            dl->AddRect(sw0, ImVec2(sw0.x + H*0.040f, sw0.y + readH), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.002f);
-            ImGui::SameLine(0, H*0.016f);
-            ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (readH - ImGui::GetTextLineHeight()) * 0.5f);
-            char vals[64];
-            snprintf(vals, sizeof vals, "R %d   G %d   B %d    #%02X%02X%02X", cr, cg, cb, cr, cg, cb);
-            ImGui::Text("%s", vals);
-        }
+        if (g_pickTarget >= 0 && g_pickTarget <= 3) PanelColorPicker(dl, io, H, titleCol);  // 2.0.13: selector extraido a funcion (tambien lo usa Avanzado, objetivo 4)
         // interruptores de la rueda (la plantilla trae 2; genero y fondo
         // de icono tambien son de la rueda y van aqui)
         {
@@ -5629,7 +5649,7 @@ static void DrawSettings(float W, float H) {
                 g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.blur = 0; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255;
                 g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80;
                 g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.mostrarGenero = 1; g_cfg.fondoIcono = 0;
-                g_pickTarget = -1; g_cfgDirty = false; SaveCfg(); PlayClick(false);
+                g_pickTarget = -1; g_cfgDirty = false; SaveCfg(); PlayClick(false); ReloadIcons();  // 2.0.13: el restablecer cambia fondoIcono sin recargar las texturas (eso dejaba los blancos "sin fondo")
                 Log("rueda: ajustes restablecidos");
             }
         }
@@ -5638,7 +5658,6 @@ static void DrawSettings(float W, float H) {
         // tamano del boton central, mostrar y bloquear)
         if (PanelSlider(S(STR_BTN_SIZE), &g_cfg.btnTam, 50, 150, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
         if (PanelSlider(S(STR_BTN_OPAC), &g_cfg.btnOpac, 30, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
-        if (PanelSlider(S(STR_BTN_OPAC_TOCAR), &g_cfg.btnOpacTocar, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
         if (PanelSlider(S(STR_BTN_RUEDA_SIZE), &g_cfg.btnRuedaTam, 50, 200, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
         if (PanelSlider(S(STR_BTN_RUEDA_OPAC), &g_cfg.btnRuedaOpac, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
         {
@@ -5659,7 +5678,7 @@ static void DrawSettings(float W, float H) {
             }
             ImGui::SameLine(0, H*0.010f);
             if (PanelButtonAlt(S(STR_RESET_TAB), H, bw, false)) {
-                g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnOpacTocar = 100; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100;
+                g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100;
                 g_cfg.btnBloq = 0; g_cfg.btnRuedaBloq = 0; g_cfg.botonVisible = 1;
                 g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f;
                 g_cfgDirty = false; SaveCfg(); PlayClick(false);
@@ -5675,7 +5694,6 @@ static void DrawSettings(float W, float H) {
             if (PanelSwitch(S(STR_POPUPTEXTO), &popTxt, H)) { g_cfg.popupTexto = popTxt ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("aviso de emisora: texto %s", g_cfg.popupTexto ? "visible" : "oculto"); }
         }
         if (PanelSlider(S(STR_POPUPTAM), &g_cfg.popupTam, 50, 200, "%d%%", H, IC_SIZE)) { g_cfgDirty = true; Log("aviso de emisora: tamano %d%%", g_cfg.popupTam); }  // v1.9.74: barra de tamano (vale con y sin AdvancedSettings)
-        if (PanelSlider(S(STR_POPUP_DUR), &g_cfg.popupDur, 1, 10, "%ds", H, IC_NONE)) g_cfgDirty = true;  // 2.0.12: segundos que se muestra el aviso
         {
             bool ocNom = g_cfg.ocultarNombre != 0;
             if (PanelSwitch(S(STR_OCULTARNOMBRE), &ocNom, H)) { g_cfg.ocultarNombre = ocNom ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("ventana de emisora: %s", g_cfg.ocultarNombre ? "oculta" : "visible"); }
@@ -5690,7 +5708,7 @@ static void DrawSettings(float W, float H) {
             }
             ImGui::SameLine(0, H*0.010f);
             if (PanelButtonAlt(S(STR_RESET_TAB), H, bw, false)) {
-                g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.popupDur = 3; g_cfg.ocultarNombre = 0;
+                g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.ocultarNombre = 0;
                 g_cfgDirty = false; SaveCfg(); PlayClick(false);
                 Log("aviso: ajustes restablecidos");
             }
@@ -5708,6 +5726,26 @@ static void DrawSettings(float W, float H) {
             }
         }
         if (PanelSlider(S(STR_ENGRANAJE_OPAC), &g_cfg.engranajeOpac, 10, 100, "%d%%", H, IC_OPAC)) g_cfgDirty = true;
+        // 2.0.13: tamano del panel (ancho; el alto ya ocupa casi toda la pantalla)
+        if (PanelSlider(S(STR_PANEL_TAM), &g_cfg.panelTam, 70, 150, "%d%%", H, IC_SIZE)) g_cfgDirty = true;
+        // 2.0.13: color del panel (muestra ancha como las de Rueda; al tocarla
+        // se abre el selector RGB, objetivo 4)
+        {
+            float availW = ImGui::GetContentRegionAvail().x;
+            float sh = H * 0.055f;
+            ImVec2 row0 = ImGui::GetCursorScreenPos();
+            ImGui::SetCursorScreenPos(row0);
+            bool clicked = ImGui::InvisibleButton("##swPanel", ImVec2(availW, sh));
+            dl->AddRectFilled(row0, ImVec2(row0.x + availW, row0.y + sh), ImGui::GetColorU32(ImVec4(g_cfg.panelR / 255.0f, g_cfg.panelG / 255.0f, g_cfg.panelB / 255.0f, 1.0f)), H*0.008f);
+            if (g_pickTarget == 4) dl->AddRect(row0, ImVec2(row0.x + availW, row0.y + sh), IM_COL32(255, 255, 255, 255), H*0.008f, 0, H*0.003f);
+            else dl->AddRect(row0, ImVec2(row0.x + availW, row0.y + sh), IM_COL32(255, 255, 255, 90), H*0.008f, 0, H*0.0015f);
+            ImVec2 ls = ImGui::CalcTextSize(S(STR_PANELCOLOR));
+            dl->AddText(ImVec2(row0.x + (availW - ls.x) * 0.5f, row0.y + sh + H*0.004f), IM_COL32(200, 210, 235, 255), S(STR_PANELCOLOR));
+            if (clicked) { g_pickTarget = (g_pickTarget == 4) ? -1 : 4; PlayClick(false); }
+            float lblH = ImGui::GetTextLineHeight();
+            ImGui::SetCursorScreenPos(ImVec2(row0.x, row0.y + sh + H*0.004f + lblH + H*0.008f));
+        }
+        if (g_pickTarget == 4) PanelColorPicker(dl, io, H, titleCol);
         {
             bool anim = g_cfg.animacion != 0;
             if (PanelSwitch(S(STR_ANIMACION), &anim, H)) { g_cfg.animacion = anim ? 1 : 0; g_cfgDirty = false; SaveCfg(); PlayClick(false); Log("animacion de la rueda: %s", g_cfg.animacion ? "activada" : "apagada"); }
@@ -5718,8 +5756,8 @@ static void DrawSettings(float W, float H) {
         if (PanelButtonAlt(S(STR_RESET), H, 0.0f, true)) {
             g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255;
             g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0;
-            g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.btnOpacTocar = 100; g_cfg.popupDur = 3;
-            g_pickTarget = -1; g_cfgDirty = false; SaveCfg(); PlayClick(false);
+            g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.panelTam = 100; g_cfg.panelR = 5; g_cfg.panelG = 13; g_cfg.panelB = 33;
+            g_pickTarget = -1; g_cfgDirty = false; SaveCfg(); PlayClick(false); ReloadIcons();  // 2.0.13: igual que en Rueda (fondoIcono cambia sin recarga)
             Log("ajustes restablecidos");
         }
     }
@@ -5740,7 +5778,7 @@ static void DrawSettings(float W, float H) {
     AddGradientBorder(fg, wp, ImVec2(wp.x + ws.x, wp.y + ws.y), H*0.015f, H*0.004f, PanelGradL(), PanelGradR());
     // v2.22: cabecera fija en primer plano (titulo + pestanas + X, como ARCX):
     // no se desplaza con el contenido; el contenido se desliza por debajo
-    fg->AddRectFilled(ImVec2(wp.x, wp.y), ImVec2(wp.x + ws.x, wp.y + headerH), IM_COL32(5, 13, 33, 255), H*0.015f, ImDrawFlags_RoundCornersTop);
+    fg->AddRectFilled(ImVec2(wp.x, wp.y), ImVec2(wp.x + ws.x, wp.y + headerH), IM_COL32(g_cfg.panelR, g_cfg.panelG, g_cfg.panelB, 255), H*0.015f, ImDrawFlags_RoundCornersTop);  // 2.0.13: la cabecera usa el color del panel
     fg->AddText(ImVec2(wp.x + pad, titleY), ImGui::GetColorU32(titleCol), title);
     // pestanas (la activa en blanco con subrayado azul, las demas en gris)
     {
@@ -6272,13 +6310,13 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
         if (!firstSeen && !g_advSettings) g_advSettings = (dlopen("libAdvancedSettings.SA64.so", RTLD_NOLOAD | RTLD_NOW) != nullptr);
         if (!firstSeen && g_current >= 1 && g_current <= 13 && (g_cfg.popupIcono || g_cfg.popupTexto) && !g_cfg.ocultarNombre) {
             if (g_open) g_popupPending = true;
-            else g_popupUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(g_cfg.popupDur * 1000);  // 2.0.12: duracion configurable (antes 2500 ms fijos)
+            else g_popupUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(2500);
         }
     }
     if (g_popupPending && !g_open) {  // v1.9.80: rueda cerrada -> armar el aviso pendiente
         g_popupPending = false;
         if (g_current >= 1 && g_current <= 13 && (g_cfg.popupIcono || g_cfg.popupTexto) && !g_cfg.ocultarNombre)
-            g_popupUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(g_cfg.popupDur * 1000);  // 2.0.12: duracion configurable
+            g_popupUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(2500);
     }
     // v1.9.63: boton nativo de la rueda (widget del juego via SAUtils):
     // se crea/mueve/muestra aqui, antes de decidir que dibujar, para que
