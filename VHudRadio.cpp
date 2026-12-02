@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.24-beta: nombre de la cancion CORREGIDO tras un skip (Rehan): el ID vivo de la 12 esta en TM+0xc4, asi que c4 va PRIMERO (antes d8, que tras un skip trae la pista ANTERIOR y mostraba la cancion vieja mientras sonaba la nueva). Boton oculto en cinematicas (Daniel): CCutsceneMgr::ms_running; al empezar una cinematica se cierran rueda/panel/lista como al pausar y el boton (flotante y rueda) no se dibuja ni responde al toque. 2.0.23-beta: reintento del skip (Daniel: al pasar de musica se bloqueo y no pasaba nada hasta cambiar de emisora y regresar): 2 s despues de StopTrack, si la pista sigue siendo la misma (o no se sabe cual es), StopTrack otra vez, una sola vez. Panel: opcion Tiempo en completo (1-10 s, por defecto 5) en la pestana Boton, guardada en el INI. Mas glifos del kit: punto EN VIVO (live-dot.svg, verde #2BD96A), sin-emisora en el centro al elegir Radio Off (no-station.svg), pomo del deslizador (slider-thumb.svg) e interruptores (switch-on/off.svg, el ON sigue el acento del panel). 2.0.22-beta: pastilla: el titulo de la cancion vuelve a deslizarse (marquesina, como antes; ya no se recorta con …), tarda 5 s en completo (antes 3 s) y el logo es grande (1.25x) en completo y normal en compacto. Glifos SVG del kit en los demas menus: lista (lupa, ecualizador, X), panel (X, vista previa, restablecer, candado, chevron de idioma) y rueda (engranaje del kit; el PNG de Daniel queda de respaldo). 2.0.21-beta: boton flotante redisenado (pastilla #080E20 con barra de acento, logo #0A0A0F borde 3 px, ocultar a los 3 s, entrada desde abajo + pulso, titulo/artista separados en la 12, boton > circular 44/40 px, compacto tras 3 s, temblor + candado al bloquear) + boton Ir a la actual arreglado (ventana propia, 44 px, solo si te alejas) y recorte con … en la lista. 2.0.20-beta: centro de la rueda centrado verticalmente (antes colgaba ~0.05-0.07H y tocaba las emisoras de abajo) + menu de lista redisenado (buscador, contador actual/total, ecualizador, boton Ir a la actual). 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.25-beta: cinematicas: ms_running NO cubria la intro de Drive-By (el boton seguia saliendo); ahora es ms_running O ms_cutsceneProcessing. SAUtils 100% requisito (Daniel): se quito el boton GL de respaldo de la rueda (solo widget nativo; sin SAUtils no hay boton de rueda). Ya no se crea la carpeta VHudRadio (Daniel): boton_nativo.png y boton_convertido.png ahora van a configs/ (que ya existe); la carpeta files/VHudRadio/ es resto de la 2.16-2.35 y se puede borrar a mano. 2.0.24-beta: nombre de la cancion CORREGIDO tras un skip (Rehan): el ID vivo de la 12 esta en TM+0xc4, asi que c4 va PRIMERO (antes d8, que tras un skip trae la pista ANTERIOR y mostraba la cancion vieja mientras sonaba la nueva). Boton oculto en cinematicas (Daniel): CCutsceneMgr::ms_running; al empezar una cinematica se cierran rueda/panel/lista como al pausar y el boton (flotante y rueda) no se dibuja ni responde al toque. 2.0.23-beta: reintento del skip (Daniel: al pasar de musica se bloqueo y no pasaba nada hasta cambiar de emisora y regresar): 2 s despues de StopTrack, si la pista sigue siendo la misma (o no se sabe cual es), StopTrack otra vez, una sola vez. Panel: opcion Tiempo en completo (1-10 s, por defecto 5) en la pestana Boton, guardada en el INI. Mas glifos del kit: punto EN VIVO (live-dot.svg, verde #2BD96A), sin-emisora en el centro al elegir Radio Off (no-station.svg), pomo del deslizador (slider-thumb.svg) e interruptores (switch-on/off.svg, el ON sigue el acento del panel). 2.0.22-beta: pastilla: el titulo de la cancion vuelve a deslizarse (marquesina, como antes; ya no se recorta con …), tarda 5 s en completo (antes 3 s) y el logo es grande (1.25x) en completo y normal en compacto. Glifos SVG del kit en los demas menus: lista (lupa, ecualizador, X), panel (X, vista previa, restablecer, candado, chevron de idioma) y rueda (engranaje del kit; el PNG de Daniel queda de respaldo). 2.0.21-beta: boton flotante redisenado (pastilla #080E20 con barra de acento, logo #0A0A0F borde 3 px, ocultar a los 3 s, entrada desde abajo + pulso, titulo/artista separados en la 12, boton > circular 44/40 px, compacto tras 3 s, temblor + candado al bloquear) + boton Ir a la actual arreglado (ventana propia, 44 px, solo si te alejas) y recorte con … en la lista. 2.0.20-beta: centro de la rueda centrado verticalmente (antes colgaba ~0.05-0.07H y tocaba las emisoras de abajo) + menu de lista redisenado (buscador, contador actual/total, ecualizador, boton Ir a la actual). 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.24-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.25-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.24-beta"
+#define VHUDRADIO_VERSION "2.0.25-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -4256,7 +4256,7 @@ static bool SAUtilsGet() {
     if (!gi) return false;
     void* sa = gi("SAUtils");
     if (!sa) {
-        if (!g_natLoggedNoSA) { g_natLoggedNoSA = true; Log("  boton nativo: SAUtils no detectado (se usa el boton GL)"); }
+        if (!g_natLoggedNoSA) { g_natLoggedNoSA = true; Log("  boton nativo: SAUtils no detectado - SAUtils es REQUISITO (2.0.25): sin el no hay boton de rueda"); }
         return false;
     }
     g_sautils = sa;
@@ -4362,7 +4362,9 @@ static bool NativeWheelCustomIconPath(std::string& out) {
 // escriben ahi, asi que esta carpeta esta probada como escribible; la
 // escritura a files/VHudRadio/ nunca se probo y es sospechosa del fallo.
 static bool NativeWheelEmbeddedIconPath(std::string& out) {
-    std::string dir = g_gameDataDir + "/VHudRadio";
+    // 2.0.25: ya no se crea la carpeta VHudRadio (Daniel): el icono va a
+    // configs/, carpeta que el mod ya crea para el .ini.
+    std::string dir = g_gameDataDir + "/configs";
     mkdir(dir.c_str(), 0777);
     std::string path = dir + "/boton_nativo.png";
     std::vector<unsigned char> raw = B64Decode(kWheelIconB64);
@@ -4688,7 +4690,7 @@ static bool NativeWheelCreate(float W, float H) {
             // v1.9.65: el convertido va a data/VHudRadio/ (probado
             // escribible: ahi viven el .ini y el log) en vez de
             // files/VHudRadio/, cuya escritura nunca se probo.
-            std::string conv = g_gameDataDir + "/VHudRadio/boton_convertido.png";
+            std::string conv = g_gameDataDir + "/configs/boton_convertido.png";  // 2.0.25: sin carpeta VHudRadio.
             bool convOk = NativeWheelConvertIcon(png, conv);
             struct stat cst;
             bool convExists = (stat(conv.c_str(), &cst) == 0);
@@ -4762,12 +4764,11 @@ static bool NativeWheelCreate(float W, float H) {
     return true;
 }
 // Activo = el widget nativo existe (el GL solo se dibuja si no hay widget).
-static bool NativeWheelActive() { return g_natWidget != nullptr; }
 // Se llama cada cuadro desde DrawFrame (antes de decidir que dibujar).
 static void NativeWheelUpdate(float W, float H) {
     bool want = g_inVehicle && g_hasRadio && g_cfg.botonRuedaVisible && !g_paused && !g_open && !g_preview && !g_settings && !g_trackList && !g_wheelClosing && !g_inCutscene;  // 2.0.24: oculto en cinematicas. v1.9.81: el boton de la rueda ya no depende del boton flotante (Rehan: al apagar "Floating button" desaparecia tambien el de la rueda)
     if (!SAUtilsGet()) {
-        // Sin SAUtils: esconder el nativo si existia y usar el GL.
+        // 2.0.25: SAUtils requisito: sin el no hay boton de rueda (el GL se quito).
         if (g_natWidget) NativeWheelShow(false);
         return;
     }
@@ -4996,7 +4997,6 @@ static bool DrawButtonGL(float W, float H) {
     // true mientras el dedo esta sobre el boton); en reposo, btnOpac.
     int op = g_cfg.btnOpac * 255 / 100;
     float opF = op / 255.0f;
-    float opRuedaF = g_cfg.btnRuedaOpac / 100.0f;  // v1.9.60: opacidad PROPIA del boton de la rueda (10..100%), separada de la del flotante
     // 2.0.21: estado de la pastilla (ocultar a los 3 s, animacion de entrada,
     // pulso del logo). PillTick detecta cambios de emisora/cancion.
     PillTick();
@@ -5017,12 +5017,9 @@ static bool DrawButtonGL(float W, float H) {
     ImVec2 bpP(bp.x + (bs - bsP) * 0.5f + shakeX, bp.y + (bs - bsP) * 0.5f);
     std::vector<GLBtnVert> vBg, vTxt, vIco, vTrk, vWheel, vGlyphNext, vGlyphMusic;  // v1.3: vTrk = nombre de la cancion (se dibuja con tijera); v1.9.54: vWheel = icono del boton de la rueda; 2.0.21: vGlyphNext/vGlyphMusic = glifos del kit (cada uno con su textura)
     // v1.9.60 (optimizar): reservar capacidad para no realocar los vectores
-    // varias veces por cuadro al ir anadiendo vertices; y la geometria del
-    // boton de la rueda se calcula UNA vez aqui (antes se calculaba 2 veces
-    // por cuadro: disco/icono y contorno).
+    // varias veces por cuadro al ir anadiendo vertices. 2.0.25: la geometria
+    // del boton de la rueda (wp/ws) ya no se calcula aqui (el boton GL se quito).
     vBg.reserve(256); vTxt.reserve(64); vIco.reserve(12); vTrk.reserve(64); vWheel.reserve(12); vGlyphNext.reserve(6); vGlyphMusic.reserve(6);
-    ImVec2 wp; float ws;
-    WheelBtnGeom(W, H, wp, ws);
     float trkSubY = 0;  // v1.3: Y de la linea de la cancion (para la tijera)
     float trkTitleY = -1.0f;  // 2.0.22: Y de la fila del titulo (para la tijera; -1 = sin marquesina de titulo)
     auto quadTo = [&](std::vector<GLBtnVert>& dst, float x0, float y0, float x1, float y1, float u0, float vv0, float u1, float v1, float r, float g, float b, float a) {
@@ -5163,19 +5160,9 @@ static bool DrawButtonGL(float W, float H) {
         float ms = bsP * 0.55f;
         quadTo(vGlyphMusic, bpP.x + (bsP - ms) * 0.5f, bpP.y + (bsP - ms) * 0.5f, bpP.x + (bsP + ms) * 0.5f, bpP.y + (bsP + ms) * 0.5f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, logoA);
     }
-    // v1.9.54: boton propio de la rueda (encima del flotante): disco negro +
-    // icono de rueda incrustado (si no cargo, el icono de la emisora).
-    // v1.9.63: con el boton nativo activo, el widget del juego lo dibuja y
-    // aqui no se dibuja nada (vWheel queda vacio).
-    if (!NativeWheelActive()) {
-        // v1.9.60: el disco es CASI tan transparente como los botones del
-        // juego (35% de la opacidad propia del boton de la rueda); el icono
-        // blanco va a la opacidad propia (opRuedaF), no a la del flotante.
-        // La geometria (wp/ws) ya se calculo una vez arriba (optimizar).
-        circleTo(vBg, wp.x + ws / 2, wp.y + ws / 2, ws / 2, 0.0f, 0.0f, 0.0f, opRuedaF * 0.35f);
-        GLuint wt = g_texWheel ? g_texWheel : it;
-        if (wt) quadTo(vWheel, wp.x, wp.y, wp.x + ws, wp.y + ws, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, opRuedaF);
-    }
+    // 2.0.25: SAUtils 100% requisito (Daniel): el boton de la rueda es
+    // SOLO el widget nativo; el dibujo GL de respaldo (disco + icono) se
+    // quito. Sin SAUtils no hay boton de rueda (ver aviso en el log).
     // 2.0.21: la flecha > de la 12 ahora es un BOTON circular (plantilla:
     // botones de 44 px en completo, 40 px en compacto). El triangulo va en
     // vBg; el anillo blanco del circulo se dibuja al final (linea, 2 px).
@@ -5311,25 +5298,7 @@ static bool DrawButtonGL(float W, float H) {
             glDrawArrays(GL_LINE_STRIP, 0, (GLsizei)circ.size());
         }
     }
-    // v1.9.54: circulo blanco alrededor del boton de la rueda (linea).
-    // v1.9.60: con la opacidad propia del boton de la rueda (opRuedaF); la
-    // geometria (wp/ws) ya se calculo una vez arriba (optimizar).
-    // v1.9.63: con el boton nativo activo no se dibuja (lo dibuja el juego).
-    if (!NativeWheelActive()) {
-        const int SEG = 40;
-        std::vector<GLBtnVert> circ;
-        circ.reserve(48);
-        float cx = wp.x + ws / 2, cy = wp.y + ws / 2, rr = ws / 2;
-        for (int i = 0; i <= SEG; i++) {
-            float a = (float)i / SEG * 2.0f * 3.14159265f;
-            circ.push_back({cx + cosf(a) * rr, cy + sinf(a) * rr, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 200.0f * opRuedaF / 255.0f});
-        }
-        if (!circ.empty()) {
-            glBindTexture(GL_TEXTURE_2D, g_glBtnWhite);
-            glBufferData(GL_ARRAY_BUFFER, circ.size() * sizeof(GLBtnVert), circ.data(), GL_STREAM_DRAW);
-            glDrawArrays(GL_LINE_STRIP, 0, (GLsizei)circ.size());
-        }
-    }
+    // 2.0.25: circulo del boton de rueda GL tambien quitado (SAUtils requisito).
     // Restaurar estado.
     if (g_glBtnUseVAO) g_pBindVA((GLuint)prevVAO);
     else { glDisableVertexAttribArray(0); glDisableVertexAttribArray(1); glDisableVertexAttribArray(2); }
@@ -7468,11 +7437,12 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
     bool wasInVehicle = g_inVehicle;
     g_inVehicle = veh != nullptr;
     // 2.0.24: cinematica en curso (Daniel: el boton se oculta en
-    // cinematicas): CCutsceneMgr::ms_running. Al empezar, se cierran
-    // rueda/panel/lista como al pausar (2.0.12) para no tapar la escena
-    // ni dejar la camara lenta puesta.
+    // cinematicas): CCutsceneMgr::ms_running. 2.0.25: ms_running NO cubre
+    // todas las cinematicas de mision (Drive-By: el boton seguia saliendo,
+    // ms_running resuelve bien pero vale false ahi); se suma
+    // ms_cutsceneProcessing (el gestor procesando la escena).
     bool wasCutscene = g_inCutscene;
-    g_inCutscene = ut_cutsceneRunning && *ut_cutsceneRunning;
+    g_inCutscene = (ut_cutsceneRunning && *ut_cutsceneRunning) || (ut_cutsceneProcessing && *ut_cutsceneProcessing);
     if (g_inCutscene && !wasCutscene) {
         if (g_settings) { g_settings = false; g_cfgDirty = false; SaveCfg(); Log("cinematica: panel cerrado (ajustes guardados)"); }
         if (g_open || g_preview || g_trackList) Log("cinematica: rueda/lista cerradas");
@@ -7874,7 +7844,7 @@ static void DrawFrame(EGLDisplay dpy, EGLSurface surf) {
     DBG_STEP(3);
     NativeWheelUpdate((float)w, (float)h);
     DBG_STEP(4);
-    bool onlyButton = g_inVehicle && !g_paused && !g_open && !g_preview && !g_settings && !g_trackList && !g_wheelClosing && g_hasRadio && (g_cfg.botonVisible || !NativeWheelActive()) && !g_inCutscene;  // 2.0.24: oculto en cinematicas. v2.0.6: si no hay boton nativo (sin SAUtils, sin slot libre, fallo el icono o el juego borro el widget), el boton GL se dibuja aunque botonVisible=0: la rueda siempre tiene que poderse abrir; si no, "a veces la radio no funciona" (Rehan, 2.0.4). Con el nativo activo no cambia nada.
+    bool onlyButton = g_inVehicle && !g_paused && !g_open && !g_preview && !g_settings && !g_trackList && !g_wheelClosing && g_hasRadio && g_cfg.botonVisible && !g_inCutscene;  // 2.0.25: SAUtils requisito (sin nativo no hay respaldo GL). 2.0.24: oculto en cinematicas.
     if (onlyButton && g_inited) {
         // v2.33: solo el boton -> OpenGL directo, sin cuadro ImGui.
         DBG_STEP(5);

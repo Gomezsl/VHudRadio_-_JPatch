@@ -165,6 +165,7 @@ static bool ut_renderingEmisora = false;  // v1.9.41: SettingSelection::Render e
 static bool ut_userStationCmd = false;        // v1.8: el cambio lo pidio el usuario (rueda/boton), no el juego al entrar
 static bool* ut_loadingActive = nullptr;     // CLoadingScreen::m_bActive (si resuelve)
 static bool* ut_cutsceneRunning = nullptr;  // 2.0.24: CCutsceneMgr::ms_running (si resuelve)
+static bool* ut_cutsceneProcessing = nullptr;  // 2.0.25: CCutsceneMgr::ms_cutsceneProcessing (si resuelve)
 
 // ---- hook de StartRadio ----
 static StartRadioTrackFn ut_origStartRadio = nullptr;
@@ -1264,6 +1265,8 @@ static void UT_InstallHooks() {
         Log("UT: CLoadingScreen::m_bActive %s", ut_loadingActive ? "ok" : "no resolvio (sin pausa en carga)");
         ut_cutsceneRunning = (bool*)aml->GetSym(h, "_ZN12CCutsceneMgr10ms_runningE");
         Log("UT: CCutsceneMgr::ms_running %s", ut_cutsceneRunning ? "ok" : "no resolvio (boton visible en cinematicas)");
+        ut_cutsceneProcessing = (bool*)aml->GetSym(h, "_ZN12CCutsceneMgr21ms_cutsceneProcessingE");
+        Log("UT: CCutsceneMgr::ms_cutsceneProcessing %s", ut_cutsceneProcessing ? "ok" : "no resolvio");
         // 2.0: sin reproductor propio no hay pausa en busted/wasted (manda el juego).
         // v1.9: StopRadio (para cortar la emisora anterior sin estatica) y
         // RetuneRadio (el juego cambia con el cuando se usa su radio
