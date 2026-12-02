@@ -1,5 +1,5 @@
 // VHudRadio.cpp - Rueda de radio estilo GTA V para GTA SA Android 2.10 (AML .so), v1 1.9.23-beta.
-// 2.0.25-beta: cinematicas: ms_running NO cubria la intro de Drive-By (el boton seguia saliendo); ahora es ms_running O ms_cutsceneProcessing. SAUtils 100% requisito (Daniel): se quito el boton GL de respaldo de la rueda (solo widget nativo; sin SAUtils no hay boton de rueda). Ya no se crea la carpeta VHudRadio (Daniel): boton_nativo.png y boton_convertido.png ahora van a configs/ (que ya existe); la carpeta files/VHudRadio/ es resto de la 2.16-2.35 y se puede borrar a mano. 2.0.24-beta: nombre de la cancion CORREGIDO tras un skip (Rehan): el ID vivo de la 12 esta en TM+0xc4, asi que c4 va PRIMERO (antes d8, que tras un skip trae la pista ANTERIOR y mostraba la cancion vieja mientras sonaba la nueva). Boton oculto en cinematicas (Daniel): CCutsceneMgr::ms_running; al empezar una cinematica se cierran rueda/panel/lista como al pausar y el boton (flotante y rueda) no se dibuja ni responde al toque. 2.0.23-beta: reintento del skip (Daniel: al pasar de musica se bloqueo y no pasaba nada hasta cambiar de emisora y regresar): 2 s despues de StopTrack, si la pista sigue siendo la misma (o no se sabe cual es), StopTrack otra vez, una sola vez. Panel: opcion Tiempo en completo (1-10 s, por defecto 5) en la pestana Boton, guardada en el INI. Mas glifos del kit: punto EN VIVO (live-dot.svg, verde #2BD96A), sin-emisora en el centro al elegir Radio Off (no-station.svg), pomo del deslizador (slider-thumb.svg) e interruptores (switch-on/off.svg, el ON sigue el acento del panel). 2.0.22-beta: pastilla: el titulo de la cancion vuelve a deslizarse (marquesina, como antes; ya no se recorta con …), tarda 5 s en completo (antes 3 s) y el logo es grande (1.25x) en completo y normal en compacto. Glifos SVG del kit en los demas menus: lista (lupa, ecualizador, X), panel (X, vista previa, restablecer, candado, chevron de idioma) y rueda (engranaje del kit; el PNG de Daniel queda de respaldo). 2.0.21-beta: boton flotante redisenado (pastilla #080E20 con barra de acento, logo #0A0A0F borde 3 px, ocultar a los 3 s, entrada desde abajo + pulso, titulo/artista separados en la 12, boton > circular 44/40 px, compacto tras 3 s, temblor + candado al bloquear) + boton Ir a la actual arreglado (ventana propia, 44 px, solo si te alejas) y recorte con … en la lista. 2.0.20-beta: centro de la rueda centrado verticalmente (antes colgaba ~0.05-0.07H y tocaba las emisoras de abajo) + menu de lista redisenado (buscador, contador actual/total, ecualizador, boton Ir a la actual). 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
+// 2.0.26-beta: sin carpetas VHudRadio EN LO ABSOLUTO (Daniel): el icono del boton de la rueda ya no se escribe a disco (ni boton_nativo.png ni boton_convertido.png): la textura RW se crea directo desde memoria (stb + RwTextureCreate, igual que los iconos de emisora); el incrustado (base64) y el propio (JPEG/PNG) se decodifican en memoria. Se quitaron NativeWheelEmbeddedIconPath y NativeWheelConvertIcon y la migracion del .ini viejo de files/VHudRadio/. 2.0.25-beta: cinematicas: ms_running NO cubria la intro de Drive-By (el boton seguia saliendo); ahora es ms_running O ms_cutsceneProcessing. SAUtils 100% requisito (Daniel): se quito el boton GL de respaldo de la rueda (solo widget nativo; sin SAUtils no hay boton de rueda). Ya no se crea la carpeta VHudRadio (Daniel): boton_nativo.png y boton_convertido.png ahora van a configs/ (que ya existe); la carpeta files/VHudRadio/ es resto de la 2.16-2.35 y se puede borrar a mano. 2.0.24-beta: nombre de la cancion CORREGIDO tras un skip (Rehan): el ID vivo de la 12 esta en TM+0xc4, asi que c4 va PRIMERO (antes d8, que tras un skip trae la pista ANTERIOR y mostraba la cancion vieja mientras sonaba la nueva). Boton oculto en cinematicas (Daniel): CCutsceneMgr::ms_running; al empezar una cinematica se cierran rueda/panel/lista como al pausar y el boton (flotante y rueda) no se dibuja ni responde al toque. 2.0.23-beta: reintento del skip (Daniel: al pasar de musica se bloqueo y no pasaba nada hasta cambiar de emisora y regresar): 2 s despues de StopTrack, si la pista sigue siendo la misma (o no se sabe cual es), StopTrack otra vez, una sola vez. Panel: opcion Tiempo en completo (1-10 s, por defecto 5) en la pestana Boton, guardada en el INI. Mas glifos del kit: punto EN VIVO (live-dot.svg, verde #2BD96A), sin-emisora en el centro al elegir Radio Off (no-station.svg), pomo del deslizador (slider-thumb.svg) e interruptores (switch-on/off.svg, el ON sigue el acento del panel). 2.0.22-beta: pastilla: el titulo de la cancion vuelve a deslizarse (marquesina, como antes; ya no se recorta con …), tarda 5 s en completo (antes 3 s) y el logo es grande (1.25x) en completo y normal en compacto. Glifos SVG del kit en los demas menus: lista (lupa, ecualizador, X), panel (X, vista previa, restablecer, candado, chevron de idioma) y rueda (engranaje del kit; el PNG de Daniel queda de respaldo). 2.0.21-beta: boton flotante redisenado (pastilla #080E20 con barra de acento, logo #0A0A0F borde 3 px, ocultar a los 3 s, entrada desde abajo + pulso, titulo/artista separados en la 12, boton > circular 44/40 px, compacto tras 3 s, temblor + candado al bloquear) + boton Ir a la actual arreglado (ventana propia, 44 px, solo si te alejas) y recorte con … en la lista. 2.0.20-beta: centro de la rueda centrado verticalmente (antes colgaba ~0.05-0.07H y tocaba las emisoras de abajo) + menu de lista redisenado (buscador, contador actual/total, ecualizador, boton Ir a la actual). 2.0.19-beta: la tarjeta en las emisoras normales (1-11) ya NO desaparece: si no hay cancion en la tabla (segmento hablado o ID fuera de la tabla) muestra el programa/locutor + EN VIVO en vez de quitar la tarjeta; el EN VIVO (punto + texto) se centra junto como una unidad. 2.0.18-beta: la tarjeta con la cancion que suena llega a las emisoras normales (1-11): tabla fija de 170 canciones (emisora+ID de pista -> "Artista - Titulo", mismos IDs que el tracks.txt de Pocket Radio), titulo/artista + EN VIVO en la tarjeta (sin barra ni [Lista], que son solo de la 12); si no hay titulo se sigue mostrando el programa/locutor. 2.0.17-beta: nombre de la emisora un poco mas grande (0.05H -> 0.058H, con ajuste si es muy largo para que no toque las emisoras laterales) y mas aire entre el genero ("Tu propia musica") y la tarjeta (el hueco era negativo: la tarjeta tocaba el genero). 2.0.16-beta: CORRECCION de la 2.0.15 (Daniel: la plantilla era para el diseno, no para quitar los iconos). VUELVEN LOS ICONOS de las emisoras en los circulos de la rueda (como en la 2.0.14, con Void al 70% y disco de fondo siempre). De la plantilla SE QUEDAN: el brillo de la seleccionada (halos del color del anillo), el arco de color en el anillo junto a la seleccionada, el centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y la > en un circulo con BORDE (no relleno). Panel estilo Pocket Radio (acento) e Idioma como la plantilla, de la 2.0.15. 2.0.15-beta: REDISENO COMPLETO de la rueda segun la plantilla de Daniel: circulos con el nombre corto de la emisora en texto (PLAY, K-ROSE, USER...), anillo fino con arco de color junto a la seleccionada, seleccionada con brillo (halos del color del anillo), centro en TARJETA (titulo/artista/barra dentro de un rectangulo oscuro con borde) y > en un circulo con BORDE (no relleno). Sin anterior (la cola solo avanza). Panel estilo Pocket Radio: botones, barras, interruptores, pestana activa, borde y X usan el ACENTO (color elegido aclarado), no el azul fijo; Idioma como la plantilla (etiqueta arriba, caja a todo lo ancho). Progreso: pos negativa al arrancar (-6) se fija a 0 en vez de ocultar la barra. 2.0.14-beta: centro de rueda nuevo (Daniel: titulo + artista de la cancion, barra de progreso con GetTrackPlayTime/GetTrackLengthMs del juego, [Lista] + > sin anterior; si la barra no da valores se oculta). Panel: fondo OSCURO del color elegido (legible como Pocket Radio), panelTam ancho+ALTO (X,Y) centrado, sin temblor al arrastrar el tamano (se aplica al soltar), muestra de color mas corta, combo Idioma con el estilo del panel, y el panel se cierra al tocar fuera (a la derecha). 2.0.13-beta: se quitan las dos opciones nuevas de la 2.0.12 (opacidad al tocar y duracion del aviso; Daniel: innecesarias). Avanzado: tamano del panel (70-150% de ancho) y color del panel (muestra + selector RGB, objetivo 4). Arreglo del icono "sin fondo": los Restablecer (Rueda y Avanzado) cambiaban fondoIcono sin recargar las texturas (el fondo negro se hornea al cargarlas), y la rueda ahora dibuja el disco de fondo SIEMPRE (negro si fondoIcono esta apagado, color si esta encendido), asi nunca queda sin fondo. 2.0.12-beta: panel de personalizacion redisenado (pestanas Rueda/Boton/Aviso/Avanzado, estrecho a la izquierda con el juego visible a la derecha, deslizadores con -/+, como la plantilla de Daniel; sin las vistas previas tachadas). Al pausar se cierra todo (rueda/panel/lista) para que el menu de pausa no se bloquee por la camara lenta. Nuevos ajustes de la plantilla: opacidad del boton al tocar y segundos del aviso. 2.0.11-beta: flecha > SIN circulo (Daniel: el circulo arruinaba el diseno; solo el triangulo, un poco mas grande, en el centro y en la etiqueta). 2.0.10-beta: pista actual CORREGIDA (TM+0xd8 es el ID completo; +0xe9 es la emisora, no parte del ID: la 2.0.9 sumaba e9*10000 y nunca coincidia). Nombre de la cancion en el centro (barra "sonando" con >) y en la etiqueta del boton flotante, con flecha > en la etiqueta para saltar sin abrir la rueda. 2.0.9-beta: radio por la tabla del juego (libGTASA+0x74C928, RadioNum +0x1A): 0..11 tiene radio, 13 no; recalculada CADA CUADRO. El boton GL de la rueda se dibuja aunque botonVisible=0 cuando no hay widget nativo. Verificacion diferida del cambio de emisora con reintento por RetuneRadio. Opacidad del engranaje de ajustes (10-100%). Siguiente pista de Mixtape (StopTrack, como Pocket Radio) + lista informativa de Mixtape.
 // v1 1.2.0-beta: reproductor de User Tracks propio (minimp3 + OpenSL) con
 // TODAS las funciones de la 2.59, mas: siguiente/anterior cancion, nombre de
 // la cancion en la rueda y en el boton, mas formatos (wav/ogg/flac), y el
@@ -956,9 +956,9 @@
 #include "stb_image.h"
 #include "icons_embedded.h"  // v2.29: PNGs incrustados en el .so (base64)
 
-MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.25-beta, Hunter09)
+MYMODCFG(net.hunter09.vhudradio, VHud Radio Wheel, 2.0.26-beta, Hunter09)
 NEEDGAME(com.rockstargames.gtasa)
-#define VHUDRADIO_VERSION "2.0.25-beta"
+#define VHUDRADIO_VERSION "2.0.26-beta"
 
 // ---- log: VHudRadioLog.txt junto al .ini (en VHudRadio/) ----
 static std::string g_logPath;
@@ -1274,12 +1274,9 @@ static void LoadCfg() {
     g_cfg.fondo = 30; g_cfg.tamano = 36; g_cfg.ringR = 0; g_cfg.ringG = 210; g_cfg.ringB = 255; g_cfg.textoR = 255; g_cfg.textoG = 255; g_cfg.textoB = 255; g_cfg.idioma = 0; g_cfg.btnX = -1.0f; g_cfg.btnY = -1.0f; g_cfg.btnRuedaX = -1.0f; g_cfg.btnRuedaY = -1.0f; g_cfg.btnTam = 100; g_cfg.btnOpac = 100; g_cfg.btnBloq = 0; g_cfg.btnRuedaTam = 100; g_cfg.btnRuedaOpac = 100; g_cfg.engranajeOpac = 100; g_cfg.btnRuedaBloq = 0; g_cfg.botonRuedaVisible = 1; g_cfg.fondoR = 0; g_cfg.fondoG = 0; g_cfg.fondoB = 0; g_cfg.panelX = -1.0f; g_cfg.panelY = -1.0f; g_cfg.panelAncho = 0.44f; g_cfg.panelAlto = -1.0f; g_cfg.iconosColor = 0; g_cfg.camaraLenta = 1; g_cfg.botonVisible = 1; g_cfg.mostrarGenero = 1; g_cfg.ocultarNombre = 0; g_cfg.popupIcono = 1; g_cfg.popupTexto = 1; g_cfg.popupTam = 100; g_cfg.fondoIcono = 0; g_cfg.fondoIconoR = 20; g_cfg.fondoIconoG = 40; g_cfg.fondoIconoB = 80; g_cfg.animacion = 1; g_cfg.blur = 0; g_cfg.bloquearJuego = 1; g_cfg.modoCambio = 0; g_cfg.panelTam = 100; g_cfg.panelR = 5; g_cfg.panelG = 13; g_cfg.panelB = 33; g_cfg.pillTiempo = 5;
     bool fromOld = false;
     FILE* f = fopen(CfgPath().c_str(), "r");
-    if (!f) {
-        // v2.36: antes estaba en files/VHudRadio (v2.16-2.35) - mudarlo si existe ahi
-        std::string old = g_gameFilesDir + "/VHudRadio/VHudRadio.ini";
-        f = fopen(old.c_str(), "r");
-        if (f) { fromOld = true; Log("  ajustes: mudando el .ini viejo de %s", old.c_str()); }
-    }
+    // 2.0.26: la migracion del .ini viejo de files/VHudRadio/ (v2.16-2.35)
+    // se quito: el .ini vive en configs/ desde la v2.36 y el mod ya no
+    // requiere esa carpeta en lo absoluto (Daniel).
     if (!f) {
         // v2.2: el primer .ini estaba en files/configs - mudarlo si existe ahi
         std::string old2 = g_gameFilesDir + "/configs/VHudRadio.ini";
@@ -3831,7 +3828,6 @@ static void ToggleWheel(const char* why) {
     else { g_open = false; g_listBtnTap = false; Log("rueda cerrada por %s", why); }
 }
 
-
 // ---- toque: como ARCX (type 2 = pulsar, 3 = mover, 1/4 = soltar) ----
 static std::mutex g_inMtx;
 struct TouchEv { int kind; float x, y; };
@@ -4357,26 +4353,6 @@ static bool NativeWheelCustomIconPath(std::string& out) {
     }
     return false;
 }
-// v1.9.63: escribe el icono incrustado a VHudRadio/boton_nativo.png.
-// v1.9.65: en data/ (g_gameDataDir), no en files/: el .ini y el log ya
-// escriben ahi, asi que esta carpeta esta probada como escribible; la
-// escritura a files/VHudRadio/ nunca se probo y es sospechosa del fallo.
-static bool NativeWheelEmbeddedIconPath(std::string& out) {
-    // 2.0.25: ya no se crea la carpeta VHudRadio (Daniel): el icono va a
-    // configs/, carpeta que el mod ya crea para el .ini.
-    std::string dir = g_gameDataDir + "/configs";
-    mkdir(dir.c_str(), 0777);
-    std::string path = dir + "/boton_nativo.png";
-    std::vector<unsigned char> raw = B64Decode(kWheelIconB64);
-    if (raw.empty()) return false;
-    FILE* f = fopen(path.c_str(), "wb");
-    if (!f) return false;
-    size_t wr = fwrite(raw.data(), 1, raw.size(), f);
-    fclose(f);
-    if (wr != raw.size()) return false;
-    out = path;
-    return true;
-}
 static void NativeWheelShow(bool show) {
     if (!g_natWidget) return;
     unsigned char* w = (unsigned char*)g_natWidget;
@@ -4390,146 +4366,6 @@ static void NativeWheelShow(bool show) {
         w[0x59] = 0;
     }
     g_natShown = show;
-}
-// v1.9.64: escritor PNG minimo (RGBA 8 bits, sin compresion) para convertir
-// el icono propio a un PNG real que LoadRwTextureFromPNG si pueda leer.
-// RtPNGImageRead solo lee PNG de verdad; un JPEG con extension .png (como
-// radiostation.png) lo lee stb_image pero no RW. Sin dependencias externas.
-static uint32_t PngCrc32(const unsigned char* p, size_t n) {
-    static uint32_t table[256];
-    static bool init = false;
-    if (!init) {
-        for (uint32_t i = 0; i < 256; i++) {
-            uint32_t c = i;
-            for (int k = 0; k < 8; k++) c = (c & 1) ? 0xEDB88320u ^ (c >> 1) : (c >> 1);
-            table[i] = c;
-        }
-        init = true;
-    }
-    uint32_t c = 0xFFFFFFFFu;
-    for (size_t i = 0; i < n; i++) c = table[(c ^ p[i]) & 0xFF] ^ (c >> 8);
-    return c ^ 0xFFFFFFFFu;
-}
-static void PngPut32(std::vector<unsigned char>& out, uint32_t v) {
-    out.push_back((unsigned char)((v >> 24) & 0xFF));
-    out.push_back((unsigned char)((v >> 16) & 0xFF));
-    out.push_back((unsigned char)((v >> 8) & 0xFF));
-    out.push_back((unsigned char)(v & 0xFF));
-}
-static void PngChunk(std::vector<unsigned char>& out, const char* type, const unsigned char* data, size_t len) {
-    PngPut32(out, (uint32_t)len);
-    size_t tpos = out.size();
-    out.insert(out.end(), type, type + 4);
-    if (len) out.insert(out.end(), data, data + len);
-    PngPut32(out, PngCrc32(out.data() + tpos, 4 + len));
-}
-static bool NativeWritePng(const std::string& path, const unsigned char* rgba, int w, int h) {
-    if (!rgba || w <= 0 || h <= 0) return false;
-    std::vector<unsigned char> png;
-    static const unsigned char sig[8] = {137, 80, 78, 71, 13, 10, 26, 10};
-    png.insert(png.end(), sig, sig + 8);
-    unsigned char ihdr[13] = {0};
-    ihdr[0] = (unsigned char)((w >> 24) & 0xFF); ihdr[1] = (unsigned char)((w >> 16) & 0xFF);
-    ihdr[2] = (unsigned char)((w >> 8) & 0xFF); ihdr[3] = (unsigned char)(w & 0xFF);
-    ihdr[4] = (unsigned char)((h >> 24) & 0xFF); ihdr[5] = (unsigned char)((h >> 16) & 0xFF);
-    ihdr[6] = (unsigned char)((h >> 8) & 0xFF); ihdr[7] = (unsigned char)(h & 0xFF);
-    ihdr[8] = 8; ihdr[9] = 6; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
-    PngChunk(png, "IHDR", ihdr, 13);
-    // Datos sin filtrar: un byte 0 por fila + RGBA. zlib con bloques
-    // almacenados (sin compresion): cabecera 0x78 0x01, bloques de maximo
-    // 65535 bytes (byte final + LEN + NLEN + datos) y Adler-32 al final.
-    std::vector<unsigned char> raw;
-    raw.reserve((size_t)(w * 4 + 1) * (size_t)h);
-    for (int y = 0; y < h; y++) {
-        raw.push_back(0);
-        raw.insert(raw.end(), rgba + (size_t)y * w * 4, rgba + (size_t)(y + 1) * w * 4);
-    }
-    std::vector<unsigned char> z;
-    z.push_back(0x78); z.push_back(0x01);
-    size_t off = 0;
-    while (true) {
-        size_t chunk = raw.size() - off;
-        if (chunk > 65535) chunk = 65535;
-        bool last = (off + chunk >= raw.size());
-        z.push_back(last ? (unsigned char)1 : (unsigned char)0);
-        z.push_back((unsigned char)(chunk & 0xFF));
-        z.push_back((unsigned char)((chunk >> 8) & 0xFF));
-        uint16_t nlen = (uint16_t)~(uint16_t)chunk;
-        z.push_back((unsigned char)(nlen & 0xFF));
-        z.push_back((unsigned char)((nlen >> 8) & 0xFF));
-        z.insert(z.end(), raw.begin() + off, raw.begin() + off + chunk);
-        off += chunk;
-        if (last) break;
-    }
-    uint32_t a = 1, b = 0;
-    for (size_t i = 0; i < raw.size(); i++) { a = (a + raw[i]) % 65521; b = (b + a) % 65521; }
-    uint32_t adler = (b << 16) | a;
-    z.push_back((unsigned char)((adler >> 24) & 0xFF));
-    z.push_back((unsigned char)((adler >> 16) & 0xFF));
-    z.push_back((unsigned char)((adler >> 8) & 0xFF));
-    z.push_back((unsigned char)(adler & 0xFF));
-    PngChunk(png, "IDAT", z.data(), z.size());
-    PngChunk(png, "IEND", nullptr, 0);
-    FILE* f = fopen(path.c_str(), "wb");
-    if (!f) return false;
-    size_t wr = fwrite(png.data(), 1, png.size(), f);
-    fclose(f);
-    return wr == png.size();
-}
-// v1.9.64: convierte el icono propio a un PNG real que RW pueda leer.
-// Decodifica con stb_image (lee JPEG, PNG, etc.) y re-escribe PNG. El
-// tratamiento lineArt es el compartido (ApplyWheelLineArt, 1.9.70): si ya
-// tiene alfa se usa tal cual; si es opaca se quita el fondo (color de la
-// esquina) y el disco gris.
-static bool NativeWheelConvertIcon(const std::string& src, const std::string& dst) {
-    // v1.9.64: stb_image esta compilado con STBI_NO_STDIO (linea 949), asi
-    // que stbi_load no existe: leer el archivo a memoria y usar
-    // stbi_load_from_memory, igual que LoadPngFromMemory.
-    FILE* f = fopen(src.c_str(), "rb");
-    if (!f) return false;
-    fseek(f, 0, SEEK_END);
-    long len = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    if (len <= 0) { fclose(f); return false; }
-    std::vector<unsigned char> buf((size_t)len);
-    size_t rd = fread(buf.data(), 1, (size_t)len, f);
-    fclose(f);
-    if (rd != (size_t)len) return false;
-    int w = 0, h = 0, comp = 0;
-    unsigned char* px = stbi_load_from_memory(buf.data(), (int)len, &w, &h, &comp, 4);
-    if (!px || w <= 0 || h <= 0) { if (px) stbi_image_free(px); return false; }
-    // v1.9.70: lineArt compartido (ApplyWheelLineArt): si ya tiene
-    // transparencia se usa tal cual; si es opaca se quita el fondo.
-    ApplyWheelLineArt(px, w, h);
-    // v1.9.75: achicar a 512 px como maximo ANTES de escribir (igual que
-    // la textura RW): el convertido salia de 6 MB con un icono de 1254 px
-    // y el cargador de SAUtils lo tiene que leer entero en memoria.
-    if (w > 512 || h > 512) {
-        int nw = w, nh = h;
-        if (w >= h) { nw = 512; nh = h * 512 / w; } else { nh = 512; nw = w * 512 / h; }
-        if (nw < 1) nw = 1; if (nh < 1) nh = 1;
-        unsigned char* small = (unsigned char*)malloc((size_t)nw * nh * 4);
-        if (small) {
-            for (int y = 0; y < nh; y++) {
-                for (int x = 0; x < nw; x++) {
-                    int sx = x * w / nw, sy = y * h / nh;
-                    int ex = (x + 1) * w / nw, ey = (y + 1) * h / nh;
-                    if (ex <= sx) ex = sx + 1; if (ey <= sy) ey = sy + 1;
-                    long sr = 0, sg = 0, sb = 0, sa = 0; int n = 0;
-                    for (int yy = sy; yy < ey; yy++) for (int xx = sx; xx < ex; xx++) {
-                        unsigned char* p = px + (yy * w + xx) * 4;
-                        sr += p[0]; sg += p[1]; sb += p[2]; sa += p[3]; n++;
-                    }
-                    unsigned char* d = small + (y * nw + x) * 4;
-                    d[0] = (unsigned char)(sr / n); d[1] = (unsigned char)(sg / n); d[2] = (unsigned char)(sb / n); d[3] = (unsigned char)(sa / n);
-                }
-            }
-            stbi_image_free(px); px = small; w = nw; h = nh;
-        }
-    }
-    bool ok = NativeWritePng(dst, px, w, h);
-    stbi_image_free(px);
-    return ok;
 }
 // v1.9.65: base de libSAUtils64.so (mismo patron que GameLibBase) para
 // verificar los indices de la vtable contra el binario analizado.
@@ -4571,32 +4407,28 @@ static void NativeWheelLogVtable() {
 // RwRasterSetFromImage + RwTextureCreate (mismo orden que el cargador de
 // SAUtils, pero con los pixeles ya decodificados). Devuelve la textura o
 // nullptr. Los fallos se registran una sola vez por sesion (static).
-static void* NativeWheelTextureFromFile(const std::string& src, int* outW = nullptr, int* outH = nullptr) {
+// 2.0.26: textura RW desde MEMORIA (sin archivo): stb decodifica el buffer
+// (PNG/JPEG), lineArt, achicado a 512 px y RwImage/Raster/Texture. Asi el
+// icono incrustado (base64) y el propio ya no necesitan escribir
+// boton_nativo.png ni boton_convertido.png (Daniel: sin carpetas VHudRadio
+// en lo absoluto).
+static void* NativeWheelTextureFromMemory(const unsigned char* buf, size_t len, int* outW = nullptr, int* outH = nullptr) {
     static bool logged = false;
     // Las funciones RW se resolvieron en UT_InstallHooks (ver el log de
     // arranque: "ok _Z13RwImageCreateiii" etc.); si falta alguna, no se
-    // intenta nada y se cae al boton GL.
+    // intenta nada.
     if (!g_rwImageCreate || !g_rwImageAlloc || !g_rwImageFindFmt ||
         !g_rwRasterCreate || !g_rwRasterSetFromImage || !g_rwTextureCreate ||
         !g_rwImageDestroy || !g_rwRasterDestroy) {
         if (!logged) { logged = true; Log("  boton nativo: textura RW sin funciones RW (FALTA en el log de arranque)"); }
         return nullptr;
     }
-    FILE* f = fopen(src.c_str(), "rb");
-    if (!f) { if (!logged) { logged = true; Log("  boton nativo: textura RW no se pudo leer %s", src.c_str()); } return nullptr; }
-    fseek(f, 0, SEEK_END);
-    long len = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    if (len <= 0) { fclose(f); return nullptr; }
-    std::vector<unsigned char> buf((size_t)len);
-    size_t rd = fread(buf.data(), 1, (size_t)len, f);
-    fclose(f);
-    if (rd != (size_t)len) return nullptr;
+    if (!buf || len == 0) return nullptr;
     int w = 0, h = 0, comp = 0;
-    unsigned char* px = stbi_load_from_memory(buf.data(), (int)len, &w, &h, &comp, 4);
+    unsigned char* px = stbi_load_from_memory(buf, (int)len, &w, &h, &comp, 4);
     if (!px || w <= 0 || h <= 0) {
         if (px) stbi_image_free(px);
-        if (!logged) { logged = true; Log("  boton nativo: textura RW stb no pudo decodificar %s", src.c_str()); }
+        if (!logged) { logged = true; Log("  boton nativo: textura RW stb no pudo decodificar el buffer"); }
         return nullptr;
     }
     // v1.9.70: lineArt compartido (ApplyWheelLineArt): si ya tiene
@@ -4658,6 +4490,19 @@ static void* NativeWheelTextureFromFile(const std::string& src, int* outW = null
     // copia si habia textura previa); la original se queda viva en g_natTex.
     return tex;
 }
+static void* NativeWheelTextureFromFile(const std::string& src, int* outW = nullptr, int* outH = nullptr) {
+    FILE* f = fopen(src.c_str(), "rb");
+    if (!f) return nullptr;
+    fseek(f, 0, SEEK_END);
+    long len = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (len <= 0) { fclose(f); return nullptr; }
+    std::vector<unsigned char> buf((size_t)len);
+    size_t rd = fread(buf.data(), 1, (size_t)len, f);
+    fclose(f);
+    if (rd != (size_t)len) return nullptr;
+    return NativeWheelTextureFromMemory(buf.data(), buf.size(), outW, outH);
+}
 static bool NativeWheelCreate(float W, float H) {
     if (g_natWidget) return true;
     if (!SAUtilsGet()) return false;
@@ -4667,74 +4512,41 @@ static bool NativeWheelCreate(float W, float H) {
     if (!NativeWheelGeom(W, H, maxW, maxH, wx, wy, sc)) { Log("  boton nativo: sin tamano de pantalla valido"); return false; }
     int id = ((SA_FindFreeWidgetIdFn)g_sautilsVt[18])(g_sautils);
     if (id < 190 || id > 254) { Log("  boton nativo: sin slot libre (FindFreeWidgetId=%d)", id); return false; }
-    // v1.9.64: orden de intentos: (1) el icono propio tal cual, (2) el
-    // propio convertido a PNG real (JPEG con .png y demas), (3) el
-    // incrustado. Solo si los tres fallan se usa el boton GL.
-    // v1.9.65: diagnostico por paso, una sola vez por sesion: el log 1.9.64
-    // muestra que los 3 intentos fallan pero no dice en cual paso. Cada
-    // linea "diag" se registra solo la primera vez que se llega aqui.
-    // v1.9.66: si el cargador de SAUtils fallo en todo (log 1.9.65: PNG
-    // valido, loader -> 0x0), ultimo intento: crear la textura RW
-    // directamente desde los pixeles (NativeWheelTextureFromFile).
+    // 2.0.26: orden de intentos, SIN escribir ningun archivo (Daniel: sin
+    // carpetas VHudRadio en lo absoluto): (1) el icono propio via el
+    // cargador de SAUtils (PNG valido), (2) el propio desde sus pixeles
+    // (stb lee JPEG y demas, sin convertir a archivo), (3) el incrustado
+    // desde memoria (base64). La textura RW se crea directo en memoria.
     bool diag = !g_natDiagLogged;
     if (diag) { g_natDiagLogged = true; NativeWheelLogVtable(); }
-    std::string png;
-    std::string customPng;  // v1.9.66: ruta del icono propio, si existe
-    std::string embPng;     // v1.9.66: ruta del incrustado escrito, si se escribio
+    std::string png;  // ruta del icono usado (solo para el log)
     void* tex = nullptr;
     if (NativeWheelCustomIconPath(png)) {
-        customPng = png;
         tex = ((SA_LoadRwTextureFromPNGFn)g_sautilsVt[33])(g_sautils, png.c_str());
         if (diag) Log("  boton nativo: diag propio %s -> %p", png.c_str(), tex);
         if (!tex) {
-            // v1.9.65: el convertido va a data/VHudRadio/ (probado
-            // escribible: ahi viven el .ini y el log) en vez de
-            // files/VHudRadio/, cuya escritura nunca se probo.
-            std::string conv = g_gameDataDir + "/configs/boton_convertido.png";  // 2.0.25: sin carpeta VHudRadio.
-            bool convOk = NativeWheelConvertIcon(png, conv);
-            struct stat cst;
-            bool convExists = (stat(conv.c_str(), &cst) == 0);
-            if (diag) Log("  boton nativo: diag conversion ok=%d existe=%d tam=%ld", convOk ? 1 : 0, convExists ? 1 : 0, convExists ? (long)cst.st_size : 0L);
-            if (convOk) {
-                tex = ((SA_LoadRwTextureFromPNGFn)g_sautilsVt[33])(g_sautils, conv.c_str());
-                if (diag) Log("  boton nativo: diag convertido -> %p", tex);
-                if (tex) {
-                    png = conv;
-                    if (!g_natLoggedConvert) { g_natLoggedConvert = true; Log("  boton nativo: icono propio convertido a PNG real"); }
-                }
-            }
+            // 2.0.26: sin convertir a archivo: la textura RW se crea desde
+            // los pixeles del propio (stb lee JPEG/PNG con nombre raro).
+            int rwW = 0, rwH = 0;
+            tex = NativeWheelTextureFromFile(png, &rwW, &rwH);
+            if (diag) Log("  boton nativo: diag propio textura RW %s -> %p (%dx%d)", png.c_str(), tex, rwW, rwH);
             if (!tex && diag) Log("  boton nativo: diag el propio no cargo, se usa el incrustado");
         }
     } else if (diag) {
         Log("  boton nativo: diag sin icono propio en boton/");
     }
     if (!tex) {
-        std::string emb;
-        bool embOk = NativeWheelEmbeddedIconPath(emb);
-        if (embOk) embPng = emb;
-        struct stat est;
-        bool embExists = embOk && (stat(emb.c_str(), &est) == 0);
-        if (diag) Log("  boton nativo: diag incrustado escrito=%d existe=%d tam=%ld ruta=%s", embOk ? 1 : 0, embExists ? 1 : 0, embExists ? (long)est.st_size : 0L, emb.c_str());
-        if (embOk) {
-            tex = ((SA_LoadRwTextureFromPNGFn)g_sautilsVt[33])(g_sautils, emb.c_str());
-            if (diag) Log("  boton nativo: diag incrustado -> %p", tex);
-            if (tex) png = emb;
-        }
-    }
-    // v1.9.66: el cargador de SAUtils no pudo con ningun PNG: crear la
-    // textura RW desde los pixeles del icono propio (cualquier formato,
-    // stb lo lee) o del incrustado.
-    if (!tex) {
-        std::string rwSrc = !customPng.empty() ? customPng : embPng;
-        if (!rwSrc.empty()) {
+        // 2.0.26: incrustado desde memoria (base64), sin escribir boton_nativo.png.
+        std::vector<unsigned char> raw = B64Decode(kWheelIconB64);
+        if (!raw.empty()) {
             int rwW = 0, rwH = 0;
-            tex = NativeWheelTextureFromFile(rwSrc, &rwW, &rwH);
-            if (diag) Log("  boton nativo: diag textura RW %s -> %p (%dx%d)", rwSrc.c_str(), tex, rwW, rwH);
-            if (tex) png = rwSrc;
+            tex = NativeWheelTextureFromMemory(raw.data(), raw.size(), &rwW, &rwH);
+            if (diag) Log("  boton nativo: diag incrustado desde memoria -> %p (%dx%d)", tex, rwW, rwH);
+            if (tex) png = "(incrustado)";
         }
     }
     if (!tex) {
-        if (diag) Log("  boton nativo: sin icono PNG (se usa el boton GL)");
+        if (diag) Log("  boton nativo: sin icono (no hay boton de rueda; SAUtils es requisito)");
         return false;
     }
     void* widget = ((SA_CreateWidgetFn)g_sautilsVt[19])(g_sautils, id, (int)wx, (int)wy, sc, nullptr);
@@ -6833,7 +6645,6 @@ static void DrawTrackList(float W, float H) {
     ImGui::PopStyleColor(6);
     ImGui::PopStyleVar(4);
 }
-
 
 // 2.0.13: selector RGB tactil extraido a funcion (antes vivia solo en la
 // pestana Rueda): cuadro saturacion/valor + barra de tono, como ARCX 3.1.38.
