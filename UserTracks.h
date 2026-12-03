@@ -168,6 +168,7 @@ static bool* ut_cutsceneRunning = nullptr;  // 2.0.24: CCutsceneMgr::ms_running 
 static bool* ut_cutsceneProcessing = nullptr;  // 2.0.25: CCutsceneMgr::ms_cutsceneProcessing (si resuelve)
 static int* ut_cutscenePlayStatus = nullptr;  // 2.0.27: CCutsceneMgr::ms_cutscenePlayStatus (int, si resuelve)
 static bool* ut_hudVitalStats = nullptr;  // 2.0.29: CHud::bDrawingVitalStats (si resuelve)
+static void* ut_theCamera = nullptr;  // 2.0.31: TheCamera (CCamera global, libGTASA+0xbba8d0)
 
 // ---- hook de StartRadio ----
 static StartRadioTrackFn ut_origStartRadio = nullptr;
@@ -1273,6 +1274,8 @@ static void UT_InstallHooks() {
         Log("UT: CCutsceneMgr::ms_cutscenePlayStatus %s", ut_cutscenePlayStatus ? "ok" : "no resolvio");
         ut_hudVitalStats = (bool*)aml->GetSym(h, "_ZN4CHud18bDrawingVitalStatsE");
         Log("UT: CHud::bDrawingVitalStats %s", ut_hudVitalStats ? "ok" : "no resolvio");
+        ut_theCamera = aml->GetSym(h, "TheCamera");
+        Log("UT: TheCamera %s", ut_theCamera ? "ok" : "no resolvio (sin modo de camara)");
         // 2.0: sin reproductor propio no hay pausa en busted/wasted (manda el juego).
         // v1.9: StopRadio (para cortar la emisora anterior sin estatica) y
         // RetuneRadio (el juego cambia con el cuando se usa su radio
