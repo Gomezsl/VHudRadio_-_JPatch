@@ -1274,7 +1274,7 @@ static void UT_InstallHooks() {
         Log("UT: CCutsceneMgr::ms_cutscenePlayStatus %s", ut_cutscenePlayStatus ? "ok" : "no resolvio");
         ut_hudVitalStats = (bool*)aml->GetSym(h, "_ZN4CHud18bDrawingVitalStatsE");
         Log("UT: CHud::bDrawingVitalStats %s", ut_hudVitalStats ? "ok" : "no resolvio");
-        ut_theCamera = aml->GetSym(h, "TheCamera");
+        ut_theCamera = (void*)aml->GetSym(h, "TheCamera");
         Log("UT: TheCamera %s", ut_theCamera ? "ok" : "no resolvio (sin modo de camara)");
         // 2.0: sin reproductor propio no hay pausa en busted/wasted (manda el juego).
         // v1.9: StopRadio (para cortar la emisora anterior sin estatica) y
